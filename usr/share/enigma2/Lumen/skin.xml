@@ -312,6 +312,13 @@
 	</screen>
 
 	<!-- ===================== Channel list ===================== -->
+	<!-- The list itself. Cards: rows from channellist.xml. Classic: rows drawn by OpenATV, which only takes fonts, margins, colours and an image for the selected row. -->
+	<screen name="LumenListCards" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
+		<widget name="list" position="80,188" size="1144,1080" serviceNumberFont="LNumber;32" serviceNameFont="LTitle;36" serviceInfoFont="LText;32" progressInfoFont="LNumber;28" listMarginLeft="16" listMarginRight="36" fieldMargins="16" itemsDistances="14" progressBarWidth="110" colorServiceDescription="lDim" colorServiceDescriptionSelected="#00e6d3c6" colorEventProgressbar="lAccent" colorEventProgressbarSelected="lAccent" colorEventProgressbarBorder="#00555862" colorEventProgressbarBorderSelected="#00555862" colorServiceRecorded="#00ef4458" colorServicePseudoRecorded="#004ea3ff" colorServiceStreamed="lAccent" scrollbarMode="showOnDemand" scrollbarWidth="8" scrollbarOffset="8" scrollbarBorderWidth="0" scrollbarRadius="4" scrollbarForegroundColor="lAccent" scrollbarBackgroundColor="lPanel" transparent="0" backgroundColor="lGlassList" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" foregroundColorServiceNotAvail="#006f6a64" zPosition="1" />
+	</screen>
+	<screen name="LumenListClassic" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
+		<widget name="list" position="80,188" size="1144,1080" serviceNumberFont="LNumber;32" serviceNameFont="LTitle;36" serviceInfoFont="LText;32" progressInfoFont="LNumber;28" listMarginLeft="16" listMarginRight="36" fieldMargins="16" itemsDistances="14" progressBarWidth="110" progressbarHeight="8" progressbarBorderWidth="0" colorServiceDescription="lDim" colorServiceDescriptionSelected="#00e6d3c6" colorEventProgressbar="lAccent" colorEventProgressbarSelected="lAccent" colorEventProgressbarBorder="#00555862" colorEventProgressbarBorderSelected="#00555862" colorServiceRecorded="#00ef4458" colorServicePseudoRecorded="#004ea3ff" colorServiceStreamed="lAccent" scrollbarMode="showOnDemand" scrollbarWidth="8" scrollbarOffset="8" scrollbarBorderWidth="0" scrollbarRadius="4" scrollbarForegroundColor="lAccent" scrollbarBackgroundColor="lPanel" transparent="0" backgroundColor="lGlassList" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" foregroundColorServiceNotAvail="#006f6a64" zPosition="1" selectionPixmap="graphics/lists/classic_selection.png" />
+	</screen>
 	<!-- Left panel with the channels, shared by the normal view and the view with live TV -->
 	<screen name="LumenChannelListLeft" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
 		<eLabel position="56,56" size="1176,1328" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
@@ -319,8 +326,6 @@
 		<widget source="global.CurrentTime" render="Label" position="960,88" size="224,76" font="LTitle;50" foregroundColor="lText" backgroundColor="lGlassList" halign="right" valign="center" noWrap="1" transparent="1" zPosition="3">
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<!-- Rows: channellist.xml. The classic list of OpenATV does not use that file, it takes the fonts, margins and colours below. -->
-		<widget name="list" position="80,188" size="1128,1080" serviceNumberFont="LNumber;32" serviceNameFont="LTitle;36" serviceInfoFont="LText;32" progressInfoFont="LNumber;28" listMarginLeft="16" listMarginRight="20" fieldMargins="16" itemsDistances="14" progressBarWidth="110" colorServiceDescription="lDim" colorServiceDescriptionSelected="#00e6d3c6" colorEventProgressbar="lAccent" colorEventProgressbarSelected="lAccent" colorEventProgressbarBorder="#00555862" colorEventProgressbarBorderSelected="#00555862" colorServiceRecorded="#00ef4458" colorServicePseudoRecorded="#004ea3ff" colorServiceStreamed="lAccent" scrollbarMode="showNever" transparent="0" backgroundColor="lGlassList" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" foregroundColorServiceNotAvail="#006f6a64" zPosition="1" />
 		<eLabel position="104,1284" size="1080,2" backgroundColor="lLine" />
 		<eLabel position="104,1326" size="18,18" backgroundColor="#00ef4458" cornerRadius="9" zPosition="2" />
 		<widget source="key_red" render="Label" position="136,1302" size="232,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
@@ -331,7 +336,7 @@
 		<eLabel position="926,1326" size="18,18" backgroundColor="#004ea3ff" cornerRadius="9" zPosition="2" />
 		<widget source="key_blue" render="Label" position="958,1302" size="232,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
 	</screen>
-	<screen name="ChannelSelection" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
+	<screen name="LumenChannelListDetails" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
 		<!-- Three panels above the running picture: channels, programme with poster, next and network -->
 		<panel name="LumenChannelListLeft" />
 		<eLabel position="1264,56" size="1240,772" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
@@ -457,19 +462,29 @@
 	</screen>
 	<!-- "List and live TV" shows the running picture on the right, all other styles show the normal Lumen list -->
 	<screen name="ChannelSelectionDefault" resolution="2560,1440" label="List and event details" base="ChannelSelection" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
-		<panel name="ChannelSelection" />
+		<panel name="LumenChannelListDetails" />
+		<panel name="LumenListCards" />
 	</screen>
 	<screen name="ChannelSelectionPIG" resolution="2560,1440" label="List and live TV" base="ChannelSelection" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="lBg">
 		<panel name="LumenChannelListLiveTv" />
+		<panel name="LumenListCards" />
 	</screen>
 	<screen name="ChannelSelectionFull" resolution="2560,1440" label="Full screen" base="ChannelSelection" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
-		<panel name="ChannelSelection" />
+		<panel name="LumenChannelListDetails" />
+		<panel name="LumenListCards" />
+	</screen>
+	<!-- Legacy mode of OpenATV -->
+	<screen name="ChannelSelection" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
+		<panel name="LumenChannelListDetails" />
+		<panel name="LumenListClassic" />
 	</screen>
 	<screen name="ChannelSelection_PIG" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="lBg">
 		<panel name="LumenChannelListLiveTv" />
+		<panel name="LumenListClassic" />
 	</screen>
 	<screen name="SlimChannelSelection" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
-		<panel name="ChannelSelection" />
+		<panel name="LumenChannelListDetails" />
+		<panel name="LumenListClassic" />
 	</screen>
 
 	<!-- ===================== EPG: programme details ===================== -->
