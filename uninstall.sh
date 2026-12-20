@@ -1,0 +1,32 @@
+#!/bin/sh
+# Lumen: removes the skin and brings back the skin that was active before.
+# Run on the receiver:  wget -qO- https://raw.githubusercontent.com/mrmad/lumen-skin/main/uninstall.sh | sh
+set -e
+ROOT="${LUMEN_ROOT:-}"
+ETC="$ROOT/etc/enigma2"
+PY="$ROOT/usr/lib/enigma2/python/Components"
+
+main() {
+	[ -n "$ROOT" ] || { init 4; sleep 4; }
+	# Only touch the setting if this skin is the active one
+	if grep -q '^config.skin.primary_skin=Lumen/' "$ETC/settings"; then
+		old="$(cat "$ETC/lumen-previous-skin.txt" 2>/dev/null || true)"
+		file="${old#config.skin.primary_skin=}"
+		[ -n "$file" ] && [ -f "$ROOT/usr/share/enigma2/$file" ] || old="config.skin.primary_skin=MetrixHD/skin.xml"
+		grep -v '^config.skin.primary_skin=' "$ETC/settings" >"$ETC/settings.lumen" || true
+		echo "$old" >>"$ETC/settings.lumen"
+		mv "$ETC/settings.lumen" "$ETC/settings"
+	fi
+	rm -rf "$ROOT/usr/share/enigma2/Lumen"
+	rm -f "$ETC/lumen-previous-skin.txt" "$ETC/lumen_tmdb.txt"
+	rm -f "$PY"/Converter/Lumen*.py* "$PY"/Renderer/Lumen*.py*
+	if [ -z "$ROOT" ]; then
+		rm -rf /tmp/lumen-posters
+		# saved pictures on a hard disk or USB stick
+		sed -n 's#^/dev/[^ ]* \(/media/[^ ]*\) .*#\1#p' /proc/mounts | while read -r d; do rm -rf "$(printf '%b' "$d")/lumen-skin"; done
+	fi
+	[ -n "$ROOT" ] || init 3
+	echo "[Lumen] Removed."
+}
+
+main "$@"

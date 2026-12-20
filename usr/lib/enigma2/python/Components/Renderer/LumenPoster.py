@@ -1,0 +1,507 @@
+# Lumen: posters and scene images for a programme. Searches TMDB if there is a key in /etc/enigma2/lumen_tmdb.txt,
+# otherwise TVmaze (no account, series only), and the ARD programme guide (loaded once per day: Das Erste, regional channels, arte, 3sat,
+# KiKA, phoenix, ZDFneo, ZDFinfo). At most the programme title is sent. A found image is only used if the title matches,
+# otherwise the receiver draws a title card in the colour of the genre. Skin attributes: art="fanart" (wide scene image), radius, fade (pixels
+# over which the image fades out at the bottom) and dim (percent).
+# Images are always shown from memory. With a hard disk or USB stick, found images are also stored there
+# and survive a reboot. Only the search thread touches the drive, so a sleeping disk never blocks the interface.
+import json
+import os
+import re
+from datetime import datetime
+from html import unescape
+from hashlib import md5
+from shutil import copyfile
+from threading import Thread
+from time import sleep, time
+from unicodedata import combining, normalize
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+try:
+	from enigma import ePixmap, eTimer
+	from Components.Renderer.Renderer import Renderer
+	from Tools.LoadPixmap import LoadPixmap
+	from Components.Converter.LumenText import language as sprache, t as _t
+except ImportError:  # test on a computer
+	ePixmap = eTimer = LoadPixmap = None
+	Renderer = object
+
+	def sprache():
+		return "de"
+
+	def _t(wort):
+		return wort
+
+SCHLUESSEL = "/etc/enigma2/lumen_tmdb.txt"
+ORDNER = "/tmp/lumen-posters/"
+SKINS = "/usr/share/enigma2/"
+ARD = "https://programm-api.ard.de/program/api/program?day="
+BILDER = "https://image.tmdb.org/t/p/"
+SPRACHEN = ("de", "en", "it", "fr", "es", "ru", "ar", "da", "sv", "no", "nl")
+KURZ = {"German": "de", "English": "en", "Italian": "it", "French": "fr", "Spanish": "es", "Danish": "da", "Swedish": "sv", "Norwegian": "no", "Dutch": "nl", "Russian": "ru", "Arabic": "ar"}
+PLATZ = 24 * 1024 * 1024  # maximum size of all images in memory
+ABLAGE = "/lumen-skin/images/"  # folder on the hard disk or USB stick
+ABLAGE_PLATZ = 500 * 1024 * 1024  # maximum size of all images there
+ABLAGE_FREI = 1024 * 1024 * 1024  # this much must stay free on the drive
+ABLAGE_TAGE = 60  # after that the search starts again
+NOCHMAL = 600  # seconds until the next try after a network error
+stand = {"wunsch": {}, "laeuft": False, "abgelegt": 0}  # wunsch: widget -> job
+programm = {}  # day -> [(start, title, title with subtitle, image)]
+funde = {}  # title -> (poster, scene image)
+ohne = {}  # target file -> time from which a new search is allowed
+
+
+def abruf(adresse, kopf=None):
+	with urlopen(Request(adresse, headers={"User-Agent": "LumenSkin/1.0 (Enigma2)", **(kopf or {})}), timeout=8) as antwort:
+		return antwort.read()
+
+
+def ablage():
+	"""Image folder on the first writable drive below /media, hard disk first. Network drives are ignored."""
+	orte = []
+	with open("/proc/mounts", encoding="utf-8") as datei:
+		for zeile in datei:
+			geraet, ort, art, rechte = zeile.split()[:4]
+			if geraet.startswith("/dev/") and ort.startswith("/media/") and art not in ("iso9660", "udf", "squashfs") and "rw" in rechte.split(","):
+				orte.append(ort.replace("\\040", " "))
+	for ort in sorted(orte, key=lambda o: (o != "/media/hdd", not o.startswith("/media/usb"), o)):
+		platz = os.statvfs(ort)
+		if platz.f_bavail * platz.f_frsize > ABLAGE_FREI:
+			return ort + ABLAGE
+	return ""
+
+
+def aus_ablage(ziel):
+	try:
+		ordner = ablage()
+		datei = ordner + os.path.basename(ziel)
+		if not ordner or not os.path.exists(datei) or os.path.getmtime(datei) < time() - ABLAGE_TAGE * 86400:
+			return False
+		os.makedirs(ORDNER, exist_ok=True)
+		copyfile(datei, ziel + ".new")
+		os.replace(ziel + ".new", ziel)
+		return True
+	except Exception as fehler:
+		print(f"[LumenPoster] storage {type(fehler).__name__}")
+		return False
+
+
+def in_ablage(ziel):
+	try:
+		ordner = ablage()
+		if not ordner:
+			return
+		os.makedirs(ordner, exist_ok=True)
+		if stand["abgelegt"] % 50 == 0:  # do not read the whole folder for every image
+			alte = sorted((os.path.getmtime(ordner + n), os.path.getsize(ordner + n), ordner + n) for n in os.listdir(ordner) if n.endswith((".png", ".new")))
+			belegt = sum(a[1] for a in alte)
+			while alte and (belegt > ABLAGE_PLATZ or alte[0][0] < time() - ABLAGE_TAGE * 86400):
+				belegt -= alte[0][1]
+				os.remove(alte.pop(0)[2])
+		stand["abgelegt"] += 1
+		datei = ordner + os.path.basename(ziel)
+		copyfile(ziel, datei + ".new")
+		os.replace(datei + ".new", datei)
+	except Exception as fehler:
+		print(f"[LumenPoster] storage {type(fehler).__name__}")
+
+
+def nur(text):
+	text = "".join(z for z in normalize("NFKD", (text or "").lower()) if not combining(z))
+	return re.sub(r"[\W_]+", "", re.sub(r"\b(und|and)\b", "", text))
+
+
+def titel_varianten(titel):
+	titel = re.sub(r"^\s*(live|neu|new|film|spielfilm|serie)\s*:\s*", "", unescape(titel), flags=re.I)
+	titel = re.sub(r"\s*[(\[][^)\]]*[)\]]\s*", " ", titel)
+	titel = re.sub(r"\s*[,:-]?\s*(folge|episode|teil|staffel|stagione|puntata|ep\.?|st\.?)\s*\d+.*$", "", titel, flags=re.I).strip()
+	liste = [titel]
+	for trenner, laenge in ((" - ", 4), (" – ", 4), (": ", 9), (". ", 9)):  # no short beginnings, they match the wrong show
+		teil = titel.split(trenner)[0].strip()
+		if len(nur(teil)) >= laenge and teil not in liste:
+			liste.append(teil)
+	ohne_zusatz = re.sub(r"\s+(am (sonntag|samstag|wochenende)|weekend|kids|spe[zc]ial|extra|xxl)$", "", titel, flags=re.I)
+	for teil in (ohne_zusatz, "Tatort" if titel.startswith("Tatort") else titel, "Polizeiruf 110" if titel.startswith("Polizeiruf") else titel):
+		if teil not in liste:
+			liste.append(teil)
+	return [t for t in liste if nur(t)]
+
+
+def schluessel():
+	try:
+		with open(SCHLUESSEL, encoding="utf-8") as datei:
+			return datei.read().strip()
+	except OSError:
+		return ""
+
+
+def waehlen(treffer, alle=False):
+	# treffer: (language, poster, scene image). The language of the receiver comes first, then the usual origin of programmes on local channels.
+	# If a show of this name exists in the own language without an image, it stays at that: otherwise "Galileo" would get the poster of a Japanese series.
+	eigene = sprache()
+	for s in (eigene,) + tuple(x for x in SPRACHEN if x != eigene):
+		gleiche = [x for x in treffer if x[0] == s]
+		if gleiche:
+			return tuple(next((x[nr] for x in gleiche if x[nr]), "") for nr in (1, 2))
+	return tuple(next((x[nr] for x in treffer if alle and x[nr]), "") for nr in (1, 2))  # other languages only for long, unmistakable titles
+
+
+def szene_tvmaze(nr):
+	try:
+		bilder = json.loads(abruf(f"https://api.tvmaze.com/shows/{int(nr)}/images"))
+		return next((b["resolutions"]["original"]["url"] for b in bilder if b.get("type") == "background"), "")
+	except Exception:
+		return ""
+
+
+def tmdb(t, k, land):
+	adresse = "https://api.themoviedb.org/3/search/multi?language=" + land + "&query=" + quote(t)
+	kopf = {"Authorization": "Bearer " + k} if len(k) > 40 else None
+	liste = json.loads(abruf(adresse if kopf else adresse + "&api_key=" + quote(k), kopf)).get("results", [])
+	liste = [x for x in liste if x.get("media_type") != "person"]
+
+	def bilder(x):
+		return x.get("original_language"), x.get("poster_path") and BILDER + "w500" + x["poster_path"], x.get("backdrop_path") and BILDER + "w1280" + x["backdrop_path"]
+	namen = [(x, [nur(x.get(n)) for n in ("title", "name", "original_title", "original_name")]) for x in liste]
+	gleich = [bilder(x) for x, n in namen if nur(t) in n]
+	# "Amici di Maria" is listed as "Amici di Maria De Filippi": a long title may also be the beginning of a series title
+	anfang = [bilder(x) for x, n in namen if len(nur(t)) >= 12 and x.get("media_type") == "tv" and any(v.startswith(nur(t)) for v in n)]
+	return liste, gleich, anfang
+
+
+def nachschlagen(t, k):
+	"""Images for exactly this title and, as second choice, for series whose title starts like it."""
+	if not k:
+		gleich = [x["show"] for x in json.loads(abruf("https://api.tvmaze.com/search/shows?q=" + quote(t))) if nur(x["show"].get("name")) == nur(t)]
+		bild = waehlen([(KURZ.get(x.get("language")), (x.get("image") or {}).get("original"), x.get("id")) for x in gleich])
+		return (bild[0], bild[1] and szene_tvmaze(bild[1])), ("", "")
+	zweite = []
+	# The title may be in the language of the channel. Hits without a matching name mean: look again in another language.
+	for land in [sprache()] + [x for x in ("it", "en", "de", "fr", "es") if x != sprache()]:
+		liste, gleich, anfang = tmdb(t, k, land)
+		zweite = zweite or anfang
+		if gleich or not liste:
+			break
+	return waehlen(gleich, len(nur(t)) >= 10), waehlen(zweite)
+
+
+def ard(titel, beginn):
+	"""ARD image: same start time and matching title, otherwise exactly the same title on the same day."""
+	if not beginn:
+		return ""
+	tag = datetime.fromtimestamp(beginn - 19800).strftime("%Y-%m-%d")  # the programme day starts at 5:30 there
+	if programm.get(tag) is None:
+		if programm.get("pause " + tag, 0) > time():
+			return ""
+		try:
+			daten = json.loads(abruf(ARD + tag))
+			sendungen = []
+			for x in (x for kanal in daten["channels"] for block in kanal["timeSlots"] for x in block):
+				bild = ((x.get("images") or {}).get("aspect16x9") or {}).get("src")
+				if bild:
+					start = int(datetime.fromisoformat(x["broadcastedOn"]).timestamp())
+					namen = nur(x.get("coreTitle") or x.get("title")), nur(x.get("title")), nur((x.get("coreTitle") or x.get("title") or "") + (x.get("coreSubline") or x.get("subline") or ""))
+					sendungen.append((start, namen, re.sub(r"imwidth=\d+", "imwidth=1280", bild).replace("{width}", "1280")))
+		except Exception as fehler:
+			programm["pause " + tag] = time() + NOCHMAL
+			print(f"[LumenPoster] guide {type(fehler).__name__}")
+			return ""
+		if len(programm) > 6:
+			programm.clear()
+		programm[tag] = sendungen
+	gesucht = nur(titel_varianten(titel)[0]) if titel_varianten(titel) else ""
+	zeitgleich = [x for x in programm[tag] if abs(x[0] - beginn) <= 600]
+	for passt in (lambda n: gesucht in n, lambda n: any(min(len(gesucht), len(v)) >= 5 and (v in gesucht or gesucht in v) for v in n)):
+		for x in zeitgleich:
+			if passt(x[1]):
+				return x[2]
+	return next((x[2] for x in programm[tag] if gesucht in x[1][:2]), "")
+
+
+def suchen(titel, beginn=0):
+	k, fehler = schluessel(), None
+	sender = ard(titel, beginn)
+	poster, szene, zweite = "", sender, []
+	for nr, t in enumerate(titel_varianten(titel)):
+		if poster and szene:
+			break
+		try:
+			gleich, anfang = nachschlagen(t, k)
+		except Exception as e:
+			fehler = e
+			continue
+		zweite.append(anfang)
+		poster, szene = poster or gleich[0], szene or gleich[1]
+		if nr == 0:  # the image of this very broadcast comes before the image of the series
+			poster = poster or sender
+	for anfang in zweite:
+		poster, szene = poster or anfang[0], szene or anfang[1]
+	poster, szene = poster or szene, szene or poster
+	if not poster and fehler:
+		raise fehler  # network error: try again later
+	return poster, szene
+
+
+SPARTEN = (  # name, words in title and description, sky top and bottom, hills, light
+	("News", r"nachricht|tagesschau|tagesthemen|heute|aktuell|news|journal|wetter|meteo|telegiornal|\btg\s?\d|\btg[a-z]?\b|notizi|presse|politi|новост", ((16, 32, 72), (70, 128, 190)), (28, 54, 96), (150, 190, 230)),
+	("Sport", r"sport|fu(ß|ss)ball|bundesliga|weltcup|champions|calcio|serie a\b|\bsci\b|\bski|biathlon|tennis|formel 1|formula 1|\bf1\b|motogp|basket|rennen|olymp|coppa|boxen|спорт", ((10, 48, 44), (92, 176, 122)), (16, 70, 62), (226, 240, 160)),
+	("Kids", r"kinder|zeichentrick|cartoon|märchen|bambini|animation|kids|мульт", ((58, 44, 120), (250, 150, 150)), (96, 66, 150), (255, 220, 130)),
+	("Music", r"musik|konzert|lieder|musica|music|charts|oper\b|\bsong|concert|музык", ((58, 16, 74), (222, 84, 140)), (92, 30, 98), (255, 170, 190)),
+	("Cooking", r"koch|küche|cucina|kitchen|rezept|bake|back|chef|ricett", ((74, 32, 20), (238, 140, 70)), (112, 48, 30), (255, 210, 140)),
+	("Documentary", r"doku|reportage|natur|tier|wissen|terra|geschichte|documentar|reise|planet|abenteuer|universum|документ", ((18, 40, 66), (124, 170, 184)), (38, 78, 92), (240, 190, 120)),
+	("Series", r"serie|folge|staffel|episode|soap|sitcom|s\d+\s?e\d+|сериал", ((44, 26, 84), (214, 110, 110)), (74, 44, 98), (255, 190, 130)),
+	("Film", r"film|movie|thriller|drama|krimi|komödie|commedia|western|фильм", ((30, 22, 54), (190, 92, 70)), (60, 34, 62), (255, 180, 110)),
+	("Show", r"show|quiz|talk|casting|hochzeit|reality|magazin|gewinn", ((70, 24, 62), (244, 130, 92)), (104, 42, 78), (255, 206, 140)),
+	("", r"", ((28, 30, 52), (170, 110, 90)), (48, 46, 72), (255, 190, 130)),
+)
+
+
+def schrift(groesse, text):
+	from PIL import ImageFont
+	for datei in ("Lumen/fonts/sora.ttf", "MetrixHD/fonts/setrixHD.ttf"):
+		if datei.startswith("L") and re.search(r"[\u0400-\u06ff]", text):
+			continue
+		try:
+			return ImageFont.truetype(SKINS + datei, groesse)
+		except OSError:
+			pass
+	return None
+
+
+def beschriften(bild, titel, name):
+	from PIL import ImageDraw
+	breite, hoehe = bild.size
+	stift = ImageDraw.Draw(bild)
+	if re.search(r"[\u0600-\u06ff]", titel):  # the image library of the receiver cannot join Arabic letters
+		return
+	rand, groesse = breite // 11, breite // 8
+	while True:
+		art = schrift(groesse, titel)
+		if not art:
+			return
+		zeilen = [""]
+		for wort in titel.split():
+			neu = (zeilen[-1] + " " + wort).strip()
+			if stift.textlength(neu, font=art) <= breite - 2 * rand:
+				zeilen[-1] = neu
+			else:
+				zeilen.append(wort)
+		zeilen = [z for z in zeilen if z]
+		if groesse <= breite // 18 or (len(zeilen) <= 5 and all(stift.textlength(z, font=art) <= breite - 2 * rand for z in zeilen)):
+			break
+		groesse -= 2
+	hoch = int(groesse * 1.22)
+	unten = hoehe - rand - (int(breite * 0.1) if name else 0)
+	for nr, zeile in enumerate(zeilen[-6:] if len(zeilen) > 6 else zeilen):
+		stift.text((rand, unten - hoch * (min(len(zeilen), 6) - nr)), zeile, font=art, fill=(251, 243, 230))
+	if name:
+		stift.text((rand, hoehe - rand - int(breite * 0.06)), _t(name), font=schrift(breite // 17, _t(name)), fill=(255, 181, 107))
+
+
+def sparte(titel, text):
+	for wo in (titel, text):
+		for s in SPARTEN:
+			if s[1] and re.search(s[1], wo, re.I):
+				return s
+	return SPARTEN[-1]
+
+
+def platzhalter(titel, text, masse):
+	"""Bundled image of the genre while the search is running or if python3-pillow is missing."""
+	return f"{SKINS}Lumen/graphics/placeholders/{masse[0]}x{masse[1]}-{SPARTEN.index(sparte(titel, text))}.png"
+
+
+def karte(titel, text, breite, hoehe, mit_titel):
+	"""Title card if there is no image: a landscape in the colour of the genre, different for every title."""
+	from math import sin
+	from random import Random
+	from PIL import Image, ImageChops, ImageDraw, ImageFilter
+	name, _, himmel, berg, licht = sparte(titel, text)
+	zufall = Random(titel)
+	b, h = breite // 2, hoehe // 2
+	saeule = Image.new("RGB", (1, h))
+	saeule.putdata([tuple(int(o + (u - o) * y / h) for o, u in zip(*himmel)) for y in range(h)])
+	bild = saeule.resize((b, h))
+	x, y, r = int(b * zufall.uniform(0.55, 0.85)), int(h * zufall.uniform(0.2, 0.36)), min(b, h) // 3
+	schein = Image.new("RGB", (b // 4, h // 4))
+	ImageDraw.Draw(schein).ellipse([(v - w) // 4 for v, w in ((x, r), (y, r), (x, -r), (y, -r))], fill=tuple(v * 2 // 3 for v in licht))
+	bild = ImageChops.screen(bild, schein.filter(ImageFilter.GaussianBlur(r // 8)).resize((b, h), Image.BICUBIC)).resize((breite, hoehe), Image.BICUBIC)
+	stift = ImageDraw.Draw(bild)
+	x, y, r = x * 2, y * 2, r // 2
+	stift.ellipse((x - r, y - r, x + r, y + r), fill=tuple((v + 255) // 2 for v in licht))
+	for lage in range(4):
+		wellen = [(zufall.uniform(0, 6), (1.5 + i * 2.1) * breite / max(breite, hoehe) * 1.6, hoehe * 0.07 / (i + 1)) for i in range(4)]
+		kamm = [(s, hoehe * (0.5 + lage * 0.12) - sum(g * sin(s / breite * w + p) for p, w, g in wellen)) for s in range(0, breite + 8, 8)]
+		stift.polygon(kamm + [(breite, hoehe), (0, hoehe)], fill=tuple(int(v * (1 - lage * 0.22)) for v in berg))
+	if mit_titel:
+		beschriften(bild, titel, name)
+	return bild
+
+
+def standbild(daten, titel, breite, hoehe):
+	"""Turns a wide image into a poster: image in full width, the same one blurred behind it, the title below."""
+	from io import BytesIO
+	from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+	quelle = Image.open(BytesIO(daten)).convert("RGB")
+	if quelle.width <= quelle.height * 1.1:
+		return quelle
+	bild = ImageOps.fit(quelle, (breite // 8, hoehe // 8), Image.BICUBIC).filter(ImageFilter.GaussianBlur(6)).resize((breite, hoehe), Image.BICUBIC)
+	bild = ImageEnhance.Brightness(bild).enhance(0.42)
+	hoch = breite * 3 // 5  # almost the whole image, so that lettering is not cut off
+	oben = ImageOps.fit(quelle, (breite, hoch), Image.LANCZOS)
+	saeule = Image.new("L", (1, hoch))
+	saeule.putdata([255 if y < hoch * 3 // 4 else int(255 * (hoch - 1 - y) / (hoch / 4)) for y in range(hoch)])
+	bild.paste(oben, (0, 0), saeule.resize((breite, hoch)))
+	beschriften(bild, titel, "")
+	return bild
+
+
+def ablegen(daten, ziel, breite, hoehe, radius, verlauf=0, dunkel=0):
+	from io import BytesIO
+	from PIL import Image, ImageChops, ImageDraw, ImageOps
+	bild = ImageOps.fit((Image.open(BytesIO(daten)).convert("RGB") if isinstance(daten, bytes) else daten), (breite, hoehe), Image.LANCZOS, centering=(0.5, 0.3))  # faces tend to be in the upper part
+	maske = Image.new("L", (breite * 4, hoehe * 4), 0)
+	ImageDraw.Draw(maske).rounded_rectangle((0, 0, breite * 4 - 1, hoehe * 4 - 1), radius * 4, fill=255)
+	maske = maske.resize((breite, hoehe), Image.LANCZOS)
+	if verlauf or dunkel:
+		hell = 255 * (100 - dunkel) // 100
+		saeule = Image.new("L", (1, hoehe))
+		saeule.putdata([hell if y < hoehe - verlauf else int(hell * ((hoehe - 1 - y) / verlauf) ** 1.4) for y in range(hoehe)])
+		maske = ImageChops.multiply(maske, saeule.resize((breite, hoehe)))
+	bild.putalpha(maske)
+	os.makedirs(ORDNER, exist_ok=True)
+	alte = sorted((ORDNER + n for n in os.listdir(ORDNER) if n.endswith(".png")), key=os.path.getmtime)
+	belegt = sum(os.path.getsize(n) for n in alte)
+	while alte and belegt > PLATZ:
+		belegt -= os.path.getsize(alte[0])
+		os.remove(alte.pop(0))
+	bild.save(ziel + ".new", "PNG", compress_level=1)
+	os.replace(ziel + ".new", ziel)
+
+
+def arbeiten():
+	# One thread for everything: while scrolling fast only the last selected programme per widget counts
+	while stand["wunsch"]:
+		sleep(0.4)
+		for feld, auftrag in list(stand["wunsch"].items()):
+			if stand["wunsch"].get(feld) is not auftrag:
+				continue
+			titel, text, beginn, nr, ziel, masse = auftrag
+			try:
+				if aus_ablage(ziel):
+					if stand["wunsch"].get(feld) is auftrag:
+						stand["wunsch"].pop(feld, None)
+					continue
+				if titel not in funde:
+					if len(funde) > 400:
+						funde.clear()
+					funde[titel] = suchen(titel, beginn)
+				adresse = funde[titel][nr]
+				bild = abruf(adresse) if adresse else karte(titel, text, masse[0], masse[1], nr == 0)
+				if adresse and masse[1] > masse[0]:
+					bild = standbild(bild, titel, masse[0], masse[1])
+				ablegen(bild, ziel, *masse)
+				if adresse and "ard.de" not in adresse:  # ARD images belong to exactly one broadcast
+					in_ablage(ziel)
+			except Exception as fehler:
+				ohne[ziel] = time() + NOCHMAL
+				print(f"[LumenPoster] {type(fehler).__name__}")  # without the address, it would contain the key
+				try:  # without network the title card remains
+					ablegen(karte(titel, text, masse[0], masse[1], nr == 0), ziel[:-4] + "-card.png", *masse)
+				except Exception:
+					pass
+			if stand["wunsch"].get(feld) is auftrag:
+				stand["wunsch"].pop(feld, None)
+	stand["laeuft"] = False
+
+
+def anstossen():
+	if stand["wunsch"] and not stand["laeuft"]:
+		stand["laeuft"] = True
+		Thread(target=arbeiten, daemon=True).start()
+
+
+class LumenPoster(Renderer):
+	GUI_WIDGET = ePixmap
+
+	def __init__(self):
+		Renderer.__init__(self)
+		self.ziel, self.breite, self.hoehe, self.ersatz, self.warten = "", 0, 0, "", 0
+		self.wahl = {"radius": "24", "art": "poster", "fade": "0", "dim": "0"}
+		self.uhr = eTimer()
+		self.uhr.callback.append(self.nachsehen)
+
+	def applySkin(self, desktop, parent):
+		rest = []
+		for name, wert in self.skinAttributes:
+			if name in self.wahl:
+				self.wahl[name] = wert
+			else:
+				if name == "size":
+					self.breite, self.hoehe = (int(z) for z in wert.split(","))
+				rest.append((name, wert))
+		self.skinAttributes = rest
+		fertig = Renderer.applySkin(self, desktop, parent)
+		self.changed((self.CHANGED_DEFAULT,))
+		return fertig
+
+	def changed(self, what):
+		if not self.instance or not self.breite:
+			return
+		titel = "" if what[0] == self.CHANGED_CLEAR else (getattr(self.source, "text", "") or "").strip()
+		masse = (self.breite, self.hoehe, int(self.wahl["radius"]), int(self.wahl["fade"]), int(self.wahl["dim"]))
+		ziel = f"{ORDNER}{md5(titel.encode()).hexdigest()}-{self.wahl['art']}2-{'x'.join(map(str, masse))}.png" if titel else ""
+		if ziel and ziel == self.ziel:
+			return
+		self.uhr.stop()
+		self.ziel = ziel
+		if ziel and os.path.exists(ziel):
+			self.zeigen(ziel)
+			return
+		self.ohne_bild()
+		if ziel and ohne.get(ziel, 0) < time():
+			text, beginn = self.sendung()
+			self.ersatz, self.warten = platzhalter(titel, text, masse), 0
+			stand["wunsch"][id(self)] = (titel, text, beginn, 1 if self.wahl["art"] == "fanart" else 0, ziel, masse)
+			anstossen()
+			self.uhr.start(300)
+		elif ziel:
+			fertig = ziel[:-4] + "-card.png"
+			self.zeigen(fertig if os.path.exists(fertig) else platzhalter(titel, self.sendung()[0], masse))
+
+	def nachsehen(self):
+		if os.path.exists(self.ziel):
+			self.uhr.stop()
+			self.zeigen(self.ziel)
+		elif ohne.get(self.ziel, 0) > time():
+			self.uhr.stop()
+			if os.path.exists(self.ziel[:-4] + "-card.png"):
+				self.zeigen(self.ziel[:-4] + "-card.png")
+			else:
+				self.zeigen(self.ersatz)
+		else:
+			self.warten += 1
+			if self.warten == 3:  # only after almost a second, so that nothing flickers on fast hits
+				self.zeigen(self.ersatz)
+			anstossen()  # in case the search finished at this very moment
+
+	def sendung(self):
+		ereignis = getattr(getattr(self.source, "source", None), "event", None)
+		if not ereignis:
+			return "", 0
+		return f"{ereignis.getShortDescription()} {ereignis.getExtendedDescription()[:300]}", ereignis.getBeginTime()
+
+	def ohne_bild(self):
+		self.instance.hide()
+
+	def zeigen(self, datei):
+		bild = os.path.exists(datei) and LoadPixmap(datei)
+		if bild and self.instance:
+			self.instance.setPixmap(bild)
+			self.instance.show()
+
+	def preWidgetRemove(self, instance):
+		self.uhr.stop()
+		stand["wunsch"].pop(id(self), None)
+		self.ziel = ""

@@ -1,0 +1,43 @@
+		<mode name="services" itemHeight="120" foregroundColorSelected="lText" foregroundColor="lText" serviceNotAvailColor="#006f6a64" serviceNotAvailColorSelected="#00b9a79c">
+			<panel position="0,0" size="e-0,120" layout="stack">
+				<rectangle position="10,30" size="6,60" foregroundColor="lGlassList" foregroundColorSelected="lAccent" serviceNotAvailColor="lGlassList" serviceNotAvailColorSelected="lAccent" fallbackColor="lGlassList" fallbackColorSelected="lAccent"/>
+				<text index="Number" position="24,20" size="84,80" font="2" foregroundColor="lDim" foregroundColorSelected="lText" horizontalAlignment="center" verticalAlignment="center" wrap="noWrap"/>
+				<pixmap index="Picon" position="120,18" size="150,84" alpha="blend" scale="centerScaled"/>
+				<pixmap index="MarkerImage" position="171,36" size="48,48" alpha="blend" scale="centerScaled"/>
+				<pixmap index="FolderImage" position="171,36" size="48,48" alpha="blend" scale="centerScaled"/>
+				<text index="MarkerName" position="300,14" size="800,92" foregroundColor="lAccent" font="0" verticalAlignment="center" wrap="ellipsis"/>
+				<text index="FolderName" position="300,14" size="800,92" font="0" verticalAlignment="center" wrap="ellipsis"/>
+				<text index="ServiceName" position="300,14" size="560,50" font="0" verticalAlignment="center" wrap="ellipsis" recordColor="#00ef4458" pseudoColor="#004ea3ff" streamColor="lAccent"/>
+				<text index="Title1" position="300,64" size="580,40" font="1" foregroundColor="lDim" foregroundColorSelected="#00e6d3c6" verticalAlignment="center" wrap="ellipsis"/>
+				<pixmap index="RecordingIndicator" position="860,22" size="36,36" alpha="blend" scale="centerScaled"/>
+				<pixmap index="CryptoImage" position="906,22" size="36,36" alpha="blend" scale="centerScaled"/>
+				<text index="Remain" position="944,18" size="160,44" font="3" foregroundColor="lDim" foregroundColorSelected="lText" horizontalAlignment="right" verticalAlignment="center" wrap="noWrap"/>
+				<progress index="Progress" position="908,80" size="196,8" borderWidth="0" backgroundColor="#00555862" foregroundColor="lAccent" foregroundColorSelected="lAccent" cornerRadius="4"/>
+			</panel>
+		</mode>
+		<mode name="other" itemHeight="120" foregroundColorSelected="lText" foregroundColor="lText" serviceNotAvailColor="#006f6a64" serviceNotAvailColorSelected="#00b9a79c">
+			<panel position="0,0" size="e-0,120" layout="stack">
+				<rectangle position="10,30" size="6,60" foregroundColor="lGlassList" foregroundColorSelected="lAccent" serviceNotAvailColor="lGlassList" serviceNotAvailColorSelected="lAccent" fallbackColor="lGlassList" fallbackColorSelected="lAccent"/>
+				<pixmap index="MarkerImage" position="171,36" size="48,48" alpha="blend" scale="centerScaled"/>
+				<pixmap index="FolderImage" position="171,36" size="48,48" alpha="blend" scale="centerScaled"/>
+				<text index="MarkerName" position="300,14" size="800,92" foregroundColor="lAccent" font="0" verticalAlignment="center" wrap="ellipsis"/>
+				<text index="EntryName" position="300,14" size="800,92" font="0" verticalAlignment="center" wrap="ellipsis"/>
+			</panel>
+		</mode>
+		<mode name="bouquets" itemHeight="120" foregroundColorSelected="lText" foregroundColor="lText" serviceNotAvailColor="#006f6a64" serviceNotAvailColorSelected="#00b9a79c">
+			<panel position="0,0" size="e-0,120" layout="stack">
+				<rectangle position="10,30" size="6,60" foregroundColor="lGlassList" foregroundColorSelected="lAccent" serviceNotAvailColor="lGlassList" serviceNotAvailColorSelected="lAccent" fallbackColor="lGlassList" fallbackColorSelected="lAccent"/>
+				<text index="Number" position="24,20" size="84,80" font="2" foregroundColor="lDim" foregroundColorSelected="lText" horizontalAlignment="center" verticalAlignment="center" wrap="noWrap"/>
+				<pixmap index="Picon" position="120,18" size="150,84" alpha="blend" scale="centerScaled"/>
+				<pixmap index="MarkerImage" position="171,36" size="48,48" alpha="blend" scale="centerScaled"/>
+				<pixmap index="FolderImage" position="171,36" size="48,48" alpha="blend" scale="centerScaled"/>
+				<text index="MarkerName" position="300,14" size="800,92" foregroundColor="lAccent" font="0" verticalAlignment="center" wrap="ellipsis"/>
+				<text index="FolderName" position="300,14" size="800,92" font="0" verticalAlignment="center" wrap="ellipsis"/>
+				<text index="ServiceName" position="300,14" size="560,50" font="0" verticalAlignment="center" wrap="ellipsis" recordColor="#00ef4458" pseudoColor="#004ea3ff" streamColor="lAccent"/>
+				<text index="Title1" position="300,64" size="580,40" font="1" foregroundColor="lDim" foregroundColorSelected="#00e6d3c6" verticalAlignment="center" wrap="ellipsis"/>
+				<pixmap index="RecordingIndicator" position="860,22" size="36,36" alpha="blend" scale="centerScaled"/>
+				<pixmap index="CryptoImage" position="906,22" size="36,36" alpha="blend" scale="centerScaled"/>
+				<text index="Remain" position="944,18" size="160,44" font="3" foregroundColor="lDim" foregroundColorSelected="lText" horizontalAlignment="right" verticalAlignment="center" wrap="noWrap"/>
+				<progress index="Progress" position="908,80" size="196,8" borderWidth="0" backgroundColor="#00555862" foregroundColor="lAccent" foregroundColorSelected="lAccent" cornerRadius="4"/>
+			</panel>
+		</mode>

@@ -1,0 +1,166 @@
+# Lumen Skin
+
+[English](../README.md) · [Deutsch](README.de.md) · **Italiano** · [Español](README.es.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
+
+In molte skin la lista canali è una tabella di cattivo umore. In Lumen ci sono loghi, tempo rimanente e locandina, e accanto c’è già il programma della serata. Una skin calda e scura per ricevitori OpenATV in 2560x1440, costruita un pezzo alla volta finché non mi è piaciuta.
+
+![Lumen](images/cover.jpg)
+
+## Importante
+
+- Creata solo per **OpenATV 8.1** e **2560x1440**. Sviluppata e provata su un solo ricevitore, un Vu+ Uno 4K SE.
+- Non provata su altre immagini. MetrixHD, su cui si basa questa skin, può essere usata solo con OpenATV.
+- Le risoluzioni inferiori (1280x720, 1920x1080) non sono supportate né provate. Non ci sarà una versione per queste.
+- Durante lo sviluppo OpenATV 8.1 era ancora in beta. Fai prima un backup delle impostazioni.
+
+## Cosa offre
+
+- Infobar con logo del canale, programma attuale e successivo, avanzamento, meteo, segnale e dati di ricezione. Premi OK due volte per la seconda infobar con le descrizioni.
+- Lista canali a schede: logo, programma, tempo rimanente, locandina e prima serata alle 20:15.
+- EPG con immagini di scena e locandine. Se non si trova nulla, il ricevitore disegna una propria scheda con il titolo.
+- Menu principale con il meteo di oggi e dei tre giorni seguenti.
+- Tutti i menu di OpenATV e molti plugin con lo stesso aspetto.
+- Icone e tasti colorati propri, un logo di avvio e la stessa immagine al riavvio e allo spegnimento.
+- Nessun menu di impostazioni, perché altrimenti si rompe sempre qualcosa. Cambi una cosa e tre menu più in là se ne guasta un’altra. Mille opzioni non rendono una skin migliore, solo più piena.
+
+## Schermate
+
+Tutte le schermate arrivano direttamente dal mio Vu+ Uno 4K SE. Al posto dell’immagine TV c’è un paesaggio disegnato, i dati VPN sono oscurati.
+
+### Infobar
+
+![Infobar](images/infobar-numbered.jpg)
+
+1. Logo, numero e nome del canale
+2. Programma in corso con inizio, fine, tempo rimanente e avanzamento
+3. Programma successivo
+4. Ricezione: in chiaro o codificato, risoluzione, audio
+5. VPN e indirizzo di rete
+6. Ora, data, meteo e livello del segnale
+
+### Seconda infobar
+
+Premendo OK una seconda volta la barra lascia spazio al testo: a sinistra la trama del programma in corso, a destra quella del successivo.
+
+![Seconda infobar](images/second-infobar.jpg)
+
+### Lista canali
+
+![Lista canali](images/channellist-numbered.jpg)
+
+1. Canali con logo, programma in corso, tempo rimanente e avanzamento
+2. Tasti colorati per tutti i canali, liste di ricezione, provider e preferiti
+3. Locandina, orario e descrizione del programma selezionato
+4. Cosa viene dopo e cosa c’è alle 20:15
+5. Dati di ricezione del canale
+6. VPN e indirizzo di rete
+
+Il lato destro segue la selezione. Scorrendo la lista cambiano locandina, descrizione e programma serale, senza cambiare canale.
+
+![Lista canali](images/channellist-2.jpg)
+
+### EPG
+
+L’EPG di un canale mostra un’immagine di scena sopra la descrizione. Nei dettagli si aggiungono la locandina e simboli come HD o 5.1. Con sinistra e destra si passa al programma precedente e successivo.
+
+| | |
+|---|---|
+| ![EPG di un canale](images/epg.jpg)<br>EPG di un canale | ![Dettagli del programma](images/programme-details.jpg)<br>Dettagli del programma |
+
+### Programmi senza immagine
+
+Se non si trova un’immagine, il ricevitore disegna una scheda con il titolo. Il colore dipende dal tipo di programma, per esempio blu per le notizie e verde per lo sport. Ogni titolo ha il suo paesaggio.
+
+![Programmi senza immagine](images/title-cards.jpg)
+
+### Menu
+
+Il menu principale mostra il meteo di oggi e dei tre giorni successivi. Impostazioni, timer e menu rapido sul tasto blu hanno lo stesso aspetto, così non torni mai al vecchio grigio.
+
+| | |
+|---|---|
+| ![Menu principale](images/menu.jpg)<br>Menu principale | ![Impostazioni](images/settings.jpg)<br>Impostazioni |
+| ![Menu rapido](images/quick-menu.jpg)<br>Menu rapido | ![Timer](images/timers.jpg)<br>Timer |
+
+### Plugin
+
+I plugin sono riquadri affiancati con il loro logo. Chi non ha un aspetto proprio ne riceve uno, per esempio la ARD Mediathek.
+
+| | |
+|---|---|
+| ![Plugin](images/extensions.jpg)<br>Plugin | ![ARD Mediathek](images/ard-mediathek.jpg)<br>ARD Mediathek |
+
+### Avvio, riavvio e spegnimento
+
+Il logo di avvio è nella skin e OpenATV lo prende da solo. Il logo della tua immagine resta intatto e torna appena usi un’altra skin. La stessa immagine appare quando il ricevitore si riavvia o si spegne.
+
+![Avvio, riavvio e spegnimento](images/bootlogo.jpg)
+
+## Installazione
+
+Accedi al ricevitore via SSH o Telnet come `root` ed esegui:
+
+```sh
+wget -qO- https://raw.githubusercontent.com/mrmad/lumen-skin/main/install.sh | sh
+```
+
+Lo script controlla immagine e risoluzione e installa i pacchetti mancanti dal feed OpenATV (MetrixHD, `python3-pillow`, moduli Python). Poi costruisce la skin una volta per prova, la installa e riavvia l’interfaccia. Se un controllo fallisce, resta attiva la skin attuale. MetrixHD deve solo essere installata, non attiva. Il riavvio interrompe una registrazione in corso.
+
+## Aggiornamento
+
+Esegui di nuovo lo stesso comando.
+
+## Disinstallazione
+
+```sh
+wget -qO- https://raw.githubusercontent.com/mrmad/lumen-skin/main/uninstall.sh | sh
+```
+
+Torna attiva la skin che usavi prima.
+
+## Locandine e immagini di scena
+
+Senza configurazione le immagini arrivano da TVmaze (solo serie). Con una chiave TMDB gratuita ci sono anche i film e più risultati. Scrivi la chiave o il token di lettura in un file:
+
+```sh
+echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
+```
+
+Viene inviato solo il titolo del programma, mai il canale. Se è collegato un disco o una chiavetta USB con almeno 1 GB libero, le immagini trovate vengono salvate lì nella cartella `lumen-skin` (massimo 500 MB, per 60 giorni) e restano anche dopo il riavvio. Senza un’unità restano solo in memoria. Durante la ricerca vedi un segnaposto. Per i canali pubblici tedeschi (Das Erste, i regionali, arte, 3sat, KiKA, phoenix, ZDFneo, ZDFinfo) le immagini arrivano dalla guida TV di ARD, caricata una volta al giorno. Serve `python3-pillow`.
+
+## Meteo, VPN e ricezione
+
+- Il meteo usa la località impostata in OpenATV. Dati: Open-Meteo.
+- VPN mostra il tunnel attivo (`wg0`, `tun0` e così via). L’indirizzo accanto è quello della rete di casa. Non viene interrogato alcun servizio esterno.
+- I dati di ricezione vengono da `/tmp/ecm.info` della tua softcam. Gli ID di carta e fornitore non sono mostrati.
+
+## Plugin con questo aspetto
+
+| Tema | Schermate dedicate | Aspetto comune | Invariati (skin propria) |
+|---|---|---|---|
+| **EPG e timer** | xtraEvent | AutoTimer<br>EPGImport<br>EPGRefresh<br>EPGSearch<br>IMDb | JediEPGXtream |
+| **Video e media** | ARD Mediathek<br>Enhanced Movie Center<br>ServiceApp | CutListEditor<br>DVDPlayer<br>MediaPlayer<br>PicturePlayer | Rai Play<br>XStreamity |
+| **Canali e ricezione** | AutoBouquetsMaker<br>PositionerSetup | Blindscan<br>CableScan<br>CommonInterfaceAssignment<br>Programmlisten-Updater<br>Satfinder<br>SocketMMI | BouquetMakerXtream<br>dmxcsa Monitor |
+| **Loghi dei canali** | Chocholousek Picons<br>PiconManager<br>SetPicon | – | E2Piconizer |
+| **Rete e meteo** | NetSpeedTest<br>WeatherPlugin<br>WireGuard VPN | OpenWebif | – |
+| **Sistema** | CrashReporter<br>ScreenGrabber | Bootlogo<br>FileCommander<br>MPHelp<br>MyMetrixLite<br>RemoteControlCode<br>VideoEnhancement<br>VideoTune | – |
+
+L’elenco corrisponde ai plugin del ricevitore di prova. Anche altri plugin che usano le schermate standard di OpenATV ricevono questo aspetto.
+
+## Lingue
+
+La skin segue la lingua impostata in OpenATV: italiano, inglese, tedesco, spagnolo, francese, russo e arabo. Con altre lingue i testi della skin sono in inglese. I testi dei menu vengono da OpenATV. Per cirillico e arabo si usa un carattere di MetrixHD, perché Sora e Hanken Grotesk non hanno queste lettere. Enigma2 non specchia il layout per l’arabo.
+
+## Problemi
+
+- **Nessuna immagine o menu dopo l’installazione:** aspetta due minuti, poi esegui via SSH il comando di disinstallazione.
+- **Aspetto rovinato dopo un aggiornamento di OpenATV:** ripeti l’installazione. La skin viene ricostruita dai file MetrixHD attuali.
+- **Nessuna informazione sui programmi:** il ricevitore conosce solo i dati dei transponder già visitati. Configura EPGRefresh o EPGImport.
+- **Nessuna locandina:** controlla la connessione, `python3-pillow` e la chiave TMDB.
+- **Segnalare un problema:** apri una issue con modello, versione dell’immagine, nome del plugin e una schermata. Togli prima indirizzi e chiavi.
+
+## Licenza e ringraziamenti
+
+Per molti anni ho approfittato di ciò che altri hanno creato per questi ricevitori. Lumen è un piccolissimo contributo in cambio.
+
+File propri: licenza MIT, vedi [LICENSE](../LICENSE). Caratteri: Sora e Hanken Grotesk, SIL Open Font License. Questo repository non contiene file di MetrixHD. Vengono letti e convertiti sul tuo ricevitore. MetrixHD è di iMaxxx e dell’openATV Team, dettagli in [NOTICE.md](../NOTICE.md). Nessun legame con OpenATV, Vu+ o gli autori dei plugin.
