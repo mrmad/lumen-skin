@@ -4,6 +4,10 @@
      It builds on the MetrixHD that comes with the image (included below), so that all screens of the image
      and of plugins exist. Colours, fonts, infobar, channel list, EPG and menus are its own. -->
 <skin>
+	<output id="0">
+		<resolution xres="2560" yres="1440" bpp="32" />
+	</output>
+	<!-- Not part of the download: tools/build.py writes this file during the installation, from the MetrixHD on the receiver -->
 	<include filename="/usr/share/enigma2/Lumen/skin_base.lumen.xml" />
 	<fonts>
 		<font filename="/usr/share/enigma2/Lumen/fonts/sora.ttf" name="LTitle" scale="100" />
