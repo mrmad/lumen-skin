@@ -86,8 +86,6 @@ The EPG of a channel shows a scene image above the description. The programme de
 
 If no picture is found, the receiver draws a title card. The colour depends on the kind of programme, for example blue for news and green for sport. Every title gets its own landscape.
 
-![Programmes without a picture](docs/images/title-cards.jpg)
-
 ### Menus
 
 The main menu shows the weather for today and the next three days. Settings, timers and the quick menu behind the blue button look the same, so you never end up back in the old grey.
