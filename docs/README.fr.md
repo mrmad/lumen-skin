@@ -26,7 +26,7 @@ Dans beaucoup de skins, la liste des chaînes est un tableau de mauvaise humeur.
 
 ## Écrans
 
-Toutes les captures viennent directement de mon Vu+ Uno 4K SE. Un paysage dessiné remplace l’image TV et les données VPN sont masquées.
+Toutes les captures viennent directement de mon Vu+ Uno 4K SE. Seules les données VPN sont masquées.
 
 ### Infobar
 
@@ -57,8 +57,6 @@ Un deuxième appui sur OK et la barre laisse la place au texte : à gauche le su
 6. VPN et adresse réseau
 
 La partie droite suit la sélection. En parcourant la liste, l’affiche, la description et le programme du soir changent, sans changer de chaîne.
-
-![Liste des chaînes](images/channellist-2.jpg)
 
 **Choisir la vue.** Dans les réglages de la liste des chaînes d’OpenATV, « Channel Selection Screen » propose ces vues. La première est activée à l’installation :
 

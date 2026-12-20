@@ -26,7 +26,7 @@ In molte skin la lista canali è una tabella di cattivo umore. In Lumen ci sono 
 
 ## Schermate
 
-Tutte le schermate arrivano direttamente dal mio Vu+ Uno 4K SE. Al posto dell’immagine TV c’è un paesaggio disegnato, i dati VPN sono oscurati.
+Tutte le schermate arrivano direttamente dal mio Vu+ Uno 4K SE. Solo i dati VPN sono oscurati.
 
 ### Infobar
 
@@ -57,8 +57,6 @@ Premendo OK una seconda volta la barra lascia spazio al testo: a sinistra la tra
 6. VPN e indirizzo di rete
 
 Il lato destro segue la selezione. Scorrendo la lista cambiano locandina, descrizione e programma serale, senza cambiare canale.
-
-![Lista canali](images/channellist-2.jpg)
 
 **Scegliere la vista.** Nelle impostazioni della lista canali di OpenATV, “Channel Selection Screen” offre queste viste. La prima viene impostata durante l’installazione:
 

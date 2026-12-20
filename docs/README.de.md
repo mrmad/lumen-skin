@@ -26,7 +26,7 @@ In vielen Skins ist die Senderliste eine Tabelle mit schlechter Laune. Bei Lumen
 
 ## Ansichten
 
-Alle Aufnahmen kommen direkt von meiner Vu+ Uno 4K SE. Statt des Fernsehbilds ist eine gezeichnete Landschaft zu sehen, die VPN-Daten sind geschwärzt.
+Alle Aufnahmen kommen direkt von meiner Vu+ Uno 4K SE. Nur die VPN-Daten sind geschwärzt.
 
 ### Infobar
 
@@ -57,8 +57,6 @@ Drückst du ein zweites Mal OK, macht die Infobar Platz für Text: links, worum 
 6. VPN und Netzwerkadresse
 
 Die rechte Seite folgt der Markierung. Beim Blättern wechseln Poster, Beschreibung und Abendprogramm mit, ohne dass der Receiver umschaltet.
-
-![Senderliste](images/channellist-2.jpg)
 
 **Ansicht wählen.** In den OpenATV-Einstellungen der Senderliste gibt es unter „Senderliste / Bildschirm“ diese Ansichten. Die erste stellt der Installer ein:
 

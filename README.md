@@ -26,7 +26,7 @@ In many skins the channel list is a spreadsheet in a bad mood. In Lumen it shows
 
 ## Screens
 
-All screenshots come straight from my Vu+ Uno 4K SE. A drawn landscape replaces the TV picture, the VPN data is blacked out.
+All screenshots come straight from my Vu+ Uno 4K SE. Only the VPN data is blacked out.
 
 ### Infobar
 
@@ -57,8 +57,6 @@ Press OK a second time and the infobar makes room for text: what the current pro
 6. VPN and network address
 
 The right side follows the selection. Scroll through the list and poster, description and evening programme change with it, without switching the channel.
-
-![Channel list](docs/images/channellist-2.jpg)
 
 **Choose the view.** In the channel list settings of OpenATV, “Channel Selection Screen” offers these views. The first one is set during installation:
 
