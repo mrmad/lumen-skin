@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1 (2026-12-20)
+
+- New channel list view with live TV at the top right. In the OpenATV settings, set “Channel Selection Screen” to “List and live TV”. The normal view stays the default.
+- Channel list: readable font sizes, spacing and colours for the classic list of OpenATV (the one with an adjustable number of rows). Text was far too small there.
+- Installer: a new installation now selects the channel list with cards and logos. Before, OpenATV started with its classic list. Updates keep your choice, the uninstaller brings back the previous one.
+- The skin is also available as an IPK file.
+
 ## 1.0 (2026-12-20)
 
 First version, for OpenATV 8.1 in 2560x1440.

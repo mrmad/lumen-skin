@@ -3,7 +3,8 @@
 # Run on the receiver:  wget -qO- https://raw.githubusercontent.com/mrmad/lumen-skin/main/install.sh | sh
 # Installs missing packages (MetrixHD, python3-pillow and Python modules) from the OpenATV feed.
 # Touches: /usr/share/enigma2/Lumen, Lumen*.py in Components/Converter and Components/Renderer,
-# and the line config.skin.primary_skin in /etc/enigma2/settings. The previous skin is remembered for uninstall.sh.
+# and the line config.skin.primary_skin in /etc/enigma2/settings. The first installation also selects the channel list with
+# cards and logos (three lines config.channelSelection.*). What was set before is remembered for uninstall.sh.
 set -e
 REPO="mrmad/lumen-skin"
 BRANCH="main"
@@ -83,6 +84,8 @@ main() {
 		trap 'rm -rf "$TMP"; init 3' EXIT          # whatever happens, the interface comes back
 		init 4; sleep 4
 	fi
+	first=1
+	[ ! -d "$SKINS/Lumen" ] || first=""
 	rm -rf "$SKINS/Lumen"
 	cp -r "$new" "$SKINS/Lumen"
 	LUMEN_SKINS="$SKINS" python3 "$SKINS/Lumen/tools/build.py"
@@ -95,6 +98,18 @@ main() {
 	grep -v '^config.skin.primary_skin=' "$ETC/settings" >"$ETC/settings.lumen" || true
 	echo 'config.skin.primary_skin=Lumen/skin.xml' >>"$ETC/settings.lumen"
 	mv "$ETC/settings.lumen" "$ETC/settings"
+	# OpenATV starts with its classic list ("Legacy mode"). Select the cards once, updates keep what the user has chosen since.
+	if [ -n "$first" ]; then
+		list='^config.channelSelection.\(screenStyle\|widgetStyle\|showPicon\)='
+		[ -f "$ETC/lumen-previous-list.txt" ] || grep "$list" "$ETC/settings" >"$ETC/lumen-previous-list.txt" || true
+		grep -v "$list" "$ETC/settings" >"$ETC/settings.lumen" || true
+		{
+			echo 'config.channelSelection.screenStyle=ChannelSelectionDefault'
+			echo 'config.channelSelection.widgetStyle=Picture list with remaining time'
+			echo 'config.channelSelection.showPicon=True'
+		} >>"$ETC/settings.lumen"
+		mv "$ETC/settings.lumen" "$ETC/settings"
+	fi
 	[ -z "$ROOT" ] || { say "Done (test)."; exit 0; }
 	trap 'rm -rf "$TMP"' EXIT
 	init 3

@@ -16,9 +16,15 @@ main() {
 		grep -v '^config.skin.primary_skin=' "$ETC/settings" >"$ETC/settings.lumen" || true
 		echo "$old" >>"$ETC/settings.lumen"
 		mv "$ETC/settings.lumen" "$ETC/settings"
+		# Channel list as it was before the first installation
+		if [ -f "$ETC/lumen-previous-list.txt" ]; then
+			grep -v '^config.channelSelection.\(screenStyle\|widgetStyle\|showPicon\)=' "$ETC/settings" >"$ETC/settings.lumen" || true
+			cat "$ETC/lumen-previous-list.txt" >>"$ETC/settings.lumen"
+			mv "$ETC/settings.lumen" "$ETC/settings"
+		fi
 	fi
 	rm -rf "$ROOT/usr/share/enigma2/Lumen"
-	rm -f "$ETC/lumen-previous-skin.txt" "$ETC/lumen_tmdb.txt"
+	rm -f "$ETC/lumen-previous-skin.txt" "$ETC/lumen-previous-list.txt" "$ETC/lumen_tmdb.txt"
 	rm -f "$PY"/Converter/Lumen*.py* "$PY"/Renderer/Lumen*.py*
 	if [ -z "$ROOT" ]; then
 		rm -rf /tmp/lumen-posters

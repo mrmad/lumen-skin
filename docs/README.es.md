@@ -17,6 +17,7 @@ En muchos skins la lista de canales es una tabla de mal humor. En Lumen ves logo
 
 - Infobar con logo del canal, programa actual y siguiente, progreso, tiempo, señal y datos de recepción. Pulsa OK dos veces para la segunda infobar con descripciones.
 - Lista de canales en tarjetas: logo, programa, tiempo restante, póster y lo que empieza a las 20:15.
+- Si quieres, una lista de canales con TV en directo, que se elige en el propio OpenATV.
 - EPG con imágenes de escena y pósteres. Si no hay ninguna, el receptor dibuja su propia tarjeta con el título.
 - Menú principal con el tiempo de hoy y de los tres días siguientes.
 - Todos los menús de OpenATV y muchos plugins con el mismo aspecto.
@@ -58,6 +59,22 @@ Al pulsar OK por segunda vez, la barra deja sitio al texto: a la izquierda, de q
 El lado derecho sigue la selección. Al recorrer la lista cambian el póster, la descripción y el programa de la noche, sin cambiar de canal.
 
 ![Lista de canales](images/channellist-2.jpg)
+
+**Elegir la vista.** En los ajustes de la lista de canales de OpenATV, «Channel Selection Screen» ofrece estas vistas. La primera se activa durante la instalación:
+
+| Ajuste | Qué ves |
+|---|---|
+| List and event details | Canales en tarjetas con póster grande, datos de recepción y red, como arriba |
+| List and live TV | Arriba a la derecha el canal en directo, debajo un póster pequeño, la descripción, los programas siguientes y el de las 20:15 |
+| Legacy mode | La lista clásica de OpenATV con número de filas ajustable |
+
+«Full screen» muestra lo mismo que la primera vista. En la vista con TV en directo la imagen se queda en el canal activo mientras te desplazas, el texto de abajo corresponde al seleccionado.
+
+![Lista de canales con TV en directo](images/channellist-live-tv.jpg)
+
+*Lista clásica, aquí con MiniTV activado:*
+
+![Lista clásica, aquí con MiniTV activado](images/channellist-classic.jpg)
 
 ### EPG
 
@@ -105,6 +122,16 @@ wget -qO- https://raw.githubusercontent.com/mrmad/lumen-skin/main/install.sh | s
 ```
 
 El script comprueba la imagen y la resolución e instala los paquetes que faltan desde el feed de OpenATV (MetrixHD, `python3-pillow`, módulos de Python). Después construye el skin una vez como prueba, lo instala y reinicia la interfaz. Si falla una comprobación, sigue activo el skin actual. MetrixHD solo tiene que estar instalado, no activado. El reinicio interrumpe una grabación en curso.
+
+### Como IPK
+
+En la [página de versiones](https://github.com/mrmad/lumen-skin/releases) hay también un archivo IPK. Cópialo en `/tmp` en el receptor y ejecuta:
+
+```sh
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.1_all.ipk
+```
+
+El IPK construye el skin, pero no reinicia nada ni cambia de skin. Después elige Lumen en la selección de skins y pon «Channel Selection Screen» en «List and event details» y «Channel Selection List» en «Picture list with remaining time». Para quitarlo, elige antes otro skin y ejecuta `opkg remove enigma2-plugin-skins-lumen`.
 
 ## Actualizar
 
@@ -155,6 +182,7 @@ El skin sigue el idioma de OpenATV: español, inglés, alemán, italiano, franc�
 
 - **Sin imagen o menús tras instalar:** espera dos minutos y ejecuta por SSH el comando de desinstalación.
 - **Aspecto roto tras actualizar OpenATV:** repite la instalación. El skin se reconstruye con los archivos actuales de MetrixHD.
+- **Lista de canales sencilla, sin tarjetas:** en los ajustes de la lista de canales de OpenATV, pon «Channel Selection Screen» en «List and event details» y «Channel Selection List» en «Picture list with remaining time». Las tarjetas muestran siempre 9 canales por página. Si quieres más filas, elige «Legacy mode». Ahí puedes ajustar el número de filas.
 - **Sin información de programas:** el receptor solo conoce los datos de los transpondedores que ya ha visitado. Configura EPGRefresh o EPGImport.
 - **Sin pósteres:** comprueba la conexión, `python3-pillow` y la clave de TMDB.
 - **Informar de un problema:** abre una issue con modelo, versión de la imagen, nombre del plugin y una captura. Quita antes direcciones y claves.

@@ -308,17 +308,15 @@
 	</screen>
 
 	<!-- ===================== Channel list ===================== -->
-	<screen name="ChannelSelection" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
-		<!-- Three panels above the running picture: channels, programme with poster, next and network -->
+	<!-- Left panel with the channels, shared by the normal view and the view with live TV -->
+	<screen name="LumenChannelListLeft" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
 		<eLabel position="56,56" size="1176,1328" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
-		<eLabel position="1264,56" size="1240,772" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
-		<eLabel position="1264,860" size="1240,524" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
 		<widget source="Title" render="Label" position="104,88" size="840,76" font="LTitle;50" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
 		<widget source="global.CurrentTime" render="Label" position="960,88" size="224,76" font="LTitle;50" foregroundColor="lText" backgroundColor="lGlassList" halign="right" valign="center" noWrap="1" transparent="1" zPosition="3">
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<!-- Rows: channellist.xml -->
-		<widget name="list" position="80,188" size="1128,1080" scrollbarMode="showNever" transparent="0" backgroundColor="lGlassList" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" foregroundColorServiceNotAvail="#006f6a64" zPosition="1" />
+		<!-- Rows: channellist.xml. The classic list of OpenATV does not use that file, it takes the fonts, margins and colours below. -->
+		<widget name="list" position="80,188" size="1128,1080" serviceNumberFont="LNumber;32" serviceNameFont="LTitle;36" serviceInfoFont="LText;32" progressInfoFont="LNumber;28" listMarginLeft="16" listMarginRight="20" fieldMargins="16" itemsDistances="14" progressBarWidth="110" colorServiceDescription="lDim" colorServiceDescriptionSelected="#00e6d3c6" colorEventProgressbar="lAccent" colorEventProgressbarSelected="lAccent" colorEventProgressbarBorder="#00555862" colorEventProgressbarBorderSelected="#00555862" colorServiceRecorded="#00ef4458" colorServicePseudoRecorded="#004ea3ff" colorServiceStreamed="lAccent" scrollbarMode="showNever" transparent="0" backgroundColor="lGlassList" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" foregroundColorServiceNotAvail="#006f6a64" zPosition="1" />
 		<eLabel position="104,1284" size="1080,2" backgroundColor="lLine" />
 		<eLabel position="104,1326" size="18,18" backgroundColor="#00ef4458" cornerRadius="9" zPosition="2" />
 		<widget source="key_red" render="Label" position="136,1302" size="232,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
@@ -328,6 +326,12 @@
 		<widget source="key_yellow" render="Label" position="684,1302" size="232,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
 		<eLabel position="926,1326" size="18,18" backgroundColor="#004ea3ff" cornerRadius="9" zPosition="2" />
 		<widget source="key_blue" render="Label" position="958,1302" size="232,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
+	</screen>
+	<screen name="ChannelSelection" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
+		<!-- Three panels above the running picture: channels, programme with poster, next and network -->
+		<panel name="LumenChannelListLeft" />
+		<eLabel position="1264,56" size="1240,772" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
+		<eLabel position="1264,860" size="1240,524" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
 		<!-- Programme: poster, below it the channel logo on a tile as a fallback -->
 		<eLabel position="1304,96" size="460,692" backgroundColor="lPanel2" cornerRadius="28" zPosition="1" />
 		<widget source="ServiceEvent" render="Picon" position="1364,340" size="340,204" alphatest="blend" transparent="1" zPosition="2">
@@ -403,18 +407,62 @@
 			<convert type="LumenNetwork">IP</convert>
 		</widget>
 	</screen>
-	<!-- all channel list styles show the same Lumen list, whatever is selected in the settings -->
+	<screen name="LumenChannelListLiveTv" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="lBg">
+		<panel name="LumenChannelListLeft" />
+		<!-- Live picture in full panel width, 16:9. The decoder scales it, so the screen behind it must be opaque. -->
+		<widget source="session.VideoPicture" render="Pig" position="1264,56" size="1240,698" backgroundColor="#ff000000" zPosition="3" />
+		<eLabel position="1264,786" size="1240,598" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
+		<!-- Programme of the selected channel -->
+		<eLabel position="1304,822" size="216,324" backgroundColor="lPanel2" cornerRadius="20" zPosition="1" />
+		<widget source="ServiceEvent" render="Picon" position="1324,930" size="176,106" alphatest="blend" transparent="1" zPosition="2">
+			<convert type="ServiceName">Reference</convert>
+		</widget>
+		<widget source="ServiceEvent" render="LumenPoster" position="1304,822" size="216,324" radius="20" alphatest="blend" transparent="1" zPosition="4">
+			<convert type="EventName">Name</convert>
+		</widget>
+		<widget source="global.CurrentTime" render="Label" position="1556,824" size="120,44" font="LTitle;23" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="22" halign="center" valign="center" zPosition="3"><convert type="LumenText">NOW</convert></widget>
+		<widget source="ServiceEvent" render="Label" position="1696,824" size="96,44" font="LNumber;32" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3">
+			<convert type="EventTime">StartTime</convert>
+			<convert type="ClockToText">Default</convert>
+		</widget>
+		<eLabel text="–" position="1784,824" size="28,44" font="LNumber;32" foregroundColor="lDim" backgroundColor="lGlassList" halign="center" valign="center" transparent="1" zPosition="3" />
+		<widget source="ServiceEvent" render="Label" position="1818,824" size="100,44" font="LNumber;32" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3">
+			<convert type="EventTime">EndTime</convert>
+			<convert type="ClockToText">Default</convert>
+		</widget>
+		<widget source="ServiceEvent" render="Label" position="2230,824" size="234,44" font="LNumber;32" foregroundColor="lAccent" backgroundColor="lGlassList" halign="right" valign="center" noWrap="1" transparent="1" zPosition="3">
+			<convert type="EventTime">Remaining</convert>
+			<convert type="RemainingToText"></convert>
+		</widget>
+		<widget source="ServiceEvent" render="Label" position="1556,878" size="908,64" font="LTitle;44" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3">
+			<convert type="EventName">Name</convert>
+		</widget>
+		<eLabel position="1556,956" size="908,8" backgroundColor="#00555862" cornerRadius="4" zPosition="2" />
+		<widget source="ServiceEvent" render="Progress" position="1556,956" size="908,8" foregroundColor="lAccent" backgroundColor="#00555862" cornerRadius="4" transparent="1" zPosition="3">
+			<convert type="EventTime">Progress</convert>
+		</widget>
+		<widget source="ServiceEvent" render="Label" position="1556,978" size="908,168" font="LText;32" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="top" transparent="1" zPosition="3">
+			<convert type="EventName">FullDescription</convert>
+		</widget>
+		<eLabel position="1304,1168" size="1160,2" backgroundColor="lLine" />
+		<widget source="global.CurrentTime" render="Label" position="1304,1184" size="400,40" font="LTitle;23" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3"><convert type="LumenText">NEXT</convert></widget>
+		<widget source="ServiceEvent" render="MetrixHDSingleEpgList" position="1304,1226" size="560,128" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" noWrap="1" transparent="1" zPosition="3" />
+		<eLabel position="1884,1190" size="2,164" backgroundColor="lLine" />
+		<widget source="global.CurrentTime" render="Label" position="1912,1184" size="400,40" font="LTitle;23" foregroundColor="lAccent" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3"><convert type="LumenText">TONIGHT</convert></widget>
+		<widget source="ServiceEvent" render="MetrixHDPrimeTime" position="1912,1226" size="552,128" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" transparent="1" zPosition="3" />
+	</screen>
+	<!-- "List and live TV" shows the running picture on the right, all other styles show the normal Lumen list -->
 	<screen name="ChannelSelectionDefault" resolution="2560,1440" label="List and event details" base="ChannelSelection" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
 		<panel name="ChannelSelection" />
 	</screen>
-	<screen name="ChannelSelectionPIG" resolution="2560,1440" label="List and live TV" base="ChannelSelection" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
-		<panel name="ChannelSelection" />
+	<screen name="ChannelSelectionPIG" resolution="2560,1440" label="List and live TV" base="ChannelSelection" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="lBg">
+		<panel name="LumenChannelListLiveTv" />
 	</screen>
 	<screen name="ChannelSelectionFull" resolution="2560,1440" label="Full screen" base="ChannelSelection" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
 		<panel name="ChannelSelection" />
 	</screen>
-	<screen name="ChannelSelection_PIG" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
-		<panel name="ChannelSelection" />
+	<screen name="ChannelSelection_PIG" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="lBg">
+		<panel name="LumenChannelListLiveTv" />
 	</screen>
 	<screen name="SlimChannelSelection" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
 		<panel name="ChannelSelection" />

@@ -17,6 +17,7 @@ In many skins the channel list is a spreadsheet in a bad mood. In Lumen it shows
 
 - Infobar with channel logo, current and next programme, progress, weather, signal and reception details. Press OK twice for the second infobar with programme descriptions.
 - Channel list as cards: logo, programme, time left, poster and tonight at 20:15.
+- On request a channel list with live TV, selected in OpenATV itself.
 - EPG with scene images and posters. If nothing is found, the receiver draws its own title card.
 - Main menu with weather for today and the next three days.
 - All OpenATV menus and many plugins in the same look.
@@ -58,6 +59,22 @@ Press OK a second time and the infobar makes room for text: what the current pro
 The right side follows the selection. Scroll through the list and poster, description and evening programme change with it, without switching the channel.
 
 ![Channel list](docs/images/channellist-2.jpg)
+
+**Choose the view.** In the channel list settings of OpenATV, “Channel Selection Screen” offers these views. The first one is set during installation:
+
+| Setting | What you see |
+|---|---|
+| List and event details | Channels as cards with a large poster, reception details and network, as shown above |
+| List and live TV | The running channel as live TV at the top right, below it a small poster, description, what comes next and the programme at 20:15 |
+| Legacy mode | The classic list of OpenATV with an adjustable number of rows |
+
+“Full screen” shows the same as the first view. In the live TV view the picture stays on the running channel while you scroll, the text below it belongs to the selected one.
+
+![Channel list with live TV](docs/images/channellist-live-tv.jpg)
+
+*Classic list, here with the MiniTV option switched on:*
+
+![Classic list, here with the MiniTV option switched on](docs/images/channellist-classic.jpg)
 
 ### EPG
 
@@ -105,6 +122,16 @@ wget -qO- https://raw.githubusercontent.com/mrmad/lumen-skin/main/install.sh | s
 ```
 
 The script checks image and resolution and installs missing packages from the OpenATV feed (MetrixHD, `python3-pillow`, Python modules). Then it builds the skin once as a test, installs it and restarts the user interface. If a check fails, your current skin stays active. MetrixHD only has to be installed, it does not have to be the active skin. A running recording is interrupted by the restart.
+
+### As an IPK
+
+The [releases page](https://github.com/mrmad/lumen-skin/releases) also has an IPK file. Copy it to `/tmp` on the receiver and run:
+
+```sh
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.1_all.ipk
+```
+
+The IPK builds the skin, but does not restart anything and does not switch the skin. Choose Lumen in the skin selection afterwards, then set “Channel Selection Screen” to “List and event details” and “Channel Selection List” to “Picture list with remaining time”. To remove it, choose another skin first and run `opkg remove enigma2-plugin-skins-lumen`.
 
 ## Update
 
@@ -155,6 +182,7 @@ The skin follows the language set in OpenATV: English, German, Italian, Spanish,
 
 - **No picture or menus after installing:** wait two minutes, then run the uninstall command by SSH.
 - **Look is broken after an OpenATV update:** run the installation again. It rebuilds the skin from the current MetrixHD files.
+- **Plain channel list without cards:** in the channel list settings of OpenATV, set “Channel Selection Screen” to “List and event details” and “Channel Selection List” to “Picture list with remaining time”. The cards always show 9 channels per page. If you want more rows, choose “Legacy mode”. There you can set the number of rows.
 - **No programme information:** the receiver only knows data from transponders it has visited. Set up EPGRefresh or EPGImport.
 - **No posters:** check the internet connection, `python3-pillow` and the TMDB key.
 - **Reporting a problem:** open an issue with receiver model, image version, plugin name and a screenshot. Remove addresses and keys first.

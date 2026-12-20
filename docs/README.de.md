@@ -17,6 +17,7 @@ In vielen Skins ist die Senderliste eine Tabelle mit schlechter Laune. Bei Lumen
 
 - Infobar mit Senderlogo, laufender und nächster Sendung, Fortschritt, Wetter, Signal und Empfangsdaten. Zweimal OK öffnet die zweite Infobar mit Beschreibungen.
 - Senderliste als Karten: Logo, Sendung, Restzeit, Poster und das Programm um 20:15 Uhr.
+- Auf Wunsch eine Senderliste mit laufendem Fernsehbild, direkt in OpenATV auswählbar.
 - EPG mit Szenenbildern und Postern. Gibt es keins, zeichnet der Receiver eine eigene Titelkarte.
 - Hauptmenü mit Wetter für heute und die nächsten drei Tage.
 - Alle OpenATV-Menüs und viele Erweiterungen im selben Look.
@@ -58,6 +59,22 @@ Drückst du ein zweites Mal OK, macht die Infobar Platz für Text: links, worum 
 Die rechte Seite folgt der Markierung. Beim Blättern wechseln Poster, Beschreibung und Abendprogramm mit, ohne dass der Receiver umschaltet.
 
 ![Senderliste](images/channellist-2.jpg)
+
+**Ansicht wählen.** In den OpenATV-Einstellungen der Senderliste gibt es unter „Senderliste / Bildschirm“ diese Ansichten. Die erste stellt der Installer ein:
+
+| Einstellung | Was du siehst |
+|---|---|
+| List and event details | Sender als Karten mit großem Poster, Empfangsdaten und Netzwerk, wie oben gezeigt |
+| List and live TV | Rechts oben läuft der eingeschaltete Sender weiter, darunter kleines Poster, Beschreibung, die nächsten Sendungen und das Programm um 20:15 Uhr |
+| Alter Modus | Die klassische Liste von OpenATV mit einstellbarer Zeilenzahl |
+
+„Full screen“ zeigt dasselbe wie die erste Ansicht. Beim Blättern bleibt in der Live-TV-Ansicht das Bild auf dem laufenden Sender, der Text darunter gehört zum markierten.
+
+![Senderliste mit Live-TV](images/channellist-live-tv.jpg)
+
+*Klassische Liste, hier mit eingeschaltetem MiniTV:*
+
+![Klassische Liste, hier mit eingeschaltetem MiniTV](images/channellist-classic.jpg)
 
 ### EPG
 
@@ -105,6 +122,16 @@ wget -qO- https://raw.githubusercontent.com/mrmad/lumen-skin/main/install.sh | s
 ```
 
 Das Skript prüft Image und Auflösung und installiert fehlende Pakete aus dem OpenATV-Feed nach (MetrixHD, `python3-pillow`, Python-Module). Dann baut es den Skin einmal zur Probe, installiert ihn und startet die Oberfläche neu. Schlägt eine Prüfung fehl, bleibt dein bisheriger Skin aktiv. MetrixHD muss nur installiert sein, nicht eingeschaltet. Eine laufende Aufnahme wird durch den Neustart unterbrochen.
+
+### Als IPK
+
+Auf der [Release-Seite](https://github.com/mrmad/lumen-skin/releases) liegt auch eine IPK-Datei. Nach `/tmp` auf den Receiver kopieren und ausführen:
+
+```sh
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.1_all.ipk
+```
+
+Das IPK baut den Skin, startet aber nichts neu und schaltet den Skin nicht um. Wähle Lumen danach in der Skin-Auswahl und stelle „Senderliste / Bildschirm“ auf „List and event details“ und „Senderliste / Liste“ auf „Picture list with remaining time“. Zum Entfernen erst einen anderen Skin wählen, dann `opkg remove enigma2-plugin-skins-lumen` ausführen.
 
 ## Aktualisieren
 
@@ -155,6 +182,7 @@ Der Skin folgt der in OpenATV eingestellten Sprache: Deutsch, Englisch, Italieni
 
 - **Nach der Installation kein Bild oder keine Menüs:** zwei Minuten warten, dann per SSH den Befehl zum Entfernen ausführen.
 - **Nach einem OpenATV-Update sieht etwas kaputt aus:** die Installation noch einmal ausführen. Der Skin wird dann aus den aktuellen MetrixHD-Dateien neu gebaut.
+- **Schlichte Senderliste ohne Karten:** In den OpenATV-Einstellungen der Senderliste „Senderliste / Bildschirm“ auf „List and event details“ und „Senderliste / Liste“ auf „Picture list with remaining time“ stellen. Die Karten zeigen immer 9 Sender pro Seite. Wer mehr Zeilen will, wählt „Alter Modus“. Dort lässt sich die Zeilenzahl einstellen.
 - **Keine Sendungsinfos:** Der Receiver kennt nur Daten von Transpondern, auf denen er schon war. EPGRefresh oder EPGImport einrichten.
 - **Keine Poster:** Internetverbindung, `python3-pillow` und TMDB-Schlüssel prüfen.
 - **Fehler melden:** ein Issue mit Receivermodell, Image-Version, Name der Erweiterung und Bildschirmfoto öffnen. Adressen und Schlüssel vorher entfernen.

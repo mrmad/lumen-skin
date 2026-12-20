@@ -17,6 +17,7 @@ Dans beaucoup de skins, la liste des chaînes est un tableau de mauvaise humeur.
 
 - Infobar avec logo de la chaîne, émission en cours et suivante, progression, météo, signal et données de réception. Deux appuis sur OK ouvrent la deuxième infobar avec les descriptions.
 - Liste des chaînes en cartes : logo, émission, temps restant, affiche et programme de 20:15.
+- Au choix, une liste des chaînes avec TV en direct, à sélectionner dans OpenATV même.
 - EPG avec images de scène et affiches. À défaut, le récepteur dessine sa propre carte de titre.
 - Menu principal avec la météo du jour et des trois jours suivants.
 - Tous les menus OpenATV et de nombreux plugins dans le même style.
@@ -58,6 +59,22 @@ Un deuxième appui sur OK et la barre laisse la place au texte : à gauche le su
 La partie droite suit la sélection. En parcourant la liste, l’affiche, la description et le programme du soir changent, sans changer de chaîne.
 
 ![Liste des chaînes](images/channellist-2.jpg)
+
+**Choisir la vue.** Dans les réglages de la liste des chaînes d’OpenATV, « Channel Selection Screen » propose ces vues. La première est activée à l’installation :
+
+| Réglage | Ce que vous voyez |
+|---|---|
+| List and event details | Chaînes en cartes avec grande affiche, données de réception et réseau, comme ci-dessus |
+| List and live TV | En haut à droite la chaîne en cours en direct, en dessous une petite affiche, la description, les émissions suivantes et le programme de 20:15 |
+| Legacy mode | La liste classique d’OpenATV avec un nombre de lignes réglable |
+
+« Full screen » affiche la même chose que la première vue. Dans la vue avec TV en direct, l’image reste sur la chaîne en cours pendant le défilement, le texte en dessous concerne la chaîne sélectionnée.
+
+![Liste des chaînes avec TV en direct](images/channellist-live-tv.jpg)
+
+*Liste classique, ici avec MiniTV activé:*
+
+![Liste classique, ici avec MiniTV activé](images/channellist-classic.jpg)
 
 ### EPG
 
@@ -105,6 +122,16 @@ wget -qO- https://raw.githubusercontent.com/mrmad/lumen-skin/main/install.sh | s
 ```
 
 Le script vérifie l’image et la résolution et installe les paquets manquants depuis le feed OpenATV (MetrixHD, `python3-pillow`, modules Python). Il construit ensuite le skin une fois à titre d’essai, l’installe et redémarre l’interface. Si une vérification échoue, votre skin actuel reste actif. MetrixHD doit seulement être installé, pas activé. Le redémarrage interrompt un enregistrement en cours.
+
+### En IPK
+
+La [page des versions](https://github.com/mrmad/lumen-skin/releases) contient aussi un fichier IPK. Copiez-le dans `/tmp` sur le récepteur et lancez :
+
+```sh
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.1_all.ipk
+```
+
+L’IPK construit le skin, mais ne redémarre rien et ne change pas de skin. Choisissez ensuite Lumen dans la sélection des skins, puis mettez « Channel Selection Screen » sur « List and event details » et « Channel Selection List » sur « Picture list with remaining time ». Pour le supprimer, choisissez d’abord un autre skin, puis lancez `opkg remove enigma2-plugin-skins-lumen`.
 
 ## Mise à jour
 
@@ -155,6 +182,7 @@ Le skin suit la langue d’OpenATV : français, anglais, allemand, italien, espa
 
 - **Pas d’image ni de menus après l’installation :** attendez deux minutes, puis lancez en SSH la commande de désinstallation.
 - **Affichage abîmé après une mise à jour d’OpenATV :** relancez l’installation. Le skin est reconstruit à partir des fichiers MetrixHD actuels.
+- **Liste de chaînes simple, sans cartes :** dans les réglages de la liste des chaînes d’OpenATV, mettez « Channel Selection Screen » sur « List and event details » et « Channel Selection List » sur « Picture list with remaining time ». Les cartes affichent toujours 9 chaînes par page. Pour avoir plus de lignes, choisissez « Legacy mode ». Le nombre de lignes y est réglable.
 - **Pas d’informations sur les émissions :** le récepteur ne connaît que les données des transpondeurs déjà visités. Configurez EPGRefresh ou EPGImport.
 - **Pas d’affiches :** vérifiez la connexion, `python3-pillow` et la clé TMDB.
 - **Signaler un problème :** ouvrez une issue avec le modèle, la version de l’image, le nom du plugin et une capture. Retirez d’abord adresses et clés.

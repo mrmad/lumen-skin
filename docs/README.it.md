@@ -17,6 +17,7 @@ In molte skin la lista canali è una tabella di cattivo umore. In Lumen ci sono 
 
 - Infobar con logo del canale, programma attuale e successivo, avanzamento, meteo, segnale e dati di ricezione. Premi OK due volte per la seconda infobar con le descrizioni.
 - Lista canali a schede: logo, programma, tempo rimanente, locandina e prima serata alle 20:15.
+- A richiesta una lista canali con TV dal vivo, selezionabile direttamente in OpenATV.
 - EPG con immagini di scena e locandine. Se non si trova nulla, il ricevitore disegna una propria scheda con il titolo.
 - Menu principale con il meteo di oggi e dei tre giorni seguenti.
 - Tutti i menu di OpenATV e molti plugin con lo stesso aspetto.
@@ -58,6 +59,22 @@ Premendo OK una seconda volta la barra lascia spazio al testo: a sinistra la tra
 Il lato destro segue la selezione. Scorrendo la lista cambiano locandina, descrizione e programma serale, senza cambiare canale.
 
 ![Lista canali](images/channellist-2.jpg)
+
+**Scegliere la vista.** Nelle impostazioni della lista canali di OpenATV, “Channel Selection Screen” offre queste viste. La prima viene impostata durante l’installazione:
+
+| Impostazione | Cosa vedi |
+|---|---|
+| List and event details | Canali a schede con locandina grande, dati di ricezione e rete, come sopra |
+| List and live TV | In alto a destra il canale in onda dal vivo, sotto una locandina piccola, la descrizione, i programmi successivi e quello delle 20:15 |
+| Legacy mode | La lista classica di OpenATV con numero di righe regolabile |
+
+“Full screen” mostra la stessa cosa della prima vista. Nella vista con TV dal vivo l’immagine resta sul canale in onda mentre scorri, il testo sotto si riferisce a quello selezionato.
+
+![Lista canali con TV dal vivo](images/channellist-live-tv.jpg)
+
+*Lista classica, qui con MiniTV attivo:*
+
+![Lista classica, qui con MiniTV attivo](images/channellist-classic.jpg)
 
 ### EPG
 
@@ -105,6 +122,16 @@ wget -qO- https://raw.githubusercontent.com/mrmad/lumen-skin/main/install.sh | s
 ```
 
 Lo script controlla immagine e risoluzione e installa i pacchetti mancanti dal feed OpenATV (MetrixHD, `python3-pillow`, moduli Python). Poi costruisce la skin una volta per prova, la installa e riavvia l’interfaccia. Se un controllo fallisce, resta attiva la skin attuale. MetrixHD deve solo essere installata, non attiva. Il riavvio interrompe una registrazione in corso.
+
+### Come IPK
+
+Nella [pagina delle release](https://github.com/mrmad/lumen-skin/releases) c’è anche un file IPK. Copialo in `/tmp` sul ricevitore ed esegui:
+
+```sh
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.1_all.ipk
+```
+
+L’IPK costruisce la skin, ma non riavvia nulla e non cambia skin. Scegli poi Lumen nella selezione delle skin e imposta “Channel Selection Screen” su “List and event details” e “Channel Selection List” su “Picture list with remaining time”. Per rimuoverlo scegli prima un’altra skin, poi esegui `opkg remove enigma2-plugin-skins-lumen`.
 
 ## Aggiornamento
 
@@ -155,6 +182,7 @@ La skin segue la lingua impostata in OpenATV: italiano, inglese, tedesco, spagno
 
 - **Nessuna immagine o menu dopo l’installazione:** aspetta due minuti, poi esegui via SSH il comando di disinstallazione.
 - **Aspetto rovinato dopo un aggiornamento di OpenATV:** ripeti l’installazione. La skin viene ricostruita dai file MetrixHD attuali.
+- **Lista canali semplice, senza schede:** nelle impostazioni della lista canali di OpenATV imposta “Channel Selection Screen” su “List and event details” e “Channel Selection List” su “Picture list with remaining time”. Le schede mostrano sempre 9 canali per pagina. Se vuoi più righe, scegli “Legacy mode”. Lì puoi impostare il numero di righe.
 - **Nessuna informazione sui programmi:** il ricevitore conosce solo i dati dei transponder già visitati. Configura EPGRefresh o EPGImport.
 - **Nessuna locandina:** controlla la connessione, `python3-pillow` e la chiave TMDB.
 - **Segnalare un problema:** apri una issue con modello, versione dell’immagine, nome del plugin e una schermata. Togli prima indirizzi e chiavi.
