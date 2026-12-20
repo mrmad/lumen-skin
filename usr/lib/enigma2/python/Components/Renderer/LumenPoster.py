@@ -243,18 +243,32 @@ def suchen(titel, beginn=0):
 	return poster, szene
 
 
-SPARTEN = (  # name, words in title and description, sky top and bottom, hills, light
-	("News", r"nachricht|tagesschau|tagesthemen|heute|aktuell|news|journal|wetter|meteo|telegiornal|\btg\s?\d|\btg[a-z]?\b|notizi|presse|politi|новост", ((16, 32, 72), (70, 128, 190)), (28, 54, 96), (150, 190, 230)),
-	("Sport", r"sport|fu(ß|ss)ball|bundesliga|weltcup|champions|calcio|serie a\b|\bsci\b|\bski|biathlon|tennis|formel 1|formula 1|\bf1\b|motogp|basket|rennen|olymp|coppa|boxen|спорт", ((10, 48, 44), (92, 176, 122)), (16, 70, 62), (226, 240, 160)),
-	("Kids", r"kinder|zeichentrick|cartoon|märchen|bambini|animation|kids|мульт", ((58, 44, 120), (250, 150, 150)), (96, 66, 150), (255, 220, 130)),
-	("Music", r"musik|konzert|lieder|musica|music|charts|oper\b|\bsong|concert|музык", ((58, 16, 74), (222, 84, 140)), (92, 30, 98), (255, 170, 190)),
-	("Cooking", r"koch|küche|cucina|kitchen|rezept|bake|back|chef|ricett", ((74, 32, 20), (238, 140, 70)), (112, 48, 30), (255, 210, 140)),
-	("Documentary", r"doku|reportage|natur|tier|wissen|terra|geschichte|documentar|reise|planet|abenteuer|universum|документ", ((18, 40, 66), (124, 170, 184)), (38, 78, 92), (240, 190, 120)),
-	("Series", r"serie|folge|staffel|episode|soap|sitcom|s\d+\s?e\d+|сериал", ((44, 26, 84), (214, 110, 110)), (74, 44, 98), (255, 190, 130)),
-	("Film", r"film|movie|thriller|drama|krimi|komödie|commedia|western|фильм", ((30, 22, 54), (190, 92, 70)), (60, 34, 62), (255, 180, 110)),
-	("Show", r"show|quiz|talk|casting|hochzeit|reality|magazin|gewinn", ((70, 24, 62), (244, 130, 92)), (104, 42, 78), (255, 206, 140)),
+SPARTEN = (  # name, words in the title, sky top and bottom, hills, light
+	("News", r"nachricht|tagesschau|tagesthemen|heute\b|aktuell|news(?!ome)|journal|wetter|meteo|telegiornal|\btg\s?\d|\btg[a-z]?\b|notizi|\bpresse|politi|новост", ((16, 32, 72), (70, 128, 190)), (28, 54, 96), (150, 190, 230)),
+	("Sport", r"\bsport(?!ell)|sport\b|fu(ß|ss)ball|football|bundesliga|weltcup|world cup|champions|calcio|\bserie a\b|\bsci\b|\bski\b|\bski(spr|renn|flie)|biathlon|handball|hockey|\b(nhl|nfl|nba|mlb|ufc|wwe|dfb|uefa|fifa)\b|tennis|formel 1|formula 1|\bf1\b|motogp|basket|(?<!t)rennen|\bolymp|\bcoppa|\bboxen\b|спорт", ((10, 48, 44), (92, 176, 122)), (16, 70, 62), (226, 240, 160)),
+	("Kids", r"\bkinder|zeichentrick|cartoon|cartoni|märchen|bambini|animation|\bkids|мульт", ((58, 44, 120), (250, 150, 150)), (96, 66, 150), (255, 220, 130)),
+	("Music", r"musik|konzert|\blieder|\bmusica|\bmusic\b|\bcharts|\boper\b|\bsongs?\b|\bconcert|музык", ((58, 16, 74), (222, 84, 140)), (92, 30, 98), (255, 170, 190)),
+	("Cooking", r"\bkoch|koch(en|t)?\b|küche|\bcucina|\bkitchen|rezept(?!frei)|\bbaked?\b|\bbaking|\bback(en|t|stube|huhn)\b|bäcker|chef\b|\bricett", ((74, 32, 20), (238, 140, 70)), (112, 48, 30), (255, 210, 140)),
+	("Documentary", r"doku|reportage|\bnatur|\btier(e|en|isch\w*|welt|park|heim|reich|arzt\w*|ärzt\w*)?\b|\bwissen|\bterra\b|\bgeschichte\b|documentar|\breise|reisen?\b(?<!preise)(?<!kreise)(?<!preisen)(?<!kreisen)(?<!silbereisen)|\bplanet|abenteuer|univers(e|um|o)|документ", ((18, 40, 66), (124, 170, 184)), (38, 78, 92), (240, 190, 120)),
+	("Series", r"serie\b(?! a\b)|\bfolge \d|\bstaffel|\bepisode|\bsoap\b|sitcom|\bs\d+\s?e\d+|сериал", ((44, 26, 84), (214, 110, 110)), (74, 44, 98), (255, 190, 130)),
+	("Film", r"film|\bmovie|thriller|\bdrama\b|\bkrimi\b|komödie|commedia|\bwestern\b|фильм", ((30, 22, 54), (190, 92, 70)), (60, 34, 62), (255, 180, 110)),
+	("Show", r"show|\bquiz|\btalk|\bcasting|hochzeit|reality|magazin|\bgewinn", ((70, 24, 62), (244, 130, 92)), (104, 42, 78), (255, 206, 140)),
 	("", r"", ((28, 30, 52), (170, 110, 90)), (48, 46, 72), (255, 190, 130)),
 )
+
+
+# In the description only real genre names count. "Heute", "Preise" or "kontaktiert" in the story say nothing about the programme.
+GATTUNG = {
+	"News": r"\bnachrichten(sendung|magazin)?\b|\btelegiornale\b|\bnotiziario\b|\bnewscast\b|\bwetterbericht|^\s*notizie\b|\blatest news\b|новости",
+	"Sport": r"\bsport(magazin|sendung|übertragung|show|talk)?\b|\b(motor|winter|rad)sport\b|\bfu(ß|ss)ball(-|\b)|\b(eishockey|handball|basketball|biathlon|skispringen|calcio)\b",
+	"Kids": r"\bzeichentrick|\bcartoni animati\b|\bcartoon\b|\banimations?(film|serie|-)|\banimation\b|\btrickfilm|\bkinder(film|serie|magazin|sendung|programm)|\bmärchen(film)?\b|\bper bambini\b|мульт",
+	"Music": r"\b(live|wunsch|weihnachts)?konzert\b|\bconcert\b|\bmusik(sendung|show|magazin|video)|\bmusical\b|\bmusicale\b",
+	"Cooking": r"\bkoch(show|sendung|magazin|doku)|\bkochen\b|\brezepte?\b|\bricette\b|\bcooking\b",
+	"Documentary": r"\b\w*doku(mentation|mentarfilm|mentarreihe|tainment|soap|reihe|serie)?\b|\bdokument|\bdocumentar|\b\w*reportage\b|\b(wissens|wissenschafts|natur|tier|reise)(magazin|film|sendung)|документ",
+	"Series": r"\b\w*serie\b(?! a\b)|\b\w*sitcom\b|\bsoap\b|\btelenovela\b|\btelefilm\b|\bcomedy,|\b(drama|crime|comedy|tv|television) series\b|\bs\d+\s?(e|ep)\s?\d+|\b(folge|staffel|episode) \d|сериал",
+	"Film": r"\b\w*film\b(?! (von|di|by)\b)|\bmovie\b|\b\w*thriller\b|\b\w*komödie\b|\b\w*drama\b|\bcommedia\b|\bdrammatico\b|\bwestern\b|\bkrimi\b|фильм",
+	"Show": r"\b\w*show\b|\b\w*quiz\b|\btalksendung|\breality\b|\binfotainment\b|\bintrattenimento\b",
+}
 
 
 def schrift(groesse, text):
@@ -300,11 +314,12 @@ def beschriften(bild, titel, name):
 
 
 def sparte(titel, text):
-	for wo in (titel, text):
-		for s in SPARTEN:
-			if s[1] and re.search(s[1], wo, re.I):
-				return s
-	return SPARTEN[-1]
+	for s in SPARTEN:
+		if s[1] and re.search(s[1], titel, re.I):
+			return s
+	# the genre is usually given right at the start, so the first one named wins ("Doku-Serie", "Krimi-Show")
+	funde = [(f.start(), nr) for nr, s in enumerate(SPARTEN) if s[0] for f in [re.search(GATTUNG[s[0]], text, re.I)] if f]
+	return SPARTEN[min(funde)[1]] if funde else SPARTEN[-1]
 
 
 def platzhalter(titel, text, masse):

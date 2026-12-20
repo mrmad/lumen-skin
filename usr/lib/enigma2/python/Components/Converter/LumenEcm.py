@@ -7,7 +7,6 @@ from time import monotonic
 
 from enigma import eServiceCenter, eServiceReference, iServiceInformation
 
-from Components.config import config
 from Components.Converter.Converter import Converter
 from Components.Converter.Poll import Poll
 from Components.Converter.LumenText import t as _t
@@ -21,6 +20,10 @@ SYSTEME = (
 	(0x0E00, 0x0EFF, "PowerVU"), (0x1700, 0x17FF, "Betacrypt"), (0x1800, 0x18FF, "Nagra"),
 	(0x2600, 0x2600, "BISS")
 )
+PAKETE = {  # only card systems that belong to exactly one provider
+	"HD+": (0x1830, 0x1843, 0x1860, 0x186A, 0x186D), "Sky": (0x098C, 0x098D, 0x09F0), "Sky Italia": (0x0919, 0x093B, 0x09CD),
+	"Tivùsat": (0x183D, 0x183E), "ORF": (0x0648, 0x0650, 0x0D95, 0x0D98)
+}
 
 
 GEDULD = 10  # seconds until "Descrambling" turns into "Not descrambled"
@@ -114,18 +117,27 @@ def system(werte):
 	return f"{name} {caid:04X}".strip()
 
 
-def quelle(werte):
+def lokal(werte):
+	return werte.get("from", "").lower().startswith("local")
+
+
+def server(werte):
+	"""Address of another receiver or a card server, never shown on the screen."""
 	wert = werte.get("from", "")
-	if not wert:
-		return ""
-	if wert.lower().startswith("local"):
+	return bool(wert) and not lokal(werte) and ("." in wert or ":" in wert or werte.get("protocol", "").lower().startswith(("cccam", "newcamd", "camd", "cs357", "cs378", "gbox", "mgcamd")))
+
+
+def quelle(werte):
+	"""Next to the name of the card or share: the own card, otherwise the package. The address would only repeat the name."""
+	if lokal(werte):
 		return _t("local card")
+	if not server(werte):
+		return werte.get("from", "")
 	try:
-		if config.softcam.hideServerName.value:
-			return _t("hidden")
-	except AttributeError:
-		pass
-	return wert
+		caid = int(werte.get("caid", ""), 16)
+	except ValueError:
+		caid = 0
+	return next((paket for paket, caids in PAKETE.items() if caid in caids), _t("Server"))
 
 
 def zeit(werte):
