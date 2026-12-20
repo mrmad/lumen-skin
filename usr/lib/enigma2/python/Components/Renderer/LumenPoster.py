@@ -5,6 +5,8 @@
 # over which the image fades out at the bottom) and dim (percent).
 # Images are always shown from memory. With a hard disk or USB stick, found images are also stored there
 # and survive a reboot. Only the search thread touches the drive, so a sleeping disk never blocks the interface.
+# If the selection in the channel list rests, the same thread fetches the images of the channels next to it. A selected programme
+# always comes first. What a search found, or did not find, is remembered, on the drive as well.
 import json
 import os
 import re
@@ -19,12 +21,12 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 try:
-	from enigma import ePixmap, eTimer
+	from enigma import ePixmap, eServiceCenter, eTimer
 	from Components.Renderer.Renderer import Renderer
 	from Tools.LoadPixmap import LoadPixmap
 	from Components.Converter.LumenText import language as sprache, t as _t
 except ImportError:  # test on a computer
-	ePixmap = eTimer = LoadPixmap = None
+	ePixmap = eServiceCenter = eTimer = LoadPixmap = None
 	Renderer = object
 
 	def sprache():
@@ -46,15 +48,36 @@ ABLAGE_PLATZ = 500 * 1024 * 1024  # maximum size of all images there
 ABLAGE_FREI = 1024 * 1024 * 1024  # this much must stay free on the drive
 ABLAGE_TAGE = 60  # after that the search starts again
 NOCHMAL = 600  # seconds until the next try after a network error
-stand = {"wunsch": {}, "laeuft": False, "abgelegt": 0}  # wunsch: widget -> job
+GEMERKT = "found.json"  # next to the images on the drive: search results
+TREFFER_TAGE, FEHL_TAGE = 30, 3  # how long a search with and without result is remembered
+NACHBARN = (1, -1, 2, -2, 3, -3, 4)  # channels around the selected one whose images are fetched in advance
+ROH_PLATZ = 6 * 1024 * 1024  # downloaded images kept in memory, so that other sizes need no second download
+# wunsch: widget -> job, voraus: jobs for the neighbours, nebenbei: target file of the neighbour being worked on
+stand = {"wunsch": {}, "laeuft": False, "abgelegt": 0, "voraus": [], "nebenbei": "", "pause": 0, "geladen": False, "neu": False, "gesichert": 0}
 programm = {}  # day -> [(start, title, title with subtitle, image)]
-funde = {}  # title -> (poster, scene image)
+gemerkt = {}  # source|language|title -> [(poster, scene image), the same for series whose title starts like it, time]
+roh = {}  # address -> downloaded image
 ohne = {}  # target file -> time from which a new search is allowed
 
 
+class Vorrang(BaseException):
+	"""Stops the work for a neighbour as soon as a selected programme is waiting. Not an Exception, so nobody catches it by accident."""
+
+
 def abruf(adresse, kopf=None):
+	if stand["nebenbei"] and any(w[4] != stand["nebenbei"] for w in list(stand["wunsch"].values())):
+		raise Vorrang
 	with urlopen(Request(adresse, headers={"User-Agent": "LumenSkin/1.0 (Enigma2)", **(kopf or {})}), timeout=8) as antwort:
 		return antwort.read()
+
+
+def bild_laden(adresse):
+	daten = roh.pop(adresse, None) or abruf(adresse)
+	if len(daten) <= ROH_PLATZ // 4:
+		roh[adresse] = daten  # the last one used is at the end
+		while sum(len(d) for d in roh.values()) > ROH_PLATZ:
+			del roh[next(iter(roh))]
+	return daten
 
 
 def ablage():
@@ -105,6 +128,55 @@ def in_ablage(ziel):
 		os.replace(datei + ".new", datei)
 	except Exception as fehler:
 		print(f"[LumenPoster] storage {type(fehler).__name__}")
+
+
+def frisch(eintrag):
+	return time() - eintrag[2] < 86400 * (TREFFER_TAGE if all(eintrag[0]) else FEHL_TAGE)
+
+
+def gemerkt_laden():
+	if stand["geladen"]:
+		return
+	try:
+		ordner = ablage()
+		if not ordner:
+			return
+		stand["geladen"] = True
+		if os.path.exists(ordner + GEMERKT):
+			with open(ordner + GEMERKT, encoding="utf-8") as datei:
+				for name, (gleich, anfang, zeit) in json.load(datei).items():
+					if name not in gemerkt and zeit <= time() + 86400 and frisch((gleich, anfang, zeit)):
+						gemerkt[name] = (tuple(gleich), tuple(anfang), zeit)
+	except Exception as fehler:
+		print(f"[LumenPoster] storage {type(fehler).__name__}")
+
+
+def gemerkt_sichern():
+	if not stand["neu"] or abs(time() - stand["gesichert"]) < 60:
+		return
+	try:
+		ordner = ablage()
+		if not ordner:
+			return
+		stand["gesichert"] = time()
+		for name in sorted(gemerkt, key=lambda n: gemerkt[n][2])[:-3000]:
+			del gemerkt[name]
+		os.makedirs(ordner, exist_ok=True)
+		with open(ordner + GEMERKT + ".new", "w", encoding="utf-8") as datei:
+			json.dump(gemerkt, datei, ensure_ascii=False)
+		os.replace(ordner + GEMERKT + ".new", ordner + GEMERKT)
+		stand["neu"] = False
+	except Exception as fehler:
+		print(f"[LumenPoster] storage {type(fehler).__name__}")
+
+
+def nachsehen_oder_suchen(t, k):
+	name = f"{'tmdb' if k else 'tvmaze'}|{sprache()}|{t}"
+	if name not in gemerkt or not frisch(gemerkt[name]):
+		gleich, anfang = nachschlagen(t, k)
+		gemerkt[name] = (tuple(x or "" for x in gleich), tuple(x or "" for x in anfang), time())
+		stand["neu"] = True
+	return gemerkt[name][:2]
 
 
 def nur(text):
@@ -227,7 +299,7 @@ def suchen(titel, beginn=0):
 		if poster and szene:
 			break
 		try:
-			gleich, anfang = nachschlagen(t, k)
+			gleich, anfang = nachsehen_oder_suchen(t, k)
 		except Exception as e:
 			fehler = e
 			continue
@@ -395,46 +467,84 @@ def ablegen(daten, ziel, breite, hoehe, radius, verlauf=0, dunkel=0):
 	os.replace(ziel + ".new", ziel)
 
 
+def erledigen(auftrag):
+	titel, text, beginn, nr, ziel, masse = auftrag
+	if os.path.exists(ziel) or aus_ablage(ziel):
+		return
+	adresse = suchen(titel, beginn)[nr]
+	bild = bild_laden(adresse) if adresse else karte(titel, text, masse[0], masse[1], nr == 0)
+	if adresse and masse[1] > masse[0]:
+		bild = standbild(bild, titel, masse[0], masse[1])
+	ablegen(bild, ziel, *masse)
+	if adresse and "ard.de" not in adresse:  # ARD images belong to exactly one broadcast
+		in_ablage(ziel)
+
+
+def nachbar():
+	"""One image in advance. Errors leave no trace: if the programme is selected later, it is searched as usual."""
+	try:
+		auftrag = stand["voraus"].pop(0)
+	except IndexError:  # the list has just been emptied
+		return
+	if stand["pause"] > time() or ohne.get(auftrag[4], 0) > time() or os.path.exists(auftrag[4]):
+		return
+	stand["nebenbei"] = auftrag[4]
+	try:
+		erledigen(auftrag)
+		for _ in range(3 if schluessel() else 15):  # TVmaze allows only 20 requests in 10 seconds
+			if stand["wunsch"]:
+				break
+			sleep(0.1)
+	except Vorrang:
+		pass
+	except Exception as fehler:
+		stand["pause"] = time() + 60
+		print(f"[LumenPoster] ahead {type(fehler).__name__}")
+	finally:
+		stand["nebenbei"] = ""
+
+
 def arbeiten():
 	# One thread for everything: while scrolling fast only the last selected programme per widget counts
-	while stand["wunsch"]:
-		sleep(0.4)
-		for feld, auftrag in list(stand["wunsch"].items()):
-			if stand["wunsch"].get(feld) is not auftrag:
+	try:
+		gemerkt_laden()
+		while stand["wunsch"] or stand["voraus"]:
+			if not stand["wunsch"]:
+				nachbar()
 				continue
-			titel, text, beginn, nr, ziel, masse = auftrag
-			try:
-				if aus_ablage(ziel):
-					if stand["wunsch"].get(feld) is auftrag:
-						stand["wunsch"].pop(feld, None)
+			sleep(0.4)
+			for feld, auftrag in list(stand["wunsch"].items()):
+				if stand["wunsch"].get(feld) is not auftrag:
 					continue
-				if titel not in funde:
-					if len(funde) > 400:
-						funde.clear()
-					funde[titel] = suchen(titel, beginn)
-				adresse = funde[titel][nr]
-				bild = abruf(adresse) if adresse else karte(titel, text, masse[0], masse[1], nr == 0)
-				if adresse and masse[1] > masse[0]:
-					bild = standbild(bild, titel, masse[0], masse[1])
-				ablegen(bild, ziel, *masse)
-				if adresse and "ard.de" not in adresse:  # ARD images belong to exactly one broadcast
-					in_ablage(ziel)
-			except Exception as fehler:
-				ohne[ziel] = time() + NOCHMAL
-				print(f"[LumenPoster] {type(fehler).__name__}")  # without the address, it would contain the key
-				try:  # without network the title card remains
-					ablegen(karte(titel, text, masse[0], masse[1], nr == 0), ziel[:-4] + "-card.png", *masse)
-				except Exception:
-					pass
-			if stand["wunsch"].get(feld) is auftrag:
-				stand["wunsch"].pop(feld, None)
-	stand["laeuft"] = False
+				titel, text, _, nr, ziel, masse = auftrag
+				try:
+					erledigen(auftrag)
+				except Exception as fehler:
+					ohne[ziel] = time() + NOCHMAL
+					print(f"[LumenPoster] {type(fehler).__name__}")  # without the address, it would contain the key
+					try:  # without network the title card remains
+						ablegen(karte(titel, text, masse[0], masse[1], nr == 0), ziel[:-4] + "-card.png", *masse)
+					except Exception:
+						pass
+				if stand["wunsch"].get(feld) is auftrag:
+					stand["wunsch"].pop(feld, None)
+		gemerkt_sichern()
+	finally:
+		stand["laeuft"] = False
 
 
 def anstossen():
-	if stand["wunsch"] and not stand["laeuft"]:
+	if (stand["wunsch"] or stand["voraus"]) and not stand["laeuft"]:
 		stand["laeuft"] = True
 		Thread(target=arbeiten, daemon=True).start()
+
+
+def zielname(titel, art, masse):
+	return f"{ORDNER}{md5(titel.encode()).hexdigest()}-{art}2-{'x'.join(map(str, masse))}.png" if titel else ""
+
+
+def beschreibung(ereignis):
+	return f"{ereignis.getShortDescription()} {ereignis.getExtendedDescription()[:300]}"
 
 
 class LumenPoster(Renderer):
@@ -446,6 +556,8 @@ class LumenPoster(Renderer):
 		self.wahl = {"radius": "24", "art": "poster", "fade": "0", "dim": "0"}
 		self.uhr = eTimer()
 		self.uhr.callback.append(self.nachsehen)
+		self.ruhe = eTimer()
+		self.ruhe.callback.append(self.vorausladen)
 
 	def applySkin(self, desktop, parent):
 		rest = []
@@ -465,8 +577,9 @@ class LumenPoster(Renderer):
 		if not self.instance or not self.breite:
 			return
 		titel = "" if what[0] == self.CHANGED_CLEAR else (getattr(self.source, "text", "") or "").strip()
-		masse = (self.breite, self.hoehe, int(self.wahl["radius"]), int(self.wahl["fade"]), int(self.wahl["dim"]))
-		ziel = f"{ORDNER}{md5(titel.encode()).hexdigest()}-{self.wahl['art']}2-{'x'.join(map(str, masse))}.png" if titel else ""
+		masse = self.masse()
+		ziel = zielname(titel, self.wahl["art"], masse)
+		self.umgebung()
 		if ziel and ziel == self.ziel:
 			return
 		self.uhr.stop()
@@ -484,6 +597,59 @@ class LumenPoster(Renderer):
 		elif ziel:
 			fertig = ziel[:-4] + "-card.png"
 			self.zeigen(fertig if os.path.exists(fertig) else platzhalter(titel, self.sendung()[0], masse))
+
+	def masse(self):
+		return self.breite, self.hoehe, int(self.wahl["radius"]), int(self.wahl["fade"]), int(self.wahl["dim"])
+
+	def umgebung(self):
+		"""Starts the wait for a resting selection. What was planned around the previous one is dropped."""
+		if self.kanalliste():
+			stand["voraus"] = []
+			self.ruhe.start(800, True)
+
+	def kanalliste(self):
+		"""The channel list if this widget belongs to it, otherwise None."""
+		try:
+			from Screens.ChannelSelection import ChannelSelection
+			quelle = self.source
+			while getattr(quelle, "source", None):
+				quelle = quelle.source
+			schirm = ChannelSelection.instance
+			return schirm if schirm and schirm["ServiceEvent"] is quelle else None
+		except Exception:
+			return None
+
+	def vorausladen(self):
+		try:
+			schirm = self.kanalliste()
+			if not schirm or not schirm.shown or not self.instance:
+				return
+			liste, stelle = schirm.servicelist.getList(), schirm.servicelist.getCurrentIndex()
+			masse, nr, plan = self.masse(), 1 if self.wahl["art"] == "fanart" else 0, []
+			for schritt in NACHBARN:
+				if not 0 <= stelle + schritt < len(liste):
+					continue
+				sender = liste[stelle + schritt]
+				info = None if sender.flags & 65 else eServiceCenter.getInstance().info(sender)  # 65: folder or marker
+				ereignis = info and info.getEvent(sender)
+				titel = ((ereignis and ereignis.getEventName()) or "").strip()
+				ziel = zielname(titel, self.wahl["art"], masse)
+				if ziel and not os.path.exists(ziel) and all(ziel != p[4] for p in plan):
+					plan.append((titel, beschreibung(ereignis), ereignis.getBeginTime(), nr, ziel, masse))
+			stand["voraus"] = plan
+			anstossen()
+		except Exception as fehler:
+			print(f"[LumenPoster] neighbours {type(fehler).__name__}")
+
+	def onShow(self):
+		Renderer.onShow(self)
+		self.umgebung()
+
+	def onHide(self):
+		Renderer.onHide(self)
+		self.ruhe.stop()
+		if self.kanalliste():
+			stand["voraus"] = []
 
 	def nachsehen(self):
 		if os.path.exists(self.ziel):
@@ -505,7 +671,7 @@ class LumenPoster(Renderer):
 		ereignis = getattr(getattr(self.source, "source", None), "event", None)
 		if not ereignis:
 			return "", 0
-		return f"{ereignis.getShortDescription()} {ereignis.getExtendedDescription()[:300]}", ereignis.getBeginTime()
+		return beschreibung(ereignis), ereignis.getBeginTime()
 
 	def ohne_bild(self):
 		self.instance.hide()
@@ -518,5 +684,6 @@ class LumenPoster(Renderer):
 
 	def preWidgetRemove(self, instance):
 		self.uhr.stop()
+		self.ruhe.stop()
 		stand["wunsch"].pop(id(self), None)
 		self.ziel = ""

@@ -151,7 +151,7 @@ Sans réglage, les images viennent de TVmaze (séries seulement). Avec une clé 
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
 ```
 
-Seul le titre de l’émission est transmis, jamais la chaîne. Si un disque dur ou une clé USB avec au moins 1 Go libre est branché, les images trouvées y sont enregistrées dans le dossier `lumen-skin` (500 Mo au maximum, pendant 60 jours) et survivent au redémarrage. Sans support, elles restent seulement en mémoire. Pendant la recherche, une image provisoire s’affiche. Pour les chaînes publiques allemandes (Das Erste, les régionales, arte, 3sat, KiKA, phoenix, ZDFneo, ZDFinfo), les images viennent du guide des programmes de l’ARD, chargé une fois par jour. `python3-pillow` est nécessaire.
+Seuls des titres d’émissions sont transmis, jamais la chaîne. Si tu restes environ une seconde sur une chaîne de la liste, les images de sept chaînes voisines au maximum sont aussi chargées, et les titres de leurs émissions en cours sont donc transmis également. Si un disque dur ou une clé USB avec au moins 1 Go libre est branché, les images trouvées y sont enregistrées dans le dossier `lumen-skin` (500 Mo au maximum, pendant 60 jours) et survivent au redémarrage. Le même dossier garde les résultats de recherche : 30 jours pour les images trouvées, 3 jours pour les recherches sans résultat. Sans support, elles restent seulement en mémoire. Pendant la recherche, une image provisoire s’affiche. Pour les chaînes publiques allemandes (Das Erste, les régionales, arte, 3sat, KiKA, phoenix, ZDFneo, ZDFinfo), les images viennent du guide des programmes de l’ARD, chargé une fois par jour. `python3-pillow` est nécessaire.
 
 ## Météo, VPN et réception
 

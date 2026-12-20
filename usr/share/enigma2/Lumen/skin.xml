@@ -28,6 +28,7 @@
 		<color name="lLine" value="#0027272c" />
 		<color name="lText" value="#00f6efe4" />
 		<color name="lDim" value="#00a39d95" />
+		<color name="lEvent" value="#00cea070" />
 		<color name="lAccent" value="#00ffb36b" />
 		<color name="lInk" value="#0015161c" />
 		<color name="lWhite" value="#00fbf3e6" />
@@ -285,7 +286,7 @@
 		<widget source="session.Event_Now" render="Progress" position="504,964" size="940,8" foregroundColor="lAccent" backgroundColor="lPanel2" cornerRadius="4" transparent="1" zPosition="2">
 			<convert type="EventTime">Progress</convert>
 		</widget>
-		<widget source="session.Event_Now" render="Label" position="504,992" size="940,352" font="LText;38" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="top" transparent="1">
+		<widget source="session.Event_Now" render="Label" position="504,992" size="940,352" font="LText;38" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="top" transparent="1" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1">
 			<convert type="EventName">FullDescription</convert>
 		</widget>
 		<eLabel position="1474,836" size="2,496" backgroundColor="lLine" />
@@ -303,7 +304,7 @@
 			<convert type="EventName">Name</convert>
 		</widget>
 		<eLabel position="1508,967" size="940,2" backgroundColor="lLine" />
-		<widget source="session.Event_Next" render="Label" position="1508,992" size="940,352" font="LText;38" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="top" transparent="1">
+		<widget source="session.Event_Next" render="Label" position="1508,992" size="940,352" font="LText;38" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="top" transparent="1" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1">
 			<convert type="EventName">FullDescription</convert>
 		</widget>
 	</screen>
@@ -314,10 +315,10 @@
 	<!-- ===================== Channel list ===================== -->
 	<!-- The list itself. Cards: rows from channellist.xml. Classic: rows drawn by OpenATV, which only takes fonts, margins, colours and an image for the selected row. -->
 	<screen name="LumenListCards" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
-		<widget name="list" position="80,188" size="1144,1080" serviceNumberFont="LNumber;32" serviceNameFont="LTitle;36" serviceInfoFont="LText;32" progressInfoFont="LNumber;28" listMarginLeft="16" listMarginRight="36" fieldMargins="16" itemsDistances="14" progressBarWidth="110" colorServiceDescription="lDim" colorServiceDescriptionSelected="#00e6d3c6" colorEventProgressbar="lAccent" colorEventProgressbarSelected="lAccent" colorEventProgressbarBorder="#00555862" colorEventProgressbarBorderSelected="#00555862" colorServiceRecorded="#00ef4458" colorServicePseudoRecorded="#004ea3ff" colorServiceStreamed="lAccent" scrollbarMode="showOnDemand" scrollbarWidth="8" scrollbarOffset="8" scrollbarBorderWidth="0" scrollbarRadius="4" scrollbarForegroundColor="lAccent" scrollbarBackgroundColor="lPanel" transparent="0" backgroundColor="lGlassList" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" foregroundColorServiceNotAvail="#006f6a64" zPosition="1" />
+		<widget name="list" position="80,188" size="1144,1080" serviceNumberFont="LNumber;32" serviceNameFont="LTitle;36" serviceInfoFont="LText;32" progressInfoFont="LNumber;28" listMarginLeft="16" listMarginRight="36" fieldMargins="16" itemsDistances="14" progressBarWidth="110" colorServiceDescription="lEvent" colorServiceDescriptionSelected="#00e6d3c6" colorEventProgressbar="lAccent" colorEventProgressbarSelected="lAccent" colorEventProgressbarBorder="#00555862" colorEventProgressbarBorderSelected="#00555862" colorServiceRecorded="#00ef4458" colorServicePseudoRecorded="#004ea3ff" colorServiceStreamed="lAccent" scrollbarMode="showOnDemand" scrollbarWidth="8" scrollbarOffset="8" scrollbarBorderWidth="0" scrollbarRadius="4" scrollbarForegroundColor="lAccent" scrollbarBackgroundColor="lPanel" transparent="0" backgroundColor="lGlassList" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" foregroundColorServiceNotAvail="#006f6a64" zPosition="1" />
 	</screen>
 	<screen name="LumenListClassic" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
-		<widget name="list" position="80,188" size="1144,1080" serviceNumberFont="LNumber;32" serviceNameFont="LTitle;36" serviceInfoFont="LText;32" progressInfoFont="LNumber;28" listMarginLeft="16" listMarginRight="36" fieldMargins="16" itemsDistances="14" progressBarWidth="110" progressbarHeight="8" progressbarBorderWidth="0" colorServiceDescription="lDim" colorServiceDescriptionSelected="#00e6d3c6" colorEventProgressbar="lAccent" colorEventProgressbarSelected="lAccent" colorEventProgressbarBorder="#00555862" colorEventProgressbarBorderSelected="#00555862" colorServiceRecorded="#00ef4458" colorServicePseudoRecorded="#004ea3ff" colorServiceStreamed="lAccent" scrollbarMode="showOnDemand" scrollbarWidth="8" scrollbarOffset="8" scrollbarBorderWidth="0" scrollbarRadius="4" scrollbarForegroundColor="lAccent" scrollbarBackgroundColor="lPanel" transparent="0" backgroundColor="lGlassList" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" foregroundColorServiceNotAvail="#006f6a64" zPosition="1" selectionPixmap="graphics/lists/classic_selection.png" />
+		<widget name="list" position="80,188" size="1144,1080" serviceNumberFont="LNumber;32" serviceNameFont="LTitle;36" serviceInfoFont="LText;32" progressInfoFont="LNumber;28" listMarginLeft="16" listMarginRight="36" fieldMargins="16" itemsDistances="14" progressBarWidth="110" progressbarHeight="8" progressbarBorderWidth="0" colorServiceDescription="lEvent" colorServiceDescriptionSelected="#00e6d3c6" colorEventProgressbar="lAccent" colorEventProgressbarSelected="lAccent" colorEventProgressbarBorder="#00555862" colorEventProgressbarBorderSelected="#00555862" colorServiceRecorded="#00ef4458" colorServicePseudoRecorded="#004ea3ff" colorServiceStreamed="lAccent" scrollbarMode="showOnDemand" scrollbarWidth="8" scrollbarOffset="8" scrollbarBorderWidth="0" scrollbarRadius="4" scrollbarForegroundColor="lAccent" scrollbarBackgroundColor="lPanel" transparent="0" backgroundColor="lGlassList" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" foregroundColorServiceNotAvail="#006f6a64" zPosition="1" selectionPixmap="graphics/lists/classic_selection.png" />
 	</screen>
 	<!-- Left panel with the channels, shared by the normal view and the view with live TV -->
 	<screen name="LumenChannelListLeft" resolution="2560,1440" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
@@ -370,7 +371,7 @@
 		<widget source="ServiceEvent" render="Progress" position="1808,328" size="656,8" foregroundColor="lAccent" backgroundColor="#00555862" cornerRadius="4" transparent="1" zPosition="3">
 			<convert type="EventTime">Progress</convert>
 		</widget>
-		<widget source="ServiceEvent" render="Label" position="1808,360" size="656,428" font="LText;32" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="top" transparent="1" zPosition="3">
+		<widget source="ServiceEvent" render="Label" position="1808,360" size="656,422" font="LText;32" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="top" transparent="1" zPosition="3" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1">
 			<convert type="EventName">FullDescription</convert>
 		</widget>
 		<!-- Next, prime time, reception and network -->
@@ -450,7 +451,7 @@
 		<widget source="ServiceEvent" render="Progress" position="1556,956" size="908,8" foregroundColor="lAccent" backgroundColor="#00555862" cornerRadius="4" transparent="1" zPosition="3">
 			<convert type="EventTime">Progress</convert>
 		</widget>
-		<widget source="ServiceEvent" render="Label" position="1556,978" size="908,168" font="LText;32" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="top" transparent="1" zPosition="3">
+		<widget source="ServiceEvent" render="Label" position="1556,978" size="908,168" font="LText;32" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="top" transparent="1" zPosition="3" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1">
 			<convert type="EventName">FullDescription</convert>
 		</widget>
 		<eLabel position="1304,1168" size="1160,2" backgroundColor="lLine" />
@@ -607,7 +608,7 @@
 			<convert type="RemainingToText"></convert>
 		</widget>
 		<eLabel position="1640,764" size="856,2" backgroundColor="lLine" />
-		<widget source="Event" render="Label" position="1640,788" size="856,520" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="top" transparent="1">
+		<widget source="Event" render="Label" position="1640,788" size="856,502" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="top" transparent="1" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1">
 			<convert type="EventName">FullDescription</convert>
 		</widget>
 		<widget source="key_red" objectTypes="key_red,StaticText" render="FixedLabel" text=" " position="64,1340" size="590,64" font="LText;32" backgroundColor="lPanel" cornerRadius="32" zPosition="1">
@@ -682,7 +683,7 @@
 			<convert type="RemainingToText"></convert>
 		</widget>
 		<eLabel position="1640,764" size="856,2" backgroundColor="lLine" />
-		<widget source="Event" render="Label" position="1640,788" size="856,520" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="top" transparent="1">
+		<widget source="Event" render="Label" position="1640,788" size="856,502" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="top" transparent="1" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1">
 			<convert type="EventName">FullDescription</convert>
 		</widget>
 		<widget source="key_red" objectTypes="key_red,StaticText" render="FixedLabel" text=" " position="64,1340" size="590,64" font="LText;32" backgroundColor="lPanel" cornerRadius="32" zPosition="1">

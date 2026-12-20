@@ -5,6 +5,9 @@
 - New channel list view with live TV at the top right. In the OpenATV settings, set “Channel Selection Screen” to “List and live TV”. The normal view stays the default.
 - Channel list: readable font sizes, spacing and colours for the classic list of OpenATV (the one with an adjustable number of rows). Text was far too small there.
 - Channel list: a scroll bar at the right edge. It only appears if the list is longer than one page. In “Legacy mode” the selected row has the colour gradient of the cards too, and the progress bars have no frame any more.
+- Channel list: programme titles in a muted yellow, to tell them apart from the channel names.
+- Long descriptions scroll by themselves after a few seconds, in the EPG, the channel list and the second infobar.
+- Posters: images for the channels around the selected one are loaded in advance, and search results are saved on the drive.
 - Installer: a new installation now selects the channel list with cards and logos. Before, OpenATV started with its classic list. Updates keep your choice, the uninstaller brings back the previous one.
 - The skin is also available as an IPK file.
 

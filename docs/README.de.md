@@ -151,7 +151,7 @@ Ohne Einrichtung kommen die Bilder von TVmaze (nur Serien). Mit einem kostenlose
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
 ```
 
-Übertragen wird nur der Sendungstitel, nie der Sender. Hängt eine Festplatte oder ein USB-Stick mit mindestens 1 GB freiem Platz am Receiver, werden gefundene Bilder dort im Ordner `lumen-skin` gespeichert (höchstens 500 MB, 60 Tage lang) und überstehen einen Neustart. Ohne Laufwerk bleiben sie nur im Arbeitsspeicher. Solange gesucht wird, siehst du einen Platzhalter. Für Das Erste, die Dritten, arte, 3sat, KiKA, phoenix, ZDFneo und ZDFinfo kommen die Bilder aus dem Programm der ARD, das einmal je Tag geladen wird. Nötig ist `python3-pillow`.
+Übertragen werden nur Sendungstitel, nie der Sender. Bleibst du in der Senderliste etwa eine Sekunde auf einem Sender, werden auch die Bilder für bis zu sieben Sender drumherum geladen. Deren aktuelle Sendungstitel werden dann ebenfalls übertragen. Hängt eine Festplatte oder ein USB-Stick mit mindestens 1 GB freiem Platz am Receiver, werden gefundene Bilder dort im Ordner `lumen-skin` gespeichert (höchstens 500 MB, 60 Tage lang) und überstehen einen Neustart. Im selben Ordner liegen die Suchergebnisse, Treffer 30 Tage und erfolglose Suchen 3 Tage lang. Ohne Laufwerk bleiben sie nur im Arbeitsspeicher. Solange gesucht wird, siehst du einen Platzhalter. Für Das Erste, die Dritten, arte, 3sat, KiKA, phoenix, ZDFneo und ZDFinfo kommen die Bilder aus dem Programm der ARD, das einmal je Tag geladen wird. Nötig ist `python3-pillow`.
 
 ## Wetter, VPN und Empfang
 

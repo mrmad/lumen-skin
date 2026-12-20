@@ -151,7 +151,7 @@ Without any setup, images come from TVmaze (series only). With a free TMDB key y
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
 ```
 
-Only the programme title is sent to the service, never the channel. If a hard disk or USB stick with at least 1 GB of free space is connected, found images are saved there in the folder `lumen-skin` (up to 500 MB, for 60 days) and survive a reboot. Without a drive they stay in memory only. While the search is running you see a placeholder. For German public channels (Das Erste, regional channels, arte, 3sat, KiKA, phoenix, ZDFneo, ZDFinfo) the pictures come from the ARD programme guide, loaded once per day. This needs `python3-pillow`.
+Only programme titles are sent to the service, never the channel. If you stay on a channel in the channel list for about a second, the images for up to seven channels around it are loaded too, so their current programme titles are sent as well. If a hard disk or USB stick with at least 1 GB of free space is connected, found images are saved there in the folder `lumen-skin` (up to 500 MB, for 60 days) and survive a reboot. The same folder keeps the results of the search, hits for 30 days and misses for 3 days, so the same title is not searched again and again. Without a drive they stay in memory only. While the search is running you see a placeholder. For German public channels (Das Erste, regional channels, arte, 3sat, KiKA, phoenix, ZDFneo, ZDFinfo) the pictures come from the ARD programme guide, loaded once per day. This needs `python3-pillow`.
 
 ## Weather, VPN and reception
 

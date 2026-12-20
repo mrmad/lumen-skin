@@ -8,7 +8,7 @@
 				<text index="MarkerName" position="300,14" size="800,92" foregroundColor="lAccent" font="0" verticalAlignment="center" wrap="ellipsis"/>
 				<text index="FolderName" position="300,14" size="800,92" font="0" verticalAlignment="center" wrap="ellipsis"/>
 				<text index="ServiceName" position="300,14" size="560,50" font="0" verticalAlignment="center" wrap="ellipsis" recordColor="#00ef4458" pseudoColor="#004ea3ff" streamColor="lAccent"/>
-				<text index="Title1" position="300,64" size="580,40" font="1" foregroundColor="lDim" foregroundColorSelected="#00e6d3c6" verticalAlignment="center" wrap="ellipsis"/>
+				<text index="Title1" position="300,64" size="580,40" font="1" foregroundColor="lEvent" foregroundColorSelected="#00e6d3c6" verticalAlignment="center" wrap="ellipsis"/>
 				<pixmap index="RecordingIndicator" position="860,22" size="36,36" alpha="blend" scale="centerScaled"/>
 				<pixmap index="CryptoImage" position="906,22" size="36,36" alpha="blend" scale="centerScaled"/>
 				<text index="Remain" position="944,18" size="160,44" font="3" foregroundColor="lDim" foregroundColorSelected="lText" horizontalAlignment="right" verticalAlignment="center" wrap="noWrap"/>
@@ -34,7 +34,7 @@
 				<text index="MarkerName" position="300,14" size="800,92" foregroundColor="lAccent" font="0" verticalAlignment="center" wrap="ellipsis"/>
 				<text index="FolderName" position="300,14" size="800,92" font="0" verticalAlignment="center" wrap="ellipsis"/>
 				<text index="ServiceName" position="300,14" size="560,50" font="0" verticalAlignment="center" wrap="ellipsis" recordColor="#00ef4458" pseudoColor="#004ea3ff" streamColor="lAccent"/>
-				<text index="Title1" position="300,64" size="580,40" font="1" foregroundColor="lDim" foregroundColorSelected="#00e6d3c6" verticalAlignment="center" wrap="ellipsis"/>
+				<text index="Title1" position="300,64" size="580,40" font="1" foregroundColor="lEvent" foregroundColorSelected="#00e6d3c6" verticalAlignment="center" wrap="ellipsis"/>
 				<pixmap index="RecordingIndicator" position="860,22" size="36,36" alpha="blend" scale="centerScaled"/>
 				<pixmap index="CryptoImage" position="906,22" size="36,36" alpha="blend" scale="centerScaled"/>
 				<text index="Remain" position="944,18" size="160,44" font="3" foregroundColor="lDim" foregroundColorSelected="lText" horizontalAlignment="right" verticalAlignment="center" wrap="noWrap"/>
