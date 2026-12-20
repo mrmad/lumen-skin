@@ -86,6 +86,8 @@ La EPG de un canal muestra una imagen de escena sobre la descripción. Los detal
 
 Si no se encuentra ninguna imagen, el receptor dibuja una tarjeta con el título. El color depende del tipo de programa, por ejemplo azul para noticias y verde para deportes. Cada título tiene su propio paisaje.
 
+![Programas sin imagen](images/title-card.jpg)
+
 ### Menús
 
 El menú principal muestra el tiempo de hoy y de los tres días siguientes. Los ajustes, los temporizadores y el menú rápido del botón azul tienen el mismo aspecto, así que nunca vuelves al gris de antes.

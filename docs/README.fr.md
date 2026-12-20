@@ -86,6 +86,8 @@ L’EPG d’une chaîne montre une image de scène au-dessus de la description. 
 
 Si aucune image n’est trouvée, le récepteur dessine une carte avec le titre. La couleur dépend du type de programme, par exemple bleu pour les infos et vert pour le sport. Chaque titre a son propre paysage.
 
+![Programmes sans image](images/title-card.jpg)
+
 ### Menus
 
 Le menu principal affiche la météo du jour et des trois jours suivants. Les réglages, les programmations et le menu rapide de la touche bleue ont le même aspect, vous ne retombez donc jamais sur l’ancien gris.

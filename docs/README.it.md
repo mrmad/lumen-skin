@@ -86,6 +86,8 @@ L’EPG di un canale mostra un’immagine di scena sopra la descrizione. Nei det
 
 Se non si trova un’immagine, il ricevitore disegna una scheda con il titolo. Il colore dipende dal tipo di programma, per esempio blu per le notizie e verde per lo sport. Ogni titolo ha il suo paesaggio.
 
+![Programmi senza immagine](images/title-card.jpg)
+
 ### Menu
 
 Il menu principale mostra il meteo di oggi e dei tre giorni successivi. Impostazioni, timer e menu rapido sul tasto blu hanno lo stesso aspetto, così non torni mai al vecchio grigio.

@@ -86,6 +86,8 @@ Das EPG eines Senders zeigt über der Beschreibung ein Szenenbild. In den Sendun
 
 Findet sich kein Bild, zeichnet der Receiver eine Titelkarte. Die Farbe richtet sich nach der Art der Sendung, zum Beispiel Blau für Nachrichten und Grün für Sport. Jeder Titel bekommt seine eigene Landschaft.
 
+![Sendungen ohne Bild](images/title-card.jpg)
+
 ### Menüs
 
 Das Hauptmenü zeigt das Wetter für heute und die nächsten drei Tage. Einstellungen, Timer und das Schnellmenü hinter der blauen Taste sehen genauso aus, du landest also nie wieder im alten Grau.
