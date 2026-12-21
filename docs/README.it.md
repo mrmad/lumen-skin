@@ -37,7 +37,7 @@ Tutte le schermate arrivano direttamente dal mio Vu+ Uno 4K SE. Solo i dati VPN 
 3. Programma successivo
 4. Ricezione: in chiaro o codificato, risoluzione, audio
 5. VPN e indirizzo di rete
-6. Ora, data, meteo e livello del segnale
+6. Ora, data, meteo, tuner da A a H e livello del segnale
 
 ### Seconda infobar
 

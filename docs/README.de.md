@@ -37,7 +37,7 @@ Alle Aufnahmen kommen direkt von meiner Vu+ Uno 4K SE. Nur die VPN-Daten sind ge
 3. Nächste Sendung
 4. Empfang: frei oder verschlüsselt, Auflösung, Ton
 5. VPN und Netzwerkadresse
-6. Uhrzeit, Datum, Wetter und Signalstärke
+6. Uhrzeit, Datum, Wetter, Tuner A bis H und Signalstärke
 
 ### Zweite Infobar
 

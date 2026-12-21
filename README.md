@@ -37,7 +37,7 @@ All screenshots come straight from my Vu+ Uno 4K SE. Only the VPN data is blacke
 3. Next programme
 4. Reception: free or encrypted, resolution, sound
 5. VPN and network address
-6. Clock, date, weather and signal strength
+6. Clock, date, weather, tuners A to H and signal strength
 
 ### Second infobar
 

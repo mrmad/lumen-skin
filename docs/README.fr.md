@@ -37,7 +37,7 @@ Toutes les captures viennent directement de mon Vu+ Uno 4K SE. Seules les donné
 3. Programme suivant
 4. Réception : en clair ou crypté, résolution, son
 5. VPN et adresse réseau
-6. Heure, date, météo et niveau du signal
+6. Heure, date, météo, tuners A à H et niveau du signal
 
 ### Deuxième infobar
 

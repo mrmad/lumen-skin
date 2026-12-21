@@ -37,7 +37,7 @@ Todas las capturas salen directamente de mi Vu+ Uno 4K SE. Solo los datos VPN es
 3. Programa siguiente
 4. Recepción: en abierto o codificado, resolución, sonido
 5. VPN y dirección de red
-6. Hora, fecha, tiempo e intensidad de la señal
+6. Hora, fecha, tiempo, sintonizadores A a H e intensidad de la señal
 
 ### Segunda infobar
 
