@@ -2,24 +2,44 @@
 
 ## 1.3 (2026-12-21)
 
+### New
+
 - Settings under Extensions › Lumen: four colours, glass strength and other views for infobar, second infobar, programme details, EPG and channel list, each with a real screenshot as preview
 - More choices there: picons on a light tile, text pills for picture and sound, rating and age rating at the title
 - Update search in the settings, optionally once after each start. Settings can be backed up to a hard disk or USB stick
 - TMDB key and a fresh search for missing posters right in the settings. Posters that xtraEvent has already saved are used first
-- All menus in the look of the channel list: main menu with the running programme, context menus, help and on-screen keyboard
 - Tonight at 20:15: the first TV favourites as a wall of posters, yellow switches to now
-- Screens of their own for the recordings list, Enhanced Movie Center, graphical EPG, radio, OScam Info and the weather plugin
-- Extensions in tiles and as a list in the Lumen look
+- Screens of their own for the recordings list, graphical EPG, radio and OScam Info
 - Infobar: satellite position under the channel name (IPTV for streams), FHD badge from 1080 lines, temperature of the receiver
-- Reception details also for softcams that write the CCcam format
-- The mark for a key without function is a small tile in the middle of the screen and no longer covers the title
+
+### Changed
+
+- All menus in the look of the channel list: main menu with the running programme, context menus, help and on-screen keyboard
+- Extensions in tiles and as a list in the Lumen look
+- Weather plugin with icons for wind, humidity and station
+
+### Fixed
+
+- Reception details stayed empty with softcams that write the CCcam format
+- Enhanced Movie Center: cut-off titles and key labels
+- Weather plugin: missing weather icons, Lumen now brings its own
+- Cut-off rows in the help list
+- The mark for a key without function covered the title. It is now a small tile in the middle of the screen
 
 ## 1.2 (2026-12-21)
 
+### New
+
 - Tuner display A to H in the infobar, red REC tag while recording
 - Yes/no, message, input, volume and "please wait" windows in the Lumen look
-- Cut-off rows fixed in 25 lists, for example audio selection and plugin manager
+
+### Changed
+
 - Smaller menu icons, EPG title under the picture, long titles scroll
+
+### Fixed
+
+- Cut-off rows in 25 lists, for example audio selection and plugin manager
 - Installer retries when the old skin folder cannot be removed at once
 
 ## 1.1 (2026-12-20)
