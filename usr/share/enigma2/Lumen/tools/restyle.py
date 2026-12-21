@@ -15,13 +15,18 @@ HELL = {"config", "menu", "menulist", "menuList", "menu_list", "entries"}
 UHR = '''
 	<widget source="global.CurrentTime" render="Label" position="1780,72" size="480,100" font="LText;40" foregroundColor="lDim" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1"><convert type="ClockToText">Format:%a %d.%m.</convert></widget>
 	<widget source="global.CurrentTime" render="Label" position="2276,72" size="204,100" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1"><convert type="ClockToText">Default</convert></widget>'''
-GRUND = '<eLabel position="0,0" size="2560,1440" backgroundColor="lBg" zPosition="-20" />'
+GRUND = ""  # no opaque ground: the cards are glass above the running picture, like the channel list
 
 
 def karte(x, y, b, h, farbe, z=-10, zusatz=""):
-	return f'<eLabel position="{x},{y}" size="{b},{h}" backgroundColor="{farbe}" cornerRadius="36" zPosition="{z}" {zusatz}/>'
+	rand = 'borderWidth="2" borderColor="lLine" ' if farbe.startswith("layer-") else ""
+	return f'<eLabel position="{x},{y}" size="{b},{h}" backgroundColor="{farbe}" cornerRadius="36" {rand}zPosition="{z}" {zusatz}/>'
 
 
+KONTEXT = '''<eLabel position="56,56" size="1176,1328" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
+		<widget source="Title" render="Label" position="104,88" size="840,76" font="LTitle;50" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
+		<widget source="global.CurrentTime" render="Label" position="960,88" size="224,76" font="LTitle;50" foregroundColor="lText" backgroundColor="lGlassList" halign="right" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="ClockToText">Default</convert></widget>
+		'''
 TITEL = '<widget source="Title" render="Label" position="84,72" size="%d,100" font="LTitle;72" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" />'
 VORLAGEN = {
 	"template1_2layer-3s": GRUND + karte(80, 184, 1500, 1072, "layer-a-background") + karte(1600, 184, 880, 1072, "layer-b-background") + UHR + '<panel name="SKINPART_screens" />',
@@ -33,7 +38,18 @@ VORLAGEN = {
 	"T_Title_L": TITEL % 1860,
 	# Screen icon: the accent tile of the main menu with a dark icon, centred at the top of the right card. Without an icon there is no tile.
 	"T_Img_Logo": karte(1840, 264, 400, 400, "lAccent", -8, 'conditional="Image" ').replace('cornerRadius="36"', 'cornerRadius="48"') + '<widget name="Image" position="1910,334" size="260,260" font="MetrixLogos;200" noWrap="1" transparent="1" foregroundColor="lInk" backgroundColor="lAccent" valign="center" halign="center" alphatest="blend" scale="1" conditional="Image" />',
-	"T_Img_Logo_305": '<widget name="Image" position="612,166" size="512,512" font="MetrixLogos;400" noWrap="1" transparent="1" foregroundColor="lInk" backgroundColor="lAccent" valign="center" halign="center" alphatest="blend" conditional="Image" />',
+	# Context menus (channel list, programme details, EMC, EPGRefresh, cut list): one glass panel like the channel list,
+	# title and clock at the top, the entries below, the running picture stays free on the right.
+	"CONTEXTMENU_template-1": KONTEXT + '''<widget source="menu" render="Listbox" position="80,188" size="1128,1120" foregroundColor="lText" backgroundColor="lGlassList" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="1" zPosition="1">
+			<convert type="TemplatedMultiContent">
+				{"template": [ MultiContentEntryText(pos = (40, 0), size = (1040, 80), flags = RT_HALIGN_LEFT | RT_VALIGN_CENTER, text = 0) ],
+				"fonts": [gFont("LText", 40)],
+				"itemHeight": 80
+				}
+			</convert>
+		</widget>''',
+	"CONTEXTMENU2_template-1": KONTEXT + '<widget name="menu" position="80,188" size="1128,1120" font="LText;40" itemHeight="80" padding="40,0" foregroundColor="lText" backgroundColor="lGlassList" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="1" zPosition="1" />',
+	"T_Img_Logo_305": '<eLabel position="1264,56" size="328,328" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" conditional="Image" /><widget name="Image" position="1308,100" size="240,240" font="MetrixLogos;180" noWrap="1" transparent="1" foregroundColor="lAccent" backgroundColor="lGlassList" valign="center" halign="center" alphatest="blend" scale="1" conditional="Image" />',
 	"T_Desc_810": '<widget name="description" position="1648,784" size="784,432" font="LText;40" conditional="description" foregroundColor="lText" backgroundColor="layer-b-background" halign="left" valign="top" transparent="1" />',
 }
 
@@ -45,9 +61,14 @@ def zahlen(wert):
 def listenfarben(e, meldung=False):
 	if e.get("backgroundColorSelected") is None and e.get("itemHeight") is None and e.get("render") != "Listbox":
 		return
-	e.set("itemCornerRadiusSelected", "16")
-	if not (e.get("backgroundColorSelected") or "").startswith(("layer-", "menu")):
+	e.set("itemCornerRadiusSelected", "24")
+	if not (e.get("backgroundColorSelected") or "").startswith(("layer-", "menu", "lWhite")):
 		return
+	# selection like the channel list: the colour gradient, light text on it
+	e.set("backgroundColorSelected", "lSelect")
+	e.set("foregroundColorSelected", "lText")
+	e.set("itemGradientSelected", "lSelect,lSelectEnd,horizontal")
+	return
 	text = "".join(e.itertext())
 	nur_text = e.get("render") == "Listbox" and "color" not in text and "backcolor" not in text and "MultiContentEntryPixmap" not in text and not any(k.tag in ("pixmap", "progress", "rectangle") or any("olor" in a for a in k.attrib) for k in e.iter() if k is not e)
 	if e.get("name") in HELL or nur_text or (meldung and e.get("name") == "list"):
@@ -154,13 +175,35 @@ def bildschirm(s, vorlagen):
 		s.insert(0, ET.fromstring(GRUND))
 
 
-def fanart(s):
-	"""Graphical EPG: the scene image of the selected programme sits dimmed behind its description."""
+OHNE_E2MDB = "!config.plugins.e2mdb.epgMetaEnabled.value"  # the e2mdb plugin draws its own cover there
+
+
+def fanart(s, vorlagen):
+	"""Graphical EPG: the scene image of the selected programme sits dimmed behind its description,
+	its poster stands at the left of the box and the description moves to the right of it."""
 	for nr, e in enumerate(list(s)):
 		if e.tag == "eLabel" and e.get("backgroundColor") == "epg-eventdescription-background" and zahlen(e.get("size")) and zahlen(e.get("size"))[1] >= 130:
 			radius = e.get("cornerRadius") or "24"
 			bild = f'<widget source="Event" render="LumenPoster" art="fanart" dim="62" position="{e.get("position")}" size="{e.get("size")}" radius="{radius}" alphatest="blend" transparent="1" zPosition="0"><convert type="EventName">Name</convert></widget>'
 			s.insert(nr + 1, ET.fromstring(bild))
+			x, y = zahlen(e.get("position"))
+			b, h = zahlen(e.get("size"))
+			ph = h - 36
+			pb = ph * 2 // 3
+			poster = f'<widget source="Event" render="LumenPoster" position="{x + 20},{y + 18}" size="{pb},{ph}" radius="14" alphatest="blend" transparent="1" zPosition="1" condition="{OHNE_E2MDB}"><convert type="EventName">Name</convert></widget>'
+			s.insert(nr + 2, ET.fromstring(poster))
+			for panel in s.iter("panel"):
+				vorlage = vorlagen.get(panel.get("name") or "")
+				if vorlage is None or "description" not in panel.get("name"):
+					continue
+				for w in vorlage.iter("widget"):
+					wp, wg = zahlen(w.get("position")), zahlen(w.get("size"))
+					if not wp or not wg or w.get("condition") not in (None, OHNE_E2MDB) or "FullDescription" not in ET.tostring(w, encoding="unicode"):
+						continue
+					if x <= wp[0] < x + pb + 20:
+						rein = x + 20 + pb + 24 - wp[0]
+						w.set("position", f"{wp[0] + rein},{wp[1]}")
+						w.set("size", f"{wg[0] - rein},{wg[1]}")
 			return
 
 
@@ -173,13 +216,14 @@ def umbauen(quelle, ziel):
 		for s in list(baum.getroot().iter("screen")):
 			bildschirm(s, vorlagen)
 			if (s.get("name") or "").startswith("GraphicalEPG"):
-				fanart(s)
+				fanart(s, vorlagen)
 			if s.get("name") == "SkinSelection":  # preview image in 16:9, as wide as the description below it
 				for w in s.iter("widget"):
 					if w.get("name") == "preview":
 						w.set("position", "1656,250")
 						w.set("size", "768,432")
 			anzahl += 1
+	for teil, baum in baeume.items():  # written only now: a screen may change a panel of another file
 		text = ET.tostring(baum.getroot(), encoding="unicode")
 		text = re.sub(r"MetrixHD/(icons|buttons)/", r"Lumen/\1/", text)  # the large images are there, even after an update of MetrixHD
 		with open(f"{ziel}/skin_{teil}.xml", "w", encoding="utf-8") as datei:

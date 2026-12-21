@@ -58,6 +58,8 @@ programm = {}  # day -> [(start, title, title with subtitle, image)]
 gemerkt = {}  # source|language|title -> [(poster, scene image), the same for series whose title starts like it, time]
 roh = {}  # address -> downloaded image
 ohne = {}  # target file -> time from which a new search is allowed
+wertungen = {}  # simplified title -> rating out of 10 (TMDB or TVmaze), saved next to the search results
+WERTUNGEN = "ratings.json"
 
 
 class Vorrang(BaseException):
@@ -72,6 +74,9 @@ def abruf(adresse, kopf=None):
 
 
 def bild_laden(adresse):
+	if adresse.startswith("/"):  # picture that xtraEvent already saved
+		with open(adresse, "rb") as datei:
+			return datei.read()
 	daten = roh.pop(adresse, None) or abruf(adresse)
 	if len(daten) <= ROH_PLATZ // 4:
 		roh[adresse] = daten  # the last one used is at the end
@@ -142,6 +147,10 @@ def gemerkt_laden():
 		if not ordner:
 			return
 		stand["geladen"] = True
+		if os.path.exists(ordner + WERTUNGEN):
+			with open(ordner + WERTUNGEN, encoding="utf-8") as datei:
+				for name, wert in json.load(datei).items():
+					wertungen.setdefault(name, wert)
 		if os.path.exists(ordner + GEMERKT):
 			with open(ordner + GEMERKT, encoding="utf-8") as datei:
 				for name, (gleich, anfang, zeit) in json.load(datei).items():
@@ -165,9 +174,40 @@ def gemerkt_sichern():
 		with open(ordner + GEMERKT + ".new", "w", encoding="utf-8") as datei:
 			json.dump(gemerkt, datei, ensure_ascii=False)
 		os.replace(ordner + GEMERKT + ".new", ordner + GEMERKT)
+		with open(ordner + WERTUNGEN + ".new", "w", encoding="utf-8") as datei:
+			json.dump(dict(list(wertungen.items())[-5000:]), datei)
+		os.replace(ordner + WERTUNGEN + ".new", ordner + WERTUNGEN)
 		stand["neu"] = False
 	except Exception as fehler:
 		print(f"[LumenPoster] storage {type(fehler).__name__}")
+
+
+def wertung(titel):
+	"""Rating of a programme out of 10, or None. Only what the poster search has already brought."""
+	gemerkt_laden()
+	for t in titel_varianten(titel or ""):
+		if nur(t) in wertungen:
+			return wertungen[nur(t)]
+	return None
+
+
+def vergessen():
+	"""For the Lumen settings: searches without result count as never made, title cards in memory go.
+	Found images stay. Returns how many searches were forgotten."""
+	gemerkt_laden()
+	weg = [name for name, eintrag in gemerkt.items() if not all(eintrag[0])]
+	for name in weg:
+		del gemerkt[name]
+	ohne.clear()
+	stand["pause"] = 0
+	try:
+		for name in os.listdir(ORDNER):
+			os.remove(ORDNER + name)
+	except OSError:
+		pass
+	stand["neu"], stand["gesichert"] = True, 0
+	gemerkt_sichern()
+	return len(weg)
 
 
 def nachsehen_oder_suchen(t, k):
@@ -237,6 +277,10 @@ def tmdb(t, k, land):
 		return x.get("original_language"), x.get("poster_path") and BILDER + "w500" + x["poster_path"], x.get("backdrop_path") and BILDER + "w1280" + x["backdrop_path"]
 	namen = [(x, [nur(x.get(n)) for n in ("title", "name", "original_title", "original_name")]) for x in liste]
 	gleich = [bilder(x) for x, n in namen if nur(t) in n]
+	for x, n in namen:
+		if nur(t) in n and (x.get("vote_count") or 0) >= 20 and x.get("vote_average"):
+			wertungen.setdefault(nur(t), round(float(x["vote_average"]), 1))
+			break
 	# "Amici di Maria" is listed as "Amici di Maria De Filippi": a long title may also be the beginning of a series title
 	anfang = [bilder(x) for x, n in namen if len(nur(t)) >= 12 and x.get("media_type") == "tv" and any(v.startswith(nur(t)) for v in n)]
 	return liste, gleich, anfang
@@ -246,6 +290,9 @@ def nachschlagen(t, k):
 	"""Images for exactly this title and, as second choice, for series whose title starts like it."""
 	if not k:
 		gleich = [x["show"] for x in json.loads(abruf("https://api.tvmaze.com/search/shows?q=" + quote(t))) if nur(x["show"].get("name")) == nur(t)]
+		wert = next(((x.get("rating") or {}).get("average") for x in gleich if (x.get("rating") or {}).get("average")), None)
+		if wert:
+			wertungen.setdefault(nur(t), round(float(wert), 1))
 		bild = waehlen([(KURZ.get(x.get("language")), (x.get("image") or {}).get("original"), x.get("id")) for x in gleich])
 		return (bild[0], bild[1] and szene_tvmaze(bild[1])), ("", "")
 	zweite = []
@@ -291,10 +338,49 @@ def ard(titel, beginn):
 	return next((x[2] for x in programm[tag] if gesucht in x[1][:2]), "")
 
 
+XTRA_ORDNER = {"poster": 0, "backdrop": 1}
+xtra = {"zeit": 0, "bilder": ({}, {})}
+
+
+def xtra_bilder():
+	"""Pictures xtraEvent has saved, by simplified title: (posters, backdrops). Read again every ten minutes."""
+	if time() - xtra["zeit"] < 600:
+		return xtra["bilder"]
+	xtra["zeit"] = time()
+	ort = "/media/hdd/"
+	try:
+		with open("/etc/enigma2/settings", encoding="utf-8", errors="replace") as datei:
+			for zeile in datei:
+				if zeile.startswith("config.plugins.xtraEvent.loc="):
+					ort = zeile.split("=", 1)[1].strip()
+	except OSError:
+		pass
+	bilder = ({}, {})
+	for wurzel in (ort.rstrip("/") + "/xtraEvent/", ort.rstrip("/") + "/"):
+		for ordner, nr in XTRA_ORDNER.items():
+			try:
+				for name in os.listdir(wurzel + ordner):
+					if name.lower().endswith((".jpg", ".jpeg", ".png")):
+						bilder[nr].setdefault(nur(name.rsplit(".", 1)[0]), wurzel + ordner + "/" + name)
+			except OSError:
+				continue
+	xtra["bilder"] = bilder
+	return bilder
+
+
+def aus_xtra(titel):
+	posters, szenen = xtra_bilder()
+	poster = szene = ""
+	for t in titel_varianten(titel):
+		poster, szene = poster or posters.get(nur(t), ""), szene or szenen.get(nur(t), "")
+	return poster, szene
+
+
 def suchen(titel, beginn=0):
 	k, fehler = schluessel(), None
 	sender = ard(titel, beginn)
-	poster, szene, zweite = "", sender, []
+	vorhanden = aus_xtra(titel)
+	poster, szene, zweite = vorhanden[0], sender or vorhanden[1], []
 	for nr, t in enumerate(titel_varianten(titel)):
 		if poster and szene:
 			break
@@ -476,7 +562,7 @@ def erledigen(auftrag):
 	if adresse and masse[1] > masse[0]:
 		bild = standbild(bild, titel, masse[0], masse[1])
 	ablegen(bild, ziel, *masse)
-	if adresse and "ard.de" not in adresse:  # ARD images belong to exactly one broadcast
+	if adresse and "ard.de" not in adresse and not adresse.startswith("/"):  # ARD images belong to exactly one broadcast, xtraEvent keeps its own
 		in_ablage(ziel)
 
 

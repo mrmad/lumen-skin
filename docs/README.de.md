@@ -8,10 +8,21 @@ In vielen Skins ist die Senderliste eine Tabelle mit schlechter Laune. Bei Lumen
 
 ## Wichtig
 
-- Gebaut nur für **OpenATV 8.1** und **2560x1440**. Entwickelt und getestet auf einem einzigen Receiver, einer Vu+ Uno 4K SE.
+- Gebaut nur für **OpenATV 8.1** und **2560x1440**. Entwickelt und getestet auf einem einzigen Receiver, einer Vu+ Uno 4K SE. Rückmeldungen von anderen Boxen stehen unter [Bestätigte Receiver](#bestätigte-receiver).
 - Auf anderen Images nicht getestet. MetrixHD, auf dem dieser Skin aufbaut, darf nur mit OpenATV benutzt werden.
 - Niedrigere Auflösungen (1280x720, 1920x1080) werden nicht unterstützt und sind nicht getestet. Eine Version dafür wird es auch nicht geben.
 - OpenATV 8.1 war zum Zeitpunkt der Entwicklung noch Beta. Sichere vorher deine Einstellungen.
+
+## Bestätigte Receiver
+
+Receiver, auf denen Lumen nachweislich läuft. Alles andere ist ungetestet, nicht ausgeschlossen.
+
+| Receiver | Image | Lumen | Bestätigt durch |
+|---|---|---|---|
+| Vu+ Uno 4K SE | OpenATV 8.1 (Beta) | 1.3 | meine eigene Box, täglich in Benutzung |
+| Dreambox One | OpenATV 8.1.0 Beta, Build vom 18. Dezember 2026 | 1.2 | Rückmeldung im Forum-Thread |
+
+Läuft es bei dir auf einer anderen Box? Schreib Receiver, Image-Build und Lumen-Version in den [Forum-Thread](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-8-1-in-2560x1440-with-complete-widget/), dann trage ich sie ein.
 
 ## Was drin ist
 
@@ -19,10 +30,10 @@ In vielen Skins ist die Senderliste eine Tabelle mit schlechter Laune. Bei Lumen
 - Senderliste als Karten: Logo, Sendung, Restzeit, Poster und das Programm um 20:15 Uhr.
 - Auf Wunsch eine Senderliste mit laufendem Fernsehbild, direkt in OpenATV auswählbar.
 - EPG mit Szenenbildern und Postern. Gibt es keins, zeichnet der Receiver eine eigene Titelkarte.
-- Hauptmenü mit Wetter für heute und die nächsten drei Tage.
+- Hauptmenü mit Wetter für heute und die nächsten drei Tage, dazu das laufende Programm.
 - Alle OpenATV-Menüs und viele Erweiterungen im selben Look.
 - Eigene Symbole und Farbtasten, ein Bootlogo und dasselbe Bild beim Neustarten und Abschalten.
-- Kein Einstellungsmenü, weil sonst ständig etwas kaputtgeht. Du stellst eine Sache um, und drei Menüs weiter ist eine andere zerschossen. Tausend Optionen machen einen Skin nicht besser, nur voller.
+- Ein kleines Einstellungsmenü: vier Farben, Glasstärke und ein paar Ansichten. Mit Absicht wenige Optionen. Tausend davon machen einen Skin nicht besser, nur voller.
 
 ## Ansichten
 
@@ -32,10 +43,10 @@ Alle Aufnahmen kommen direkt von meiner Vu+ Uno 4K SE. Nur die VPN-Daten sind ge
 
 ![Infobar](images/infobar-numbered.jpg)
 
-1. Senderlogo, Programmplatz und Name
+1. Senderlogo, Programmplatz, Name und Satellitenposition (bei Streams IPTV)
 2. Laufende Sendung mit Beginn, Ende, Restzeit und Fortschritt
 3. Nächste Sendung
-4. Empfang: frei oder verschlüsselt, Auflösung, Ton
+4. Empfang: frei oder verschlüsselt, Auflösung (HD, FHD, UHD), Ton
 5. VPN und Netzwerkadresse
 6. Uhrzeit, Datum, Wetter, Tuner A bis H und Signalstärke
 
@@ -90,7 +101,7 @@ Findet sich kein Bild, zeichnet der Receiver eine Titelkarte. Die Farbe richtet 
 
 ### Menüs
 
-Das Hauptmenü zeigt das Wetter für heute und die nächsten drei Tage. Einstellungen, Timer und das Schnellmenü hinter der blauen Taste sehen genauso aus, du landest also nie wieder im alten Grau.
+Das Hauptmenü zeigt das Wetter für heute und die nächsten drei Tage, daneben das laufende Programm mit Poster. Einstellungen, Timer, Kontextmenüs und das Schnellmenü hinter der blauen Taste sehen genauso aus, du landest also nie wieder im alten Grau.
 
 | | |
 |---|---|
@@ -104,6 +115,7 @@ Die Erweiterungen liegen als Kacheln mit ihrem Logo nebeneinander. Wer kein eige
 | | |
 |---|---|
 | ![Erweiterungen](images/extensions.jpg)<br>Erweiterungen | ![ARD Mediathek](images/ard-mediathek.jpg)<br>ARD Mediathek |
+| ![Enhanced Movie Center](images/emc.jpg)<br>Enhanced Movie Center | ![Lumen-Einstellungen](images/lumen-settings.jpg)<br>Lumen-Einstellungen |
 
 ### Starten, Neustarten, Abschalten
 
@@ -126,14 +138,42 @@ Das Skript prüft Image und Auflösung und installiert fehlende Pakete aus dem O
 Auf der [Release-Seite](https://github.com/mrmad/lumen-skin/releases) liegt auch eine IPK-Datei. Nach `/tmp` auf den Receiver kopieren und ausführen:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.2_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.3_all.ipk
 ```
 
 Das IPK baut den Skin, startet aber nichts neu und schaltet den Skin nicht um. Wähle Lumen danach in der Skin-Auswahl und stelle „Senderliste / Bildschirm“ auf „List and event details“ und „Senderliste / Liste“ auf „Picture list with remaining time“. Zum Entfernen erst einen anderen Skin wählen, dann `opkg remove enigma2-plugin-skins-lumen` ausführen.
 
+## Einstellungen
+
+Unter **Erweiterungen › Lumen** lässt sich einstellen:
+
+| Einstellung | Auswahl |
+|---|---|
+| Farbe | Amber, Blau, Mint, Violett |
+| Glas | Leicht · Mittel · Deckend (wie viel Bild durch die Leisten scheint) |
+| Infoleiste | Standard · Kompakt, eine Leiste · Mit Poster und Kurztext |
+| Zweite Infoleiste | Standard · Mit Postern für Jetzt und Danach |
+| Sendungsinfo | Standard · Nur Text |
+| EPG eines Senders | Standard · Breite Liste ohne Bild · Hochformat-Poster |
+| Senderliste | Standard · Ohne Poster · Nur die Liste (die Ansichten mit Live-TV bleiben, wie sie sind) |
+| Picons | Frei · Auf heller Kachel (für dunkle Logos) |
+| Bild- und Tonsymbole | Symbole · Plaketten mit Text |
+| Bewertung und FSK am Titel | Ja / Nein (Bewertung aus der Postersuche, FSK vom Sender) |
+| Selbst nach Updates suchen | Ja / Nein |
+
+Jede Auswahl zeigt als Vorschau ein echtes Bildschirmfoto von der Box. Grün speichert. Danach baut die Box den Skin neu, das dauert etwa eine Minute, und die Oberfläche startet neu. Jeder Bau beginnt bei den Dateien, mit denen der Skin kam, Standard und Amber sind also jederzeit wieder da. Die Auswahl steht in `/etc/enigma2/lumen.json` und übersteht Updates. Zum Umfärben der Bilder braucht es `python3-pillow`, ohne wechseln nur Texte und Linien die Farbe.
+
+Gelb trägt den TMDB-Schlüssel ein (siehe unten). Blau sucht nach einer neuen Version oder sucht nicht gefundene Poster neu.
+
+Unter Blau steht auch **Heute Abend um 20:15**: die Sendungen der ersten TV-Favoriten um 20:15 als Posterwand, Gelb schaltet auf das, was gerade läuft, OK schaltet um. Das gibt es auch in der Pluginliste und im Menü der Info-Taste.
+
+![Heute 20:15](images/tonight.jpg)
+
+Ohne Einstellung: Die Aufnahmeliste zeigt Szenenbild, Poster und Details der Aufnahme, das grafische EPG hat ein Poster an der Beschreibung, Radio zeigt eine große Uhr mit Wetter und Sender, und die Infoleiste zeigt die Temperatur der Box, wenn sie einen Sensor hat. Unter dem Sendernamen steht die Satellitenposition, bei einem Stream IPTV.
+
 ## Aktualisieren
 
-Denselben Befehl noch einmal ausführen.
+Denselben Befehl noch einmal ausführen oder Erweiterungen › Lumen › Blau › „Jetzt nach Update suchen“. Ist „Selbst nach Updates suchen“ an, fragt Lumen nach jedem Start der Oberfläche einmal bei GitHub nach und meldet jede neue Version einmal.
 
 ## Entfernen
 
@@ -145,7 +185,16 @@ Danach ist wieder der Skin aktiv, den du vorher benutzt hast.
 
 ## Poster und Szenenbilder
 
-Ohne Einrichtung kommen die Bilder von TVmaze (nur Serien). Mit einem kostenlosen TMDB-Schlüssel gibt es auch Filme und mehr Treffer. Den Schlüssel oder das Lese-Token in eine Datei schreiben:
+Ein zusätzliches Plugin braucht es nicht, die Suche steckt im Skin. Woher die Bilder kommen:
+
+| Quelle | Braucht | Liefert |
+|---|---|---|
+| xtraEvent | das Plugin xtraEvent, falls installiert | was es schon gespeichert hat; Lumen schaut dort zuerst, ohne Suche |
+| TVmaze | nichts | Serien |
+| ARD-Programm | nichts | Öffentlich-Rechtliche (Liste unten) |
+| TMDB | kostenlosen Schlüssel von themoviedb.org | Filme und Serien, mehr Treffer |
+
+Ohne Schlüssel gibt es Bilder für Serien und die Öffentlich-Rechtlichen, für Filme und den Rest erscheint eine Titelkarte in der Farbe des Genres. Den Schlüssel unter Erweiterungen › Lumen › Gelb eintragen oder ihn bzw. das Lese-Token in eine Datei schreiben:
 
 ```sh
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
@@ -157,7 +206,7 @@ echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tm
 
 - Das Wetter nutzt den Ort aus der OpenATV-Wettereinstellung. Daten: Open-Meteo.
 - VPN zeigt den aktiven Tunnel (`wg0`, `tun0` und so weiter). Die Adresse daneben ist die im Heimnetz. Nach außen wird dafür nichts gefragt.
-- Die Empfangsdaten kommen aus `/tmp/ecm.info` deiner Softcam. Karten- und Anbieterkennungen werden nicht angezeigt.
+- Die Empfangsdaten kommen aus `/tmp/ecm.info` deiner Softcam, im OSCam- oder im CCcam-Format. Karten- und Anbieterkennungen werden nicht angezeigt.
 
 ## Erweiterungen in diesem Look
 
@@ -165,7 +214,7 @@ echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tm
 |---|---|---|---|
 | **EPG und Timer** | xtraEvent | AutoTimer<br>EPGImport<br>EPGRefresh<br>EPGSearch<br>IMDb | JediEPGXtream |
 | **Video und Medien** | ARD Mediathek<br>Enhanced Movie Center<br>ServiceApp | CutListEditor<br>DVDPlayer<br>MediaPlayer<br>PicturePlayer | Rai Play<br>XStreamity |
-| **Sender und Empfang** | AutoBouquetsMaker<br>PositionerSetup | Blindscan<br>CableScan<br>CommonInterfaceAssignment<br>Programmlisten-Updater<br>Satfinder<br>SocketMMI | BouquetMakerXtream<br>dmxcsa Monitor |
+| **Sender und Empfang** | AutoBouquetsMaker<br>OScam Info<br>PositionerSetup | Blindscan<br>CableScan<br>CommonInterfaceAssignment<br>Programmlisten-Updater<br>Satfinder<br>SocketMMI | BouquetMakerXtream<br>dmxcsa Monitor |
 | **Senderlogos** | Chocholousek Picons<br>PiconManager<br>SetPicon | – | E2Piconizer |
 | **Netz und Wetter** | NetSpeedTest<br>WeatherPlugin<br>WireGuard VPN | OpenWebif | – |
 | **System** | CrashReporter<br>ScreenGrabber | Bootlogo<br>FileCommander<br>MPHelp<br>MyMetrixLite<br>RemoteControlCode<br>VideoEnhancement<br>VideoTune | – |
@@ -182,7 +231,7 @@ Der Skin folgt der in OpenATV eingestellten Sprache: Deutsch, Englisch, Italieni
 - **Nach einem OpenATV-Update sieht etwas kaputt aus:** die Installation noch einmal ausführen. Der Skin wird dann aus den aktuellen MetrixHD-Dateien neu gebaut.
 - **Schlichte Senderliste ohne Karten:** In den OpenATV-Einstellungen der Senderliste „Senderliste / Bildschirm“ auf „List and event details“ und „Senderliste / Liste“ auf „Picture list with remaining time“ stellen. Die Karten zeigen immer 9 Sender pro Seite. Wer mehr Zeilen will, wählt „Alter Modus“. Dort lässt sich die Zeilenzahl einstellen.
 - **Keine Sendungsinfos:** Der Receiver kennt nur Daten von Transpondern, auf denen er schon war. EPGRefresh oder EPGImport einrichten.
-- **Keine Poster:** Internetverbindung, `python3-pillow` und TMDB-Schlüssel prüfen.
+- **Keine Poster:** Internetverbindung, `python3-pillow` und TMDB-Schlüssel prüfen. Titel ohne Treffer werden 3 Tage lang nicht neu gesucht. Erweiterungen › Lumen › Blau › „Nicht gefundene Poster neu suchen“ leert diese Liste sofort.
 - **Fehler melden:** ein Issue mit Receivermodell, Image-Version, Name der Erweiterung und Bildschirmfoto öffnen. Adressen und Schlüssel vorher entfernen.
 
 ## Lizenz und Dank

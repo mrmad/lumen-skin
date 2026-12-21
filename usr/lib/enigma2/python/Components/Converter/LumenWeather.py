@@ -76,7 +76,7 @@ def deuten(code, tag=True):
 
 
 def grad(wert):
-	return f"{int(round(wert)) or 0}°"
+	return f"{int(round(wert)) or 0}°C"
 
 
 def anzeige(art, daten, ort=""):

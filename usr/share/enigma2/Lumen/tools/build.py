@@ -5,12 +5,15 @@
 import os, re, sys
 sys.dont_write_bytecode = True
 from restyle import grunddatei, umbauen
+import optionen
 import plugin_screens
 import upscale
 ORT = "/usr/share/enigma2"
 S = os.environ.get("LUMEN_SKINS", ORT)  # another folder, only for tests
 # Converted to 2560x1440 from the MetrixHD on the box (upscale.py), the skin contains no file of MetrixHD
 GRUNDLAGE = S + "/Lumen/base"
+# Lumen settings (Extensions > Lumen): colour and views, always starting from the original files of the skin
+WAHL = optionen.anwenden(S + "/Lumen/")
 print("Files converted:", upscale.schreiben(S + "/MetrixHD/skinfiles", GRUNDLAGE))
 print("Screens restyled:", umbauen(GRUNDLAGE, S + "/Lumen/screens"))
 print("Plugin screens:", plugin_screens.schreiben(S + "/Lumen/screens"))
@@ -93,5 +96,16 @@ for name in sorted((inhalt(S + "/MetrixHD") | inhalt(S + "/MetrixHD/WQHD")) - se
 verknuepfen("icons", {**bilder("graphics/lists"), **schalter})
 verknuepfen("icons/message", bilder("graphics/lists/message"))
 verknuepfen("buttons", bilder("graphics/keys"))
+# Weather plugin (MSN): its icon server no longer answers, the plugin looks into <skin>/weather_icons/ first
+WETTER = {"storm": (0, 1, 2, 3, 4, 17, 35, 37, 38, 39, 45, 47), "snow": (5, 6, 7, 13, 14, 15, 16, 18, 41, 42, 43, 46), "rain": (8, 9, 10, 11, 12, 40),
+    "fog": (19, 20, 21, 22), "clouds": (23, 24, 25, 26, 27, 28), "partly": (29, 30, 44), "moon": (31, 33), "sun": (32, 34, 36)}
+os.makedirs(Z + "weather_icons", exist_ok=True)
+for art, codes in WETTER.items():
+    for code in codes:
+        weg = Z + "weather_icons/%d.png" % code
+        if os.path.lexists(weg):
+            os.remove(weg)
+        os.symlink("../graphics/icons/w148_%s.png" % art, weg)
+optionen.nachziehen(Z, WAHL)
 tot = [w + "/" + d for w, ds, fs in os.walk(S + "/Lumen") for d in ds + fs if not os.path.exists(w + "/" + d)]
 print("Broken links:", len(tot), *tot[:5])

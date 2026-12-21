@@ -9,10 +9,10 @@ from restyle import GRUND, TITEL, UHR, karte
 
 FARBEN = {"red": "#00ef4458", "green": "#005ee08a", "yellow": "#00ffd166", "blue": "#005b9dff"}
 A, B = "layer-a-background", "layer-b-background"
-AUSWAHL = 'backgroundColorSelected="lWhite" foregroundColorSelected="lInk" itemCornerRadiusSelected="16" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="1"'
+AUSWAHL = 'backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="1"'
 
 # Dark selection for lists with icons and for plugins that colour their rows themselves (WireGuard, xtraEvent)
-dunkel = AUSWAHL.replace("lWhite", "layer-a-selection-background").replace("lInk", "layer-a-selection-foreground")
+dunkel = AUSWAHL
 
 
 def text(name, x, y, b, h, gr=40, farbe="lText", grund=A, schrift="LText", quer="left", hoch="top", extra="", quelle=False, wandler=""):
@@ -118,7 +118,7 @@ def alle():
 		ard += f'<widget source="global.CurrentTime" render="Label" position="{x + (66 if f else 32)},1342" size="500,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" transparent="1" zPosition="2"><convert type="LumenText">{wort}</convert></widget>'
 	s.append(f'<screen name="ArdMediathek" title="ARD Mediathek" resolution="2560,1440" position="0,0" size="2560,1440" flags="wfNoBorder" backgroundColor="lBg">{GRUND}{UHR}{ard}</screen>')
 	# Enhanced Movie Center: playlist and file browser
-	pl = 'posFont="LNumber;36" nameFont="LText;40" posWidth="110" nameWidth="2180" posColor="lDim" posColorSel="lInk" nameColor="lText" nameColorSel="lInk"'
+	pl = 'posFont="LNumber;36" nameFont="LText;40" posWidth="110" nameWidth="2180" posColor="lDim" posColorSel="lText" nameColor="lText" nameColorSel="lText"'
 	s.append(voll("EMCPlaylist", "EMC Playlist", liste("playlist", 112, 216, 2336, 1056, extra=pl) + tasten(namen={"red": "cancel", "green": "save", "yellow": "delete", "blue": "deleteall"}), 2400))
 	s.append(voll("EMCFileBrowser", "EMC", liste("filelist", 112, 216, 2336, 1056, 60, auswahl=dunkel) + tasten("red green", {"red": "cancel", "green": "open"}), 2400))
 	# PiconManager: download progress
@@ -144,12 +144,12 @@ def alle():
 	w = karte(80, 184, 1190, 560, A) + karte(1290, 184, 1190, 560, B) + text("caption", 84, 72, 1660, 100, 64, schrift="LTitle", grund="lBg", hoch="center", extra='noWrap="1"', quelle=True)
 	w += '<widget source="global.CurrentTime" render="Pixmap" pixmaps="graphics/icons/w148_sun.png,graphics/icons/w148_moon.png,graphics/icons/w148_partly.png,graphics/icons/w148_clouds.png,graphics/icons/w148_fog.png,graphics/icons/w148_rain.png,graphics/icons/w148_snow.png,graphics/icons/w148_storm.png" position="148,250" size="148,148" alphatest="blend" zPosition="3"><convert type="LumenWeather">Icon</convert></widget>'
 	w += text("currentTemp", 340, 224, 880, 190, 150, schrift="LTitle", hoch="center", extra='noWrap="1"', quelle=True) + text("condition", 148, 440, 1070, 80, 56, "lAccent", quelle=True, extra='noWrap="1"') + text("feelsliketemp", 148, 540, 1070, 60, 42, "lDim", quelle=True)
-	for oben, wort, feld in ((224, "Wind", "wind_condition"), (364, "Humidity", "humidity"), (504, "Station", "observationpoint")):
-		w += f'<widget source="global.CurrentTime" render="Label" position="1350,{oben}" size="240,60" font="LText;38" foregroundColor="lDim" backgroundColor="{B}" halign="left" valign="top" transparent="1"><convert type="LumenText">{wort}</convert></widget>' + text(feld, 1600, oben, 820, 120, 40, grund=B, quelle=True)
+	for oben, bild, feld in ((224, "wind", "wind_condition"), (364, "humidity", "humidity"), (504, "station", "observationpoint")):
+		w += f'<eLabel position="1350,{oben}" size="104,104" backgroundColor="lPanel2" cornerRadius="28" zPosition="1" /><ePixmap pixmap="graphics/icons/i_{bild}.png" position="1370,{oben + 20}" size="64,64" alphatest="blend" zPosition="3" />' + text(feld, 1490, oben, 930, 104, 40, grund=B, hoch="center", quelle=True)
 	w += text("observationtime", 1350, 660, 1070, 56, 34, "lDim", B, quelle=True) + pixel("currenticon", 0, 0, 1, 1, "")
 	for i in range(5):
 		x = 80 + i * 483
-		w += karte(x, 774, 468, 530, A) + text(f"weekday{i + 1}", x + 20, 804, 428, 120, 44, quer="center", hoch="center", quelle=True) + pixel(f"weekday{i + 1}_icon", x + 152, 950, 165, 135) + text(f"weekday{i + 1}_temp", x + 20, 1110, 428, 170, 44, "lAccent", schrift="LNumber", quer="center", hoch="center", quelle=True)
+		w += karte(x, 774, 468, 530, A) + text(f"weekday{i + 1}", x + 20, 804, 428, 120, 44, quer="center", hoch="center", quelle=True) + pixel(f"weekday{i + 1}_icon", x + 160, 944, 148, 148) + text(f"weekday{i + 1}_temp", x + 20, 1110, 428, 170, 44, "lAccent", schrift="LNumber", quer="center", hoch="center", quelle=True)
 	w += text("statustext", 480, 560, 1600, 300, 48, "lAccent", "lBg", quer="center", hoch="center", quelle=True, extra='zPosition="9"')
 	s.append(f'<screen name="MSNWeatherPlugin" title="Weather" resolution="2560,1440" position="0,0" size="2560,1440" flags="wfNoBorder" backgroundColor="lBg">{GRUND}{UHR}{w}</screen>')
 	# NetSpeedTest
@@ -231,8 +231,99 @@ def wireguard():
 	return s
 
 
+def spalten(namen, liste_x, breite, y, h, zeile, quelle=False, gr=30):
+	"""Columns of a table: headings above the list and the matching row template. namen: (heading or widget, original width, text index, alignment)."""
+	summe = sum(w for _, w, _, _ in namen) + 2 * (len(namen) - 1)
+	f = breite / summe
+	kopf, eintraege, x = [], [], 0
+	for titel, w, index, quer in namen:
+		b = int(w * f)
+		if titel:
+			if quelle:
+				kopf.append(text(titel, liste_x + x, y, b, h, gr, "lDim", quer="center" if quer == "c" else "left", hoch="center", extra='noWrap="1"', quelle=True))
+			else:
+				kopf.append(f'<eLabel text="{titel}" position="{liste_x + x},{y}" size="{b},{h}" font="LText;{gr}" foregroundColor="lDim" backgroundColor="{A}" halign="{"center" if quer == "c" else "left"}" valign="center" transparent="1" />')
+		if index is not None:
+			lage = "RT_HALIGN_CENTER" if quer == "c" else "RT_HALIGN_LEFT"
+			eintraege.append(f'MultiContentEntryText(pos=({x + 8},0), size=({b - 16},{zeile}), font=0, flags={lage}|RT_VALIGN_CENTER|RT_ELLIPSIS, color=0xf6efe4, color_sel=0xf6efe4, text={index})')
+		x += b + 2
+	return "".join(kopf), "[" + ", ".join(eintraege) + "]"
+
+
+def tabelle(quelle, x, y, b, h, zeile, vorlagen, gr=32):
+	"""A list filled with TemplatedMultiContent, rows drawn with Lumen colours instead of the plugin's light ones."""
+	if isinstance(vorlagen, str):
+		inhalt = '{"template": %s, "fonts": [gFont("LText",%d)], "itemHeight": %d}' % (vorlagen, gr, zeile)
+	else:
+		teile = ", ".join('"%s": (%d, %s)' % (n, zeile, v) for n, v in vorlagen)
+		inhalt = '{"templates": {%s}, "fonts": [gFont("LText",%d)], "itemHeight": %d}' % (teile, gr, zeile)
+	return f'<widget source="{quelle}" render="Listbox" position="{x},{y}" size="{b},{h // zeile * zeile}" foregroundColor="lText" backgroundColor="{A}" {AUSWAHL}><convert type="TemplatedMultiContent">{inhalt}</convert></widget>'
+
+
+def schild(quelle, x, y, b, h=52):
+	"""Small key label (OK, Menu, Exit) as a pill like the colour buttons."""
+	return (f'<widget source="{quelle}" render="FixedLabel" text=" " position="{x},{y}" size="{b},{h}" font="LText;12" backgroundColor="lPanel" cornerRadius="{h // 2}" zPosition="1"><convert type="ConditionalShowHide" /></widget>'
+		+ text(quelle, x, y, b, h, 30, quer="center", hoch="center", grund="lPanel", extra='noWrap="1" zPosition="2"', quelle=True, wandler=""))
+
+
+def oscam():
+	"""OSCam information of OpenATV (Screens/OScamInfo): server, entitlements, details, capabilities, log."""
+	s = []
+	links, breite = 72, 2416
+	k, v = spalten((("#", 23, 1, "c"), ("Reader/User", 173, 2, "l"), ("AU", 88, 3, "c"), ("Address", 168, 4, "l"), ("Port", 88, 5, "c"), ("Protocol", 223, 6, "l"),
+		("srvid:caid@provid", 268, 7, "c"), ("Last Channel", 233, 8, "l"), ("LB Value/Reader", 233, 9, "c"), ("Online/Idle", 163, 10, "c"), ("Status", 210, 11, "c")), links, breite, 344, 52, 76)
+	inhalt = text("buildinfos", links, 200, 1900, 46, 32, "lAccent", hoch="center", extra='noWrap="1"', quelle=True)
+	inhalt += text("extrainfos", links, 246, breite, 42, 30, "lDim", hoch="center", extra='noWrap="1"', quelle=True)
+	inhalt += text("timerinfos", links, 288, breite, 42, 30, hoch="center", extra='noWrap="1"', quelle=True)
+	inhalt += k + f'<eLabel position="{links},398" size="{breite},2" backgroundColor="lLine" />' + tabelle("outlist", links - 8, 404, breite + 16, 608, 76, v)
+	inhalt += f'<eLabel position="{links},1020" size="{breite},150" backgroundColor="lPanel2" cornerRadius="20" zPosition="-1" />'
+	inhalt += text("logtext", links + 20, 1028, breite - 40, 134, 26, "lDim", grund="lPanel2", extra='noWrap="0" scrollbarMode="showNever"')
+	x = links
+	for name, w, farbe in (("System Ram", 230, "lAccent"), ("total", 300, "lText"), ("used", 300, "lText"), ("free", 300, "lText"), ("buffer", 300, "lText"), ("camname", 180, "lAccent"), ("virtuell", 400, "lText"), ("resident", 400, "lText")):
+		if name == "System Ram":
+			inhalt += f'<eLabel text="System Ram" position="{x},1186" size="{w},52" font="LText;30" foregroundColor="lAccent" backgroundColor="{A}" halign="left" valign="center" transparent="1" />'
+		else:
+			inhalt += text(name, x, 1186, w, 52, 30, farbe, hoch="center", extra='noWrap="1"', quelle=True)
+		x += w + 6
+	inhalt += tasten(y=1340, breite=480) + schild("key_OK", 2000, 198, 100, 48) + text("key_entitlements", 2116, 198, 372, 48, 30, hoch="center", extra='noWrap="1"', quelle=True, wandler='<convert type="ConditionalShowHide" />')
+	inhalt += schild("key_menu", 2130, 1346, 170) + schild("key_exit", 2318, 1346, 170)
+	s.append(voll("OSCamInfo", "OSCam Information", inhalt, 2400))
+	# Entitlements: two sets of headings, the plugin fills the one in use
+	d = [("dheader%d" % i, w, i + 1, a) for i, (w, a) in enumerate(((88, "c"), (103, "c"), (118, "c"), (268, "c"), (148, "c"), (163, "c"), (163, "c"), (825, "l")))]
+	c = [("cheader0", 88, 1, "c"), ("cheader1", 208, 2, "l"), ("cheader6", 118, 7, "l"), ("cheader7", 313, 8, "l"), ("cheader8", 268, 9, "l")]
+	c += [("cheader%d" % i, w, i + 1, "c") for i, w in ((9, 88), (10, 88), (11, 73), (12, 73), (13, 73), (14, 73), (15, 73), (16, 73), (17, 73), (18, 73), (19, 105))]
+	kd, vd = spalten(d, links, breite, 200, 56, 52, quelle=True)
+	kc, vc = spalten(c, links, breite, 200, 56, 52, quelle=True)
+	inhalt = kd + kc + f'<eLabel position="{links},258" size="{breite},2" backgroundColor="lLine" />'
+	inhalt += '<parameters><parameter name="OSCamInfoBGcolors" value="0x1a191b24, 0x1a23262f" /></parameters>'
+	inhalt += tabelle("entitleslist", links - 8, 264, breite + 16, 1040, 52, (("default", vd), ("entitlements", vc)), 30)
+	inhalt += tasten("blue", y=1340, breite=480) + schild("key_OK", 1640, 1346, 100) + text("key_detailed", 1756, 1346, 500, 52, 30, hoch="center", extra='noWrap="1"', quelle=True, wandler='<convert type="ConditionalShowHide" />') + schild("key_exit", 2310, 1346, 170)
+	s.append(voll("OSCamEntitlements", "OSCam Entitlements", inhalt, 2400))
+	# Details of one entitlement: small window on the right above the list
+	b, h = 1040, 1360
+	inhalt = kopf(b)
+	x = 40
+	for i, (titel, w) in enumerate((("CAID", 88), ("System", 178), ("Reshare", 118), ("Hop", 73), ("ShareID", 133), ("RemoteID", 135))):
+		bb = int(w * (b - 80) / 735)
+		inhalt += f'<eLabel text="{titel}" position="{x},128" size="{bb},44" font="LText;26" foregroundColor="lDim" backgroundColor="{A}" halign="center" valign="center" transparent="1" />'
+		inhalt += text("label%d" % i, x, 176, bb, 52, 30, quer="center", hoch="center", extra='noWrap="1"', quelle=True)
+		x += bb + 2
+	y = 260
+	for titel, quelle in (("ProvIDs", "ProvIDlist"), ("Providers", "Providerlist"), ("Nodes", "Nodelist")):
+		inhalt += f'<eLabel text="{titel}" position="40,{y}" size="{b - 80},48" font="LText;30" foregroundColor="lAccent" backgroundColor="{A}" halign="left" valign="center" transparent="1" />'
+		inhalt += f'<widget source="{quelle}" render="Listbox" position="40,{y + 52}" size="{b - 80},260" font="LText;30" itemHeight="52" foregroundColor="lText" backgroundColor="{A}" {AUSWAHL}><convert type="StringList" /></widget>'
+		y += 340
+	inhalt += schild("key_exit", b - 210, h - 80, 170)
+	s.append(fenster("OSCamEntitleDetails", "OSCam EntitleDetails", b, h, inhalt))
+	# Capabilities and log: one text over the whole card
+	for name, titel, feld, schrift in (("OSCamInfoCapability", "OSCamInfo Capabilities", "captext", "LNumber;28"), ("OSCamInfoLog", "OSCamInfo Log", "logtext", "LText;28")):
+		inhalt = f'<widget name="{feld}" position="{links + 24},216" size="{breite - 48},1056" font="{schrift}" foregroundColor="lText" backgroundColor="{A}" halign="left" valign="top" noWrap="0" transparent="1" scrollbarMode="showOnDemand" scrollbarWidth="8" scrollbarForegroundColor="lAccent" />'
+		s.append(voll(name, titel, inhalt, 2400))
+	return s
+
+
 def schreiben(ziel):
-	s = alle() + wireguard()
+	s = alle() + wireguard() + oscam()
 	baum = ET.ElementTree(ET.fromstring("<skin>" + "".join(s) + "</skin>"))
 	baum.write(ziel + "/skin_lumen_plugins.xml", encoding="utf-8", xml_declaration=True)
 	return len(s)

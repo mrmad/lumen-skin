@@ -1,8 +1,9 @@
-# Lumen: reads /tmp/ecm.info (OSCam) and returns single values or one line.
-# Types: Line, System, Provider, Reader, Source, Protocol, Hops, Time, Transponder
+# Lumen: reads /tmp/ecm.info (OSCam in all its ecminfo types, CCcam, mgcamd and similar) and returns single values or one line.
+# Types: Line, System, Provider, Reader, Source, Protocol, Hops, Time, Transponder, Orbit (satellite position or IPTV)
 # On free channels Notice, Video, Audio and Icon1 to Icon7 replace the ECM values with resolution and sound.
 # Short1 to Short3 are the same values for the narrow tiles of the channel list.
 import os
+import re
 from time import monotonic
 
 from enigma import eServiceCenter, eServiceReference, iServiceInformation
@@ -26,6 +27,9 @@ PAKETE = {  # only card systems that belong to exactly one provider
 }
 
 
+CAID = re.compile(r"caid:?\s*(?:0x)?([0-9a-f]{3,4})\b", re.I)
+NETZ = re.compile(r"\(\s*(\S+)\s+at\s+([^)\s]+)")
+MSEC = re.compile(r"(\d+)\s*msec", re.I)
 GEDULD = 10  # seconds until "Descrambling" turns into "Not descrambled"
 SPRACHEN = {"deu": "German", "ger": "German", "de": "German", "ita": "Italian", "it": "Italian", "eng": "English", "en": "English", "fra": "French", "fre": "French", "fr": "French", "spa": "Spanish", "rus": "Russian", "ara": "Arabic", "tur": "Turkish", "mis": "", "und": "", "mul": "Multilingual", "qaa": "Original"}
 lage = {"ref": "", "seit": 0.0, "alt": None, "stempel": None, "werte": {}, "gesperrt": False}
@@ -48,6 +52,29 @@ def abgleichen(ref):
 			pass
 
 
+def angleichen(werte, roh):
+	"""Other softcams and other ecminfo types of OSCam (CCcam, mgcamd, wicardd, camd3, gbox) name the same values differently."""
+	if not werte.get("caid"):
+		treffer = CAID.search(roh)
+		if treffer:
+			werte["caid"] = treffer.group(1)
+	if not werte.get("prov"):
+		werte["prov"] = werte.get("provider") or werte.get("provid") or ""
+	quelle = werte.get("source", "")  # mgcamd: "net (newcamd at host:port)" or "emu"
+	netz = NETZ.search(quelle)
+	if not werte.get("protocol"):
+		werte["protocol"] = werte.get("using") or (netz.group(1) if netz else quelle.split(" ")[0]) or werte.get("decode", "").split(" ")[0]
+	if not werte.get("from"):
+		werte["from"] = werte.get("address") or (netz.group(2) if netz else "") or ""
+	if werte["protocol"].lower() in ("sci", "internal", "local", "card", "smartreader", "mouse") or werte["from"].startswith("/dev/"):
+		werte["from"] = "local"
+	if not werte.get("reader"):
+		werte["reader"] = werte["protocol"]  # these formats do not name the reader: at least say how it is decoded
+	if not werte.get("ecm time"):
+		treffer = MSEC.search(roh)
+		werte["ecm time"] = werte.get("response") or (treffer.group(1) if treffer else "")
+
+
 def lesen():
 	werte = {}
 	try:
@@ -57,10 +84,12 @@ def lesen():
 		if stempel == lage["stempel"]:
 			return lage["werte"]
 		with open(DATEI, encoding="utf-8", errors="replace") as datei:
-			for zeile in datei:
-				name, trenner, wert = zeile.partition(":")
-				if trenner:
-					werte[name.strip().lower()] = wert.strip()
+			roh = datei.read()
+		for zeile in roh.splitlines():
+			name, trenner, wert = zeile.partition(":")
+			if trenner:
+				werte[name.strip().lower()] = wert.strip()
+		angleichen(werte, roh)
 	except OSError:
 		return {}
 	if not werte.get("caid"):
@@ -185,6 +214,16 @@ def transponder(roh):
 	return "  ·  ".join(t for t in teile if t).replace(".", ",")
 
 
+def orbit(roh):
+	"""Short form for the line below the channel name: 19.2° E, otherwise the kind of reception."""
+	if not roh:
+		return ""
+	pos = roh.get("orbital_position")
+	if pos:
+		return (f"{(3600 - pos) / 10:.1f}° {_t('W')}" if pos > 1800 else f"{pos / 10:.1f}° {_t('E')}").replace(".", ",")
+	return str(roh.get("tuner_type") or "")
+
+
 def feld(art, werte, frei, stream, bild, ton):
 	"""Returns text or an image number. Empty fields stay empty."""
 	if art.startswith("Icon"):
@@ -239,6 +278,8 @@ class LumenEcm(Poll, Converter):
 		if self.type == "Transponder":
 			return transponder(info.getInfoObject(iServiceInformation.sTransponderData))
 		ref = info.getInfoString(iServiceInformation.sServiceref) or ""
+		if self.type == "Orbit":
+			return "IPTV" if ist_stream(ref) else orbit(info.getInfoObject(iServiceInformation.sTransponderData))
 		abgleichen(ref)
 		stream = ist_stream(ref)
 		frei = stream or not verschluesselt(info)

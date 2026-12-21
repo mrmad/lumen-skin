@@ -92,6 +92,9 @@ main() {
 	LUMEN_SKINS="$SKINS" python3 "$SKINS/Lumen/tools/build.py"
 	cp "$parts"/Converter/Lumen*.py "$PY/Converter/"
 	cp "$parts"/Renderer/Lumen*.py "$PY/Renderer/"
+	# settings in Extensions > Lumen (colour, views, updates)
+	rm -rf "$PY/../Plugins/Extensions/Lumen"; mkdir -p "$PY/../Plugins/Extensions"
+	cp -r "$parts/../Plugins/Extensions/Lumen" "$PY/../Plugins/Extensions/"
 	modules PIL.Image || say "Note: python3-pillow is missing. The skin works, but shows placeholders instead of posters."
 
 	old="$(grep '^config.skin.primary_skin=' "$ETC/settings" | grep -v '=Lumen/' || true)"

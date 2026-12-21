@@ -8,10 +8,21 @@ Dans beaucoup de skins, la liste des chaînes est un tableau de mauvaise humeur.
 
 ## Important
 
-- Conçu uniquement pour **OpenATV 8.1** et **2560x1440**. Développé et testé sur un seul récepteur, un Vu+ Uno 4K SE.
+- Conçu uniquement pour **OpenATV 8.1** et **2560x1440**. Développé et testé sur un seul récepteur, un Vu+ Uno 4K SE. Les retours d’autres récepteurs figurent sous [Récepteurs confirmés](#récepteurs-confirmés).
 - Non testé sur d’autres images. MetrixHD, sur lequel repose ce skin, ne peut être utilisé qu’avec OpenATV.
 - Les résolutions inférieures (1280x720, 1920x1080) ne sont ni prises en charge ni testées. Il n’y aura pas de version pour elles.
 - OpenATV 8.1 était encore en bêta pendant le développement. Sauvegardez d’abord vos réglages.
+
+## Récepteurs confirmés
+
+Récepteurs sur lesquels le fonctionnement de Lumen est confirmé. Tout le reste n’est pas testé, mais pas exclu.
+
+| Récepteur | Image | Lumen | Confirmé par |
+|---|---|---|---|
+| Vu+ Uno 4K SE | OpenATV 8.1 (bêta) | 1.3 | mon propre récepteur, utilisé tous les jours |
+| Dreambox One | OpenATV 8.1.0 bêta, build du 18 décembre 2026 | 1.2 | retour d’un utilisateur dans le fil du forum |
+
+Lumen tourne sur un autre récepteur ? Indiquez le récepteur, le build de l’image et la version de Lumen dans le [fil du forum](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-8-1-in-2560x1440-with-complete-widget/) et je l’ajoute.
 
 ## Contenu
 
@@ -19,10 +30,10 @@ Dans beaucoup de skins, la liste des chaînes est un tableau de mauvaise humeur.
 - Liste des chaînes en cartes : logo, émission, temps restant, affiche et programme de 20:15.
 - Au choix, une liste des chaînes avec TV en direct, à sélectionner dans OpenATV même.
 - EPG avec images de scène et affiches. À défaut, le récepteur dessine sa propre carte de titre.
-- Menu principal avec la météo du jour et des trois jours suivants.
+- Menu principal avec la météo du jour et des trois jours suivants, plus l’émission en cours.
 - Tous les menus OpenATV et de nombreux plugins dans le même style.
 - Icônes et touches de couleur propres, un logo de démarrage et la même image au redémarrage et à l’arrêt.
-- Pas de menu de réglages, parce que sinon quelque chose casse sans arrêt. On change un détail et, trois menus plus loin, un autre est abîmé. Mille options ne rendent pas un skin meilleur, seulement plus chargé.
+- Un petit menu de réglages : quatre couleurs, intensité du verre et quelques vues. Peu d’options, exprès. Mille options ne rendent pas un skin meilleur, seulement plus chargé.
 
 ## Écrans
 
@@ -32,10 +43,10 @@ Toutes les captures viennent directement de mon Vu+ Uno 4K SE. Seules les donné
 
 ![Infobar](images/infobar-numbered.jpg)
 
-1. Logo, numéro et nom de la chaîne
+1. Logo, numéro et nom de la chaîne, position du satellite (IPTV pour les flux)
 2. Programme en cours avec début, fin, temps restant et progression
 3. Programme suivant
-4. Réception : en clair ou crypté, résolution, son
+4. Réception : en clair ou crypté, résolution (HD, FHD, UHD), son
 5. VPN et adresse réseau
 6. Heure, date, météo, tuners A à H et niveau du signal
 
@@ -90,7 +101,7 @@ Si aucune image n’est trouvée, le récepteur dessine une carte avec le titre.
 
 ### Menus
 
-Le menu principal affiche la météo du jour et des trois jours suivants. Les réglages, les programmations et le menu rapide de la touche bleue ont le même aspect, vous ne retombez donc jamais sur l’ancien gris.
+Le menu principal affiche la météo du jour et des trois jours suivants, et à côté l’émission en cours avec son affiche. Réglages, programmations, menus contextuels et menu rapide de la touche bleue ont le même aspect : on ne retombe jamais dans l’ancien gris.
 
 | | |
 |---|---|
@@ -104,6 +115,7 @@ Les extensions sont présentées en tuiles avec leur logo. Celles qui n’ont pa
 | | |
 |---|---|
 | ![Extensions](images/extensions.jpg)<br>Extensions | ![ARD Mediathek](images/ard-mediathek.jpg)<br>ARD Mediathek |
+| ![Enhanced Movie Center](images/emc.jpg)<br>Enhanced Movie Center | ![Réglages Lumen](images/lumen-settings.jpg)<br>Réglages Lumen |
 
 ### Démarrage, redémarrage et arrêt
 
@@ -126,14 +138,42 @@ Le script vérifie l’image et la résolution et installe les paquets manquants
 La [page des versions](https://github.com/mrmad/lumen-skin/releases) contient aussi un fichier IPK. Copiez-le dans `/tmp` sur le récepteur et lancez :
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.2_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.3_all.ipk
 ```
 
 L’IPK construit le skin, mais ne redémarre rien et ne change pas de skin. Choisissez ensuite Lumen dans la sélection des skins, puis mettez « Channel Selection Screen » sur « List and event details » et « Channel Selection List » sur « Picture list with remaining time ». Pour le supprimer, choisissez d’abord un autre skin, puis lancez `opkg remove enigma2-plugin-skins-lumen`.
 
+## Réglages
+
+Sous **Extensions › Lumen**, vous pouvez choisir :
+
+| Réglage | Choix |
+|---|---|
+| Couleur | Ambre, Bleu, Menthe, Violet |
+| Verre | Léger · Moyen · Opaque (la part d’image visible à travers les barres) |
+| Barre d'infos | Standard · Compacte, une barre · Avec affiche et texte |
+| Seconde barre d'infos | Standard · Avec affiches |
+| Détails de l'émission | Standard · Texte seul |
+| EPG d'une chaîne | Standard · Liste large sans image · Affiche portrait |
+| Liste des chaînes | Standard · Sans affiche · Liste seule (les vues avec TV en direct restent telles quelles) |
+| Picons | Libres · Sur tuile claire (pour les logos sombres) |
+| Symboles image et son | Symboles · Pastilles |
+| Note et âge au titre | Oui / Non (note issue de la recherche d’affiches, âge fourni par la chaîne) |
+| Chercher les mises à jour | Oui / Non |
+
+Chaque choix affiche en aperçu une vraie capture du récepteur. Le vert enregistre. Le skin est alors reconstruit sur le récepteur, ce qui prend environ une minute, puis l’interface redémarre. Chaque construction part des fichiers d’origine du skin : on peut toujours revenir à Standard et Amber. Les choix sont conservés dans `/etc/enigma2/lumen.json` et survivent aux mises à jour. La recoloration des images nécessite `python3-pillow` ; sans lui, seuls les textes et les lignes changent de couleur.
+
+Le jaune saisit la clé TMDB (voir plus bas). Le bleu cherche une nouvelle version ou relance la recherche des affiches introuvables.
+
+Le bleu ouvre aussi **Ce soir à 20h15** : les émissions de 20h15 de vos premiers favoris TV sous forme de mur d’affiches ; le jaune passe à ce qui est diffusé maintenant, OK change de chaîne. On le trouve aussi dans la liste des plugins et dans le menu de la touche Info.
+
+![Ce soir à 20h15](images/tonight.jpg)
+
+Sans réglage : la liste des enregistrements affiche image de scène, affiche et détails, l’EPG graphique a une affiche près de la description, la radio affiche une grande horloge avec la météo et la station, et l’infobar indique la température du récepteur s’il a un capteur. Sous le nom de la chaîne figure la position du satellite, ou IPTV pour un flux.
+
 ## Mise à jour
 
-Relancez la même commande.
+Relancez la même commande, ou utilisez Extensions › Lumen › bleu › « Chercher une mise à jour ». Avec « Chercher les mises à jour » activé, Lumen interroge GitHub une fois après chaque démarrage de l’interface et signale une seule fois chaque nouvelle version.
 
 ## Désinstallation
 
@@ -144,6 +184,8 @@ wget -qO- https://raw.githubusercontent.com/mrmad/lumen-skin/main/uninstall.sh |
 Le skin utilisé auparavant redevient actif.
 
 ## Affiches et images de scène
+
+Les images déjà enregistrées par xtraEvent sont utilisées en premier. La clé TMDB peut aussi être saisie sous Extensions › Lumen › jaune.
 
 Sans réglage, les images viennent de TVmaze (séries seulement). Avec une clé TMDB gratuite, il y a aussi les films et plus de résultats. Écrivez la clé ou le jeton de lecture dans un fichier :
 
@@ -157,7 +199,7 @@ Seuls des titres d’émissions sont transmis, jamais la chaîne. Si tu restes e
 
 - La météo utilise le lieu réglé dans OpenATV. Données : Open-Meteo.
 - VPN affiche le tunnel actif (`wg0`, `tun0`, etc.). L’adresse à côté est celle du réseau domestique. Aucun service extérieur n’est interrogé.
-- Les données de réception viennent de `/tmp/ecm.info` de votre softcam. Les identifiants de carte et de fournisseur ne sont pas affichés.
+- Les données de réception viennent de `/tmp/ecm.info` de votre softcam. Les identifiants de carte et de fournisseur ne sont pas affichés. Les formats OSCam et CCcam sont lus.
 
 ## Plugins dans ce style
 
@@ -165,7 +207,7 @@ Seuls des titres d’émissions sont transmis, jamais la chaîne. Si tu restes e
 |---|---|---|---|
 | **EPG et programmations** | xtraEvent | AutoTimer<br>EPGImport<br>EPGRefresh<br>EPGSearch<br>IMDb | JediEPGXtream |
 | **Vidéo et médias** | ARD Mediathek<br>Enhanced Movie Center<br>ServiceApp | CutListEditor<br>DVDPlayer<br>MediaPlayer<br>PicturePlayer | Rai Play<br>XStreamity |
-| **Chaînes et réception** | AutoBouquetsMaker<br>PositionerSetup | Blindscan<br>CableScan<br>CommonInterfaceAssignment<br>Programmlisten-Updater<br>Satfinder<br>SocketMMI | BouquetMakerXtream<br>dmxcsa Monitor |
+| **Chaînes et réception** | AutoBouquetsMaker<br>OScam Info<br>PositionerSetup | Blindscan<br>CableScan<br>CommonInterfaceAssignment<br>Programmlisten-Updater<br>Satfinder<br>SocketMMI | BouquetMakerXtream<br>dmxcsa Monitor |
 | **Logos des chaînes** | Chocholousek Picons<br>PiconManager<br>SetPicon | – | E2Piconizer |
 | **Réseau et météo** | NetSpeedTest<br>WeatherPlugin<br>WireGuard VPN | OpenWebif | – |
 | **Système** | CrashReporter<br>ScreenGrabber | Bootlogo<br>FileCommander<br>MPHelp<br>MyMetrixLite<br>RemoteControlCode<br>VideoEnhancement<br>VideoTune | – |
@@ -182,7 +224,7 @@ Le skin suit la langue d’OpenATV : français, anglais, allemand, italien, espa
 - **Affichage abîmé après une mise à jour d’OpenATV :** relancez l’installation. Le skin est reconstruit à partir des fichiers MetrixHD actuels.
 - **Liste de chaînes simple, sans cartes :** dans les réglages de la liste des chaînes d’OpenATV, mettez « Channel Selection Screen » sur « List and event details » et « Channel Selection List » sur « Picture list with remaining time ». Les cartes affichent toujours 9 chaînes par page. Pour avoir plus de lignes, choisissez « Legacy mode ». Le nombre de lignes y est réglable.
 - **Pas d’informations sur les émissions :** le récepteur ne connaît que les données des transpondeurs déjà visités. Configurez EPGRefresh ou EPGImport.
-- **Pas d’affiches :** vérifiez la connexion, `python3-pillow` et la clé TMDB.
+- **Pas d’affiches :** vérifiez la connexion, `python3-pillow` et la clé TMDB. Les titres sans résultat ne sont pas recherchés de nouveau pendant 3 jours. Extensions › Lumen › bleu › « Rechercher les affiches manquantes » vide cette liste immédiatement.
 - **Signaler un problème :** ouvrez une issue avec le modèle, la version de l’image, le nom du plugin et une capture. Retirez d’abord adresses et clés.
 
 ## Licence et remerciements
