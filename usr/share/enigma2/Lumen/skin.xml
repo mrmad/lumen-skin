@@ -16,6 +16,10 @@
 		<alias name="ChoiceList" font="LText" size="42" height="72" />
 		<alias name="xtraSelectionList" font="LText" size="38" height="68" />
 	</fonts>
+	<parameters>
+		<!-- Multi EPG: channel, time, remaining, gap. MetrixHD has 320 for the channel, too narrow for "Sky Cinema Premiere" -->
+		<parameter name="EpgListMulti" value="460,220,152,20" />
+	</parameters>
 	<colors>
 		<!-- Lumen -->
 		<color name="lBg" value="#00101117" />
@@ -140,11 +144,18 @@
 			<convert type="ServiceInfo">HasHBBTV</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
+		<!-- Recording: a red tag, only while the receiver records -->
+		<widget source="session.RecordState" render="FixedLabel" text=" " position="1556,1088" size="104,44" font="LTitle;12" backgroundColor="#00ef4458" cornerRadius="12" zPosition="3">
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="session.RecordState" render="FixedLabel" text="REC" position="1556,1088" size="104,44" font="LTitle;26" foregroundColor="lWhite" backgroundColor="#00ef4458" halign="center" valign="center" transparent="1" zPosition="4">
+			<convert type="ConditionalShowHide" />
+		</widget>
 		<widget source="session.Event_Now" render="Label" position="1670,1088" size="390,44" font="LNumber;34" foregroundColor="lDim" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1">
 			<convert type="EventTime">Remaining</convert>
 			<convert type="RemainingToText"></convert>
 		</widget>
-		<widget source="session.Event_Now" render="Label" position="504,1144" size="1556,76" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="session.Event_Now" render="Label" position="504,1144" size="1556,76" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=5000,stepDelay=30,stepSize=2,endDelay=4000,repeat=-1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<eLabel position="504,1236" size="1556,8" backgroundColor="lPanel2" cornerRadius="4" />
@@ -157,7 +168,7 @@
 			<convert type="EventTime">StartTime</convert>
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<widget source="session.Event_Next" render="Label" position="816,1284" size="1244,44" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="session.Event_Next" render="Label" position="816,1284" size="1244,44" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=5000,stepDelay=30,stepSize=2,endDelay=4000,repeat=-1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<!-- Right: clock, date, weather, signal -->
@@ -177,8 +188,96 @@
 		<widget source="global.CurrentTime" render="Label" position="2286,1216" size="170,48" font="LText;30" foregroundColor="lDim" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenWeather">Text</convert>
 		</widget>
-		<widget source="global.CurrentTime" render="Label" position="2140,1284" size="110,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" transparent="1"><convert type="LumenText">SIGNAL</convert></widget>
-		<widget source="session.FrontendStatus" render="Label" position="2350,1284" size="106,36" font="LNumber;28" foregroundColor="lText" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1">
+		<!-- Tuners A-H: faint when free, light when in use, ember tag for the one you watch. Signal of that tuner on the right -->
+		<eLabel text="A" position="2140,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.TunerInfo" render="FixedLabel" text="A" position="2140,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
+			<convert type="TunerInfo">TunerUseMask</convert>
+			<convert type="ValueBitTest">1</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="session.FrontendInfo" render="FixedLabel" text="A" position="2140,1284" size="26,36" font="LTitle;24" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="8" halign="center" valign="center" zPosition="4">
+			<convert type="FrontendInfo">NUMBER</convert>
+			<convert type="ValueRange">0,0</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<eLabel text="B" position="2168,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.TunerInfo" render="FixedLabel" text="B" position="2168,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
+			<convert type="TunerInfo">TunerUseMask</convert>
+			<convert type="ValueBitTest">2</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="session.FrontendInfo" render="FixedLabel" text="B" position="2168,1284" size="26,36" font="LTitle;24" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="8" halign="center" valign="center" zPosition="4">
+			<convert type="FrontendInfo">NUMBER</convert>
+			<convert type="ValueRange">1,1</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<eLabel text="C" position="2196,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.TunerInfo" render="FixedLabel" text="C" position="2196,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
+			<convert type="TunerInfo">TunerUseMask</convert>
+			<convert type="ValueBitTest">4</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="session.FrontendInfo" render="FixedLabel" text="C" position="2196,1284" size="26,36" font="LTitle;24" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="8" halign="center" valign="center" zPosition="4">
+			<convert type="FrontendInfo">NUMBER</convert>
+			<convert type="ValueRange">2,2</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<eLabel text="D" position="2224,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.TunerInfo" render="FixedLabel" text="D" position="2224,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
+			<convert type="TunerInfo">TunerUseMask</convert>
+			<convert type="ValueBitTest">8</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="session.FrontendInfo" render="FixedLabel" text="D" position="2224,1284" size="26,36" font="LTitle;24" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="8" halign="center" valign="center" zPosition="4">
+			<convert type="FrontendInfo">NUMBER</convert>
+			<convert type="ValueRange">3,3</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<eLabel text="E" position="2252,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.TunerInfo" render="FixedLabel" text="E" position="2252,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
+			<convert type="TunerInfo">TunerUseMask</convert>
+			<convert type="ValueBitTest">16</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="session.FrontendInfo" render="FixedLabel" text="E" position="2252,1284" size="26,36" font="LTitle;24" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="8" halign="center" valign="center" zPosition="4">
+			<convert type="FrontendInfo">NUMBER</convert>
+			<convert type="ValueRange">4,4</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<eLabel text="F" position="2280,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.TunerInfo" render="FixedLabel" text="F" position="2280,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
+			<convert type="TunerInfo">TunerUseMask</convert>
+			<convert type="ValueBitTest">32</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="session.FrontendInfo" render="FixedLabel" text="F" position="2280,1284" size="26,36" font="LTitle;24" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="8" halign="center" valign="center" zPosition="4">
+			<convert type="FrontendInfo">NUMBER</convert>
+			<convert type="ValueRange">5,5</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<eLabel text="G" position="2308,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.TunerInfo" render="FixedLabel" text="G" position="2308,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
+			<convert type="TunerInfo">TunerUseMask</convert>
+			<convert type="ValueBitTest">64</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="session.FrontendInfo" render="FixedLabel" text="G" position="2308,1284" size="26,36" font="LTitle;24" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="8" halign="center" valign="center" zPosition="4">
+			<convert type="FrontendInfo">NUMBER</convert>
+			<convert type="ValueRange">6,6</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<eLabel text="H" position="2336,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.TunerInfo" render="FixedLabel" text="H" position="2336,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
+			<convert type="TunerInfo">TunerUseMask</convert>
+			<convert type="ValueBitTest">128</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="session.FrontendInfo" render="FixedLabel" text="H" position="2336,1284" size="26,36" font="LTitle;24" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="8" halign="center" valign="center" zPosition="4">
+			<convert type="FrontendInfo">NUMBER</convert>
+			<convert type="ValueRange">7,7</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<widget source="session.FrontendStatus" render="Label" position="2376,1284" size="80,36" font="LNumber;28" foregroundColor="lText" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1">
 			<convert type="FrontendInfo">SNR</convert>
 		</widget>
 		<eLabel position="2140,1328" size="316,8" backgroundColor="lPanel2" cornerRadius="4" />
@@ -275,7 +374,7 @@
 			<convert type="EventTime">EndTime</convert>
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<widget source="session.Event_Now" render="Label" position="504,888" size="940,68" font="LTitle;50" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="session.Event_Now" render="Label" position="504,888" size="940,68" font="LTitle;50" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=5000,stepDelay=30,stepSize=2,endDelay=4000,repeat=-1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<widget source="session.Event_Now" render="Label" position="1144,836" size="300,44" font="LNumber;34" foregroundColor="lDim" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1">
@@ -300,7 +399,7 @@
 			<convert type="EventTime">EndTime</convert>
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<widget source="session.Event_Next" render="Label" position="1508,888" size="940,68" font="LTitle;50" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="session.Event_Next" render="Label" position="1508,888" size="940,68" font="LTitle;50" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=5000,stepDelay=30,stepSize=2,endDelay=4000,repeat=-1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<eLabel position="1508,967" size="940,2" backgroundColor="lLine" />
@@ -444,7 +543,7 @@
 			<convert type="EventTime">Remaining</convert>
 			<convert type="RemainingToText"></convert>
 		</widget>
-		<widget source="ServiceEvent" render="Label" position="1556,878" size="908,64" font="LTitle;44" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3">
+		<widget source="ServiceEvent" render="Label" position="1556,878" size="908,64" font="LTitle;44" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" scrollText="direction=left,startDelay=5000,stepDelay=30,stepSize=2,endDelay=4000,repeat=-1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<eLabel position="1556,956" size="908,8" backgroundColor="#00555862" cornerRadius="4" zPosition="2" />
@@ -588,27 +687,27 @@
 		<widget name="list" position="96,170" size="1448,1120" itemHeight="80" EventFontSingle="LText;40" backgroundColor="lPanel" foregroundColor="lText" backgroundColorSelected="lWhite" foregroundColorSelected="lInk" itemCornerRadiusSelected="12" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="0" EntryForegroundColor="lText" EntryForegroundColorSelected="lInk" EntryForegroundColorNow="lAccent" EntryForegroundColorNowSelected="lInk" EntryForegroundColorPast="lDim" EntryForegroundColorPastSelected="lInk" />
 		<widget name="lab1" position="96,600" size="1448,120" font="LText;44" halign="center" valign="center" zPosition="20" foregroundColor="lDim" backgroundColor="lPanel" transparent="1" />
 		<widget name="number" position="96,600" size="1448,120" font="LTitle;60" halign="center" valign="center" zPosition="20" foregroundColor="lAccent" backgroundColor="lPanel" transparent="1" />
-		<widget source="Event" render="LumenPoster" art="fanart" position="1640,144" size="856,480" radius="30" fade="260" alphatest="blend" transparent="1" zPosition="0">
+		<widget source="Event" render="LumenPoster" art="fanart" position="1640,144" size="856,424" radius="30" fade="260" alphatest="blend" transparent="1" zPosition="0">
 			<convert type="EventName">Name</convert>
 		</widget>
-		<widget source="Event" render="Label" zPosition="2" position="1640,512" size="856,160" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" transparent="1">
+		<widget source="Event" render="Label" zPosition="2" position="1640,584" size="856,152" font="LTitle;42" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" transparent="1">
 			<convert type="EventName">Name</convert>
 		</widget>
-		<widget source="Event" render="Label" position="1640,692" size="100,52" font="LNumber;38" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="Event" render="Label" position="1640,748" size="100,52" font="LNumber;38" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="EventTime">StartTime</convert>
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<eLabel text="–" position="1738,692" size="30,52" font="LNumber;38" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" />
-		<widget source="Event" render="Label" position="1774,692" size="120,52" font="LNumber;38" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<eLabel text="–" position="1738,748" size="30,52" font="LNumber;38" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" />
+		<widget source="Event" render="Label" position="1774,748" size="120,52" font="LNumber;38" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="EventTime">EndTime</convert>
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<widget source="Event" render="Label" position="1920,692" size="300,52" font="LNumber;38" foregroundColor="lAccent" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="Event" render="Label" position="1920,748" size="300,52" font="LNumber;38" foregroundColor="lAccent" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="EventTime">Remaining</convert>
 			<convert type="RemainingToText"></convert>
 		</widget>
-		<eLabel position="1640,764" size="856,2" backgroundColor="lLine" />
-		<widget source="Event" render="Label" position="1640,788" size="856,502" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="top" transparent="1" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1">
+		<eLabel position="1640,816" size="856,2" backgroundColor="lLine" />
+		<widget source="Event" render="Label" position="1640,840" size="856,450" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="top" transparent="1" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1">
 			<convert type="EventName">FullDescription</convert>
 		</widget>
 		<widget source="key_red" objectTypes="key_red,StaticText" render="FixedLabel" text=" " position="64,1340" size="590,64" font="LText;32" backgroundColor="lPanel" cornerRadius="32" zPosition="1">
@@ -663,27 +762,27 @@
 		<widget name="list" position="96,250" size="1448,1040" itemHeight="80" EventFontMulti="LText;38" backgroundColor="lPanel" foregroundColor="lText" backgroundColorSelected="lWhite" foregroundColorSelected="lInk" itemCornerRadiusSelected="12" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="0" />
 		<widget name="lab1" position="96,600" size="1448,120" font="LText;44" halign="center" valign="center" zPosition="20" foregroundColor="lDim" backgroundColor="lPanel" transparent="1" />
 		<widget name="bouquetlist" position="96,250" size="1448,80" zPosition="5" itemHeight="80" font="LTitle;42" backgroundColor="lPanel2" foregroundColor="lText" backgroundColorSelected="lWhite" foregroundColorSelected="lInk" transparent="0" />
-		<widget source="Event" render="LumenPoster" art="fanart" position="1640,144" size="856,480" radius="30" fade="260" alphatest="blend" transparent="1" zPosition="0">
+		<widget source="Event" render="LumenPoster" art="fanart" position="1640,144" size="856,424" radius="30" fade="260" alphatest="blend" transparent="1" zPosition="0">
 			<convert type="EventName">Name</convert>
 		</widget>
-		<widget source="Event" render="Label" zPosition="2" position="1640,512" size="856,160" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" transparent="1">
+		<widget source="Event" render="Label" zPosition="2" position="1640,584" size="856,152" font="LTitle;42" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" transparent="1">
 			<convert type="EventName">Name</convert>
 		</widget>
-		<widget source="Event" render="Label" position="1640,692" size="100,52" font="LNumber;38" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="Event" render="Label" position="1640,748" size="100,52" font="LNumber;38" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="EventTime">StartTime</convert>
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<eLabel text="–" position="1738,692" size="30,52" font="LNumber;38" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" />
-		<widget source="Event" render="Label" position="1774,692" size="120,52" font="LNumber;38" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<eLabel text="–" position="1738,748" size="30,52" font="LNumber;38" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" />
+		<widget source="Event" render="Label" position="1774,748" size="120,52" font="LNumber;38" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="EventTime">EndTime</convert>
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<widget source="Event" render="Label" position="1920,692" size="300,52" font="LNumber;38" foregroundColor="lAccent" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="Event" render="Label" position="1920,748" size="300,52" font="LNumber;38" foregroundColor="lAccent" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="EventTime">Remaining</convert>
 			<convert type="RemainingToText"></convert>
 		</widget>
-		<eLabel position="1640,764" size="856,2" backgroundColor="lLine" />
-		<widget source="Event" render="Label" position="1640,788" size="856,502" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="top" transparent="1" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1">
+		<eLabel position="1640,816" size="856,2" backgroundColor="lLine" />
+		<widget source="Event" render="Label" position="1640,840" size="856,450" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="top" transparent="1" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1">
 			<convert type="EventName">FullDescription</convert>
 		</widget>
 		<widget source="key_red" objectTypes="key_red,StaticText" render="FixedLabel" text=" " position="64,1340" size="590,64" font="LText;32" backgroundColor="lPanel" cornerRadius="32" zPosition="1">
@@ -893,6 +992,83 @@
 			<convert type="LumenWeather">Today</convert>
 		</widget>
 	</screen>
+	<!-- ===================== Subservices (quick zap between sub channels) ===================== -->
+	<screen name="SubservicesQuickzap" resolution="2560,1440" position="760,1180" size="1040,176" title="Subservices" flags="wfNoBorder" backgroundColor="lPanel" cornerRadius="36">
+		<eLabel text="Subservices" position="40,24" size="900,36" font="LTitle;26" foregroundColor="lDim" backgroundColor="lPanel" halign="left" valign="center" transparent="1" />
+		<widget source="session.RecordState" render="Pixmap" pixmap="skin_default/icons/record.png" position="972,28" size="28,28" zPosition="2" alphatest="blend">
+			<convert type="ConditionalShowHide">Blink</convert>
+		</widget>
+		<widget name="CurrentSubserviceNumber" position="40,72" size="120,76" font="LNumber;52" foregroundColor="lAccent" backgroundColor="lPanel" halign="left" valign="center" transparent="1" />
+		<widget source="session.CurrentService" render="Label" position="170,72" size="830,76" font="LTitle;46" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1">
+			<convert type="ServiceName">Name</convert>
+		</widget>
+	</screen>
+
+	<!-- ===================== Input (minutes of a recording, names, numbers) ===================== -->
+	<screen name="InputBox" resolution="2560,1440" position="center,center" size="1400,320" title="Input" flags="wfNoBorder" zPosition="1" backgroundColor="lPanel" cornerRadius="36">
+		<widget name="text" position="56,36" size="1288,96" font="LTitle;44" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" transparent="1" />
+		<eLabel position="56,164" size="1288,112" backgroundColor="lPanel2" cornerRadius="28" borderWidth="2" borderColor="lLine" />
+		<widget name="input" position="88,176" size="1224,88" font="LNumber;60" foregroundColor="lAccent" backgroundColor="lPanel2" halign="left" valign="center" transparent="1" zPosition="2" />
+	</screen>
+
+	<!-- ===================== Volume ===================== -->
+	<screen name="Volume" resolution="2560,1440" title="Volume" position="80,80" size="700,142" zPosition="99" flags="wfNoBorder" backgroundColor="transparent" ignoreWidgets="VolumeText">
+		<eLabel position="0,0" size="700,142" backgroundColor="lPanel" cornerRadius="28" borderWidth="2" borderColor="lLine" zPosition="0" />
+		<ePixmap position="7,7" size="128,128" zPosition="2" pixmap="icons/volume.png" transparent="1" alphatest="blend" />
+		<eLabel position="156,64" size="390,14" backgroundColor="lPanel2" cornerRadius="7" zPosition="1" />
+		<widget name="Volume" position="156,64" size="390,14" foregroundColor="lAccent" backgroundColor="lPanel2" cornerRadius="7" borderWidth="0" transparent="1" zPosition="2" />
+		<widget source="global.CurrentTime" render="MetrixHDVolumeText" position="556,21" size="120,100" font="LNumber;64" foregroundColor="lText" backgroundColor="lPanel" halign="right" valign="center" transparent="1" zPosition="3" />
+	</screen>
+
+	<!-- ===================== Mute ===================== -->
+	<screen name="Mute" resolution="2560,1440" title="Mute" position="80,80" size="142,142" zPosition="11" flags="wfNoBorder" backgroundColor="transparent">
+		<eLabel position="0,0" size="142,142" backgroundColor="lPanel" cornerRadius="28" borderWidth="2" borderColor="lLine" zPosition="0" />
+		<ePixmap position="7,7" size="128,128" zPosition="2" pixmap="icons/mute.png" transparent="1" alphatest="blend" />
+	</screen>
+
+	<!-- ===================== Questions and messages ===================== -->
+	<screen name="LumenMessage">
+		<widget name="icon" position="56,40" size="106,106" pixmaps="icons/message/question-53.png,icons/message/info-53.png,icons/message/info-53.png,icons/message/attention-53.png,icons/message/info-53.png" conditional="icon" alphatest="blend" scale="1" transparent="1" />
+		<widget source="Title" render="Label" position="194,40" size="1342,106" font="LTitle;52" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" />
+		<widget name="text" position="64,178" size="1472,1000" font="LText;42" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="top" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1" transparent="1" />
+		<widget name="list" position="40,700" size="1520,720" font="LText;42" itemHeight="80" padding="24,0" conditional="list" foregroundColor="lText" backgroundColor="lPanel" backgroundColorSelected="lWhite" foregroundColorSelected="lInk" itemCornerRadiusSelected="18" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="1" />
+		<applet type="onLayoutFinish">
+# The window grows with its title, text and number of answers
+from enigma import eLabel, ePoint, eSize, gFont
+
+answers = getattr(self, "list", None) or []
+height = min(len(answers), 8) * 80
+self["text"].instance.resize(eSize(1472, 1000))
+width, text = self["text"].getSize() if (self["text"].getText() or "").strip() else (0, -32)
+title = eLabel.calculateTextSize(gFont("LTitle", 52), f"{getattr(self, 'windowTitle', None) or self.getTitle()} (00)", eSize(2560, 106), True).width()
+width = max(width + 144, title + 274)
+for answer in answers:
+	width = max(width, eLabel.calculateTextSize(gFont("LText", 42), str(answer[0]), eSize(2560, 80), True).width() + 160)
+width = int(max(1000, min(width, 1600)))
+text = int(min(text + 32, 1070 - height))
+self["text"].instance.resize(eSize(width - 128, text))
+if answers:
+	self["list"].instance.move(ePoint(40, 178 + text + 16))
+	self["list"].instance.resize(eSize(width - 80, height))
+	self["list"].moveToIndex(getattr(self, "startIndex", 0))
+height = 178 + text + (height + 56 if answers else 32)
+self.instance.resize(eSize(width, height))
+self.instance.move(ePoint((2560 - width) // 2, (1440 - height) // 2))
+		</applet>
+	</screen>
+	<screen name="MessageBox" resolution="2560,1440" position="480,320" size="1600,800" zPosition="10" title="Message" flags="wfNoBorder" backgroundColor="lPanel" cornerRadius="36">
+		<panel name="LumenMessage" />
+	</screen>
+	<screen name="MessageBoxSimple" resolution="2560,1440" position="480,320" size="1600,800" zPosition="10" title="Message" flags="wfNoBorder" backgroundColor="lPanel" cornerRadius="36">
+		<panel name="LumenMessage" />
+	</screen>
+	<screen name="MessageBoxExt" resolution="2560,1440" position="480,320" size="1600,800" zPosition="10" title="Message" flags="wfNoBorder" backgroundColor="lPanel" cornerRadius="36">
+		<panel name="LumenMessage" />
+	</screen>
+	<screen name="MessageBoxModal" resolution="2560,1440" position="480,320" size="1600,800" zPosition="+99" title="Message" flags="wfNoBorder,wfModalFull" backgroundColor="lPanel" cornerRadius="36">
+		<panel name="LumenMessage" />
+	</screen>
+
 	<!-- ===================== Choice window ===================== -->
 	<screen name="ChoiceBox" resolution="2560,1440" position="0,0" size="2560,1440" flags="wfNoBorder" backgroundColor="transparent">
 		<eLabel position="480,150" size="1600,1140" backgroundColor="lGlass" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="-2" />
@@ -1017,8 +1193,8 @@
 		<widget name="description" position="84,1262" size="2392,64" font="LText;36" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" />
 		<widget source="key_red" objectTypes="key_red,StaticText" render="FixedLabel" text=" " position="80,1340" size="590,64" font="LText;32" backgroundColor="lPanel" cornerRadius="32" zPosition="1"><convert type="ConditionalShowHide" /></widget><widget source="key_red" objectTypes="key_red,StaticText" render="FixedLabel" text=" " position="108,1362" size="20,20" font="LText;12" backgroundColor="#00ef4458" cornerRadius="10" zPosition="2"><convert type="ConditionalShowHide" /></widget><widget source="key_red" objectTypes="key_red,StaticText" render="Label" position="146,1342" size="500,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" /><widget source="key_green" objectTypes="key_green,StaticText" render="FixedLabel" text=" " position="683,1340" size="590,64" font="LText;32" backgroundColor="lPanel" cornerRadius="32" zPosition="1"><convert type="ConditionalShowHide" /></widget><widget source="key_green" objectTypes="key_green,StaticText" render="FixedLabel" text=" " position="711,1362" size="20,20" font="LText;12" backgroundColor="#005ee08a" cornerRadius="10" zPosition="2"><convert type="ConditionalShowHide" /></widget><widget source="key_green" objectTypes="key_green,StaticText" render="Label" position="749,1342" size="500,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" /><widget source="key_yellow" objectTypes="key_yellow,StaticText" render="FixedLabel" text=" " position="1286,1340" size="590,64" font="LText;32" backgroundColor="lPanel" cornerRadius="32" zPosition="1"><convert type="ConditionalShowHide" /></widget><widget source="key_yellow" objectTypes="key_yellow,StaticText" render="FixedLabel" text=" " position="1314,1362" size="20,20" font="LText;12" backgroundColor="#00ffd166" cornerRadius="10" zPosition="2"><convert type="ConditionalShowHide" /></widget><widget source="key_yellow" objectTypes="key_yellow,StaticText" render="Label" position="1352,1342" size="500,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
 	</screen>
-	<screen name="Processing" resolution="2560,1440" title="Processing" position="680,500" size="1200,440" zPosition="+99" flags="wfNoBorder" backgroundColor="transparent">
-		<eLabel position="0,0" size="1200,440" backgroundColor="lPanel" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-10" />
+	<!-- Processing resizes itself to its text, so the window carries the rounded panel, not a label that would be cut off -->
+	<screen name="Processing" resolution="2560,1440" title="Processing" position="680,500" size="1200,440" zPosition="+99" flags="wfNoBorder" backgroundColor="lPanel" cornerRadius="36">
 		<widget source="Title" render="Label" position="56,36" size="1088,90" font="LTitle;56" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" />
 		<widget name="progress" position="56,166" size="1088,24" foregroundColor="lAccent" backgroundColor="lPanel2" borderWidth="0" cornerRadius="12" />
 		<widget name="description" position="56,226" size="1088,170" font="LText;42" foregroundColor="lDim" backgroundColor="lPanel" halign="left" valign="top" transparent="1" />

@@ -126,7 +126,7 @@ wget -qO- https://raw.githubusercontent.com/mrmad/lumen-skin/main/install.sh | s
 На [странице релизов](https://github.com/mrmad/lumen-skin/releases) есть и файл IPK. Скопируйте его в `/tmp` на ресивере и выполните:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.1_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.2_all.ipk
 ```
 
 IPK собирает скин, но ничего не перезапускает и не переключает скин. Затем выберите Lumen в списке скинов и установите «Channel Selection Screen» на «List and event details», а «Channel Selection List» на «Picture list with remaining time». Для удаления сначала выберите другой скин, затем выполните `opkg remove enigma2-plugin-skins-lumen`.

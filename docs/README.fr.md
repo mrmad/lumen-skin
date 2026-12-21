@@ -126,7 +126,7 @@ Le script vérifie l’image et la résolution et installe les paquets manquants
 La [page des versions](https://github.com/mrmad/lumen-skin/releases) contient aussi un fichier IPK. Copiez-le dans `/tmp` sur le récepteur et lancez :
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.1_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.2_all.ipk
 ```
 
 L’IPK construit le skin, mais ne redémarre rien et ne change pas de skin. Choisissez ensuite Lumen dans la sélection des skins, puis mettez « Channel Selection Screen » sur « List and event details » et « Channel Selection List » sur « Picture list with remaining time ». Pour le supprimer, choisissez d’abord un autre skin, puis lancez `opkg remove enigma2-plugin-skins-lumen`.

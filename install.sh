@@ -86,7 +86,8 @@ main() {
 	fi
 	first=1
 	[ ! -d "$SKINS/Lumen" ] || first=""
-	rm -rf "$SKINS/Lumen"
+	# busybox rm can stop with "Directory not empty" on the many links build.py leaves; a second pass removes the rest
+	rm -rf "$SKINS/Lumen" 2>/dev/null || { sleep 1; rm -rf "$SKINS/Lumen"; }
 	cp -r "$new" "$SKINS/Lumen"
 	LUMEN_SKINS="$SKINS" python3 "$SKINS/Lumen/tools/build.py"
 	cp "$parts"/Converter/Lumen*.py "$PY/Converter/"

@@ -128,7 +128,7 @@ wget -qO- https://raw.githubusercontent.com/mrmad/lumen-skin/main/install.sh | s
 تحتوي [صفحة الإصدارات](https://github.com/mrmad/lumen-skin/releases) أيضًا على ملف IPK. انسخه إلى `/tmp` على الجهاز ونفّذ:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.1_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.2_all.ipk
 ```
 
 يبني ملف IPK الواجهة لكنه لا يعيد تشغيل أي شيء ولا يبدّل الواجهة. اختر بعدها Lumen من قائمة الواجهات، ثم اضبط “Channel Selection Screen” على “List and event details” و“Channel Selection List” على “Picture list with remaining time”. للإزالة اختر واجهة أخرى أولًا ثم نفّذ `opkg remove enigma2-plugin-skins-lumen`.

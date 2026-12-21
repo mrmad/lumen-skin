@@ -39,6 +39,8 @@ def zeile_gross(zeile, parameter):
 		zeile = re.sub(r"((?:pos|size)\s*=\s*\()([^)]*)(\))", lambda m: m.group(1) + doppelt(m.group(2)) + m.group(3), zeile)
 		zeile = re.sub(r'(gFont\("[^"]+",\s*)(\d+)', lambda m: m.group(1) + str(int(m.group(2)) * 2), zeile)
 		zeile = re.sub(r'("itemHeight":\s*)(\d+)', lambda m: m.group(1) + str(int(m.group(2)) * 2), zeile)
+	# named templates carry their row height in front: "default": (30, [ ... ]
+	zeile = re.sub(r'("\w+"\s*:\s*\(\s*)(\d+)(\s*,\s*\[)', lambda m: m.group(1) + str(int(m.group(2)) * 2) + m.group(3), zeile)
 	if "pixmap=\"buttons/" in zeile and 'size="162,80"' in zeile:  # buttons at the bottom right: below the cards
 		zeile = re.sub(r'position="(\d+),1200"', r'position="\1,1270"', zeile)
 	return zeile

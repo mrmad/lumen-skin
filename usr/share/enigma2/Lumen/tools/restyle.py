@@ -31,8 +31,8 @@ VORLAGEN = {
 	"CLOCKWIDGET_2layer-2": UHR,
 	"T_Title": TITEL % 1660,
 	"T_Title_L": TITEL % 1860,
-	# Screen icon, dark on the accent tile as in the main menu. Without an icon there is no tile.
-	"T_Img_Logo": karte(1600, 184, 880, 560, "lAccent", -9, 'conditional="Image" ') + '<widget name="Image" position="1784,208" size="512,512" font="MetrixLogos;400" noWrap="1" transparent="1" foregroundColor="lInk" backgroundColor="lAccent" valign="center" halign="center" alphatest="blend" conditional="Image" />',
+	# Screen icon: the accent tile of the main menu with a dark icon, centred at the top of the right card. Without an icon there is no tile.
+	"T_Img_Logo": karte(1840, 264, 400, 400, "lAccent", -8, 'conditional="Image" ').replace('cornerRadius="36"', 'cornerRadius="48"') + '<widget name="Image" position="1910,334" size="260,260" font="MetrixLogos;200" noWrap="1" transparent="1" foregroundColor="lInk" backgroundColor="lAccent" valign="center" halign="center" alphatest="blend" scale="1" conditional="Image" />',
 	"T_Img_Logo_305": '<widget name="Image" position="612,166" size="512,512" font="MetrixLogos;400" noWrap="1" transparent="1" foregroundColor="lInk" backgroundColor="lAccent" valign="center" halign="center" alphatest="blend" conditional="Image" />',
 	"T_Desc_810": '<widget name="description" position="1648,784" size="784,432" font="LText;40" conditional="description" foregroundColor="lText" backgroundColor="layer-b-background" halign="left" valign="top" transparent="1" />',
 }
@@ -120,7 +120,7 @@ def bildschirm(s, vorlagen):
 		auf = [(e, zahlen(e.get("position"))) for e in s if e.tag in ("widget", "ePixmap", "eLabel") and zahlen(e.get("position")) and zahlen(e.get("size")) and (zahlen(e.get("size"))[1] <= 120 or (e.get("pixmap") or "").startswith("icons/a"))]
 		auf = [(e, p) for e, p in auf if p[0] >= 1600 and 150 <= p[1] < 700]  # icons/a…: traffic light of the software update
 		for e, p in auf:
-			e.set("position", f"{p[0]},{p[1] + 1050 - min(q[1] for _, q in auf)}")
+			e.set("position", f"{p[0]},{p[1] + 704 - min(q[1] for _, q in auf)}")
 	for e in list(s.iter()):
 		if e is s:
 			continue
