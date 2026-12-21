@@ -20,6 +20,10 @@ Récepteurs sur lesquels le fonctionnement de Lumen est confirmé. Tout le reste
 | Récepteur | Image | Lumen | Confirmé par |
 |---|---|---|---|
 | Vu+ Uno 4K SE | OpenATV 8.1 (bêta) | 1.3 | mon propre récepteur, utilisé tous les jours |
+| Octagon SF8008 | OpenATV 8.1 | 1.1 | retour d’un utilisateur dans le fil du forum |
+| Vu+ Zero 4K | OpenATV 8.1 | 1.1 | retour d’un utilisateur dans le fil du forum |
+| Octagon SF8008 | OpenATV 8.1 | 1.1 | retour d’un utilisateur dans le fil du forum |
+| Vu+ Zero 4K | OpenATV 8.1 | 1.1 | retour d’un utilisateur dans le fil du forum |
 | Dreambox One | OpenATV 8.1.0 bêta, build du 18 décembre 2026 | 1.2 | retour d’un utilisateur dans le fil du forum |
 
 Lumen tourne sur un autre récepteur ? Indiquez le récepteur, le build de l’image et la version de Lumen dans le [fil du forum](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-8-1-in-2560x1440-with-complete-widget/) et je l’ajoute.
