@@ -2,16 +2,11 @@
 
 ## 1.2 (2026-12-21)
 
-- Infobar: the eight tuners A to H next to the signal strength. Free tuners are grey, tuners in use are light, the one you are watching has an accent tag.
-- Infobar: a red REC tag while the receiver records.
-- Questions and messages (yes/no, errors, information) have their own window. Before, the title was cut off, the text was missing and only one answer was visible.
-- Lists with rows taller than their text were squeezed together, for example the audio track selection, the plugin manager and the help. Row heights are right again in 25 lists.
-- Menus with an icon on the right show it as a smaller accent tile, as in the main menu.
-- Volume, mute, input (for example the length of a recording), the “please wait” window and sub channels have the look of the skin. The “please wait” window lost its corners when it resized itself.
-- EPG: the title of the programme sits under the picture and has room for three lines.
-- Multi EPG: wider column for channel names.
-- Infobar: long programme titles scroll sideways.
-- Installer: a second attempt when removing the old skin folder fails.
+- Tuner display A to H in the infobar, red REC tag while recording
+- Yes/no, message, input, volume and "please wait" windows in the Lumen look
+- Cut-off rows fixed in 25 lists, for example audio selection and plugin manager
+- Smaller menu icons, EPG title under the picture, long titles scroll
+- Installer retries when the old skin folder cannot be removed at once
 
 ## 1.1 (2026-12-20)
 
