@@ -410,7 +410,7 @@
 			<convert type="EventTime">Remaining</convert>
 			<convert type="RemainingToText"></convert>
 		</widget>
-		<widget source="session.Event_Now" render="Label" position="504,1144" size="1300,76" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=5000,stepDelay=30,stepSize=2,endDelay=4000,repeat=-1">
+		<widget source="session.Event_Now" render="Label" position="504,1144" size="1300,76" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=1200,stepDelay=30,stepSize=2,endDelay=2500,repeat=-1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<widget source="session.Event_Now" render="FixedLabel" text=" " position="1820,1160" size="120,44" font="LTitle;12" backgroundColor="lAccent" cornerRadius="12" zPosition="2">
@@ -437,7 +437,7 @@
 			<convert type="EventTime">StartTime</convert>
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<widget source="session.Event_Next" render="Label" position="816,1284" size="1244,44" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=5000,stepDelay=30,stepSize=2,endDelay=4000,repeat=-1">
+		<widget source="session.Event_Next" render="Label" position="816,1284" size="1244,44" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=1200,stepDelay=30,stepSize=2,endDelay=2500,repeat=-1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<!-- Right: clock, date, weather, signal -->
@@ -653,7 +653,7 @@
 			<convert type="EventTime">EndTime</convert>
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<widget source="session.Event_Now" render="Label" position="504,888" size="940,68" font="LTitle;50" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=5000,stepDelay=30,stepSize=2,endDelay=4000,repeat=-1">
+		<widget source="session.Event_Now" render="Label" position="504,888" size="940,68" font="LTitle;50" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=1200,stepDelay=30,stepSize=2,endDelay=2500,repeat=-1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<widget source="session.Event_Now" render="Label" position="1144,836" size="300,44" font="LNumber;34" foregroundColor="lDim" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1">
@@ -678,7 +678,7 @@
 			<convert type="EventTime">EndTime</convert>
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<widget source="session.Event_Next" render="Label" position="1508,888" size="940,68" font="LTitle;50" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=5000,stepDelay=30,stepSize=2,endDelay=4000,repeat=-1">
+		<widget source="session.Event_Next" render="Label" position="1508,888" size="940,68" font="LTitle;50" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=1200,stepDelay=30,stepSize=2,endDelay=2500,repeat=-1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<eLabel position="1508,967" size="940,2" backgroundColor="lLine" />
@@ -861,7 +861,7 @@
 			<convert type="EventTime">Remaining</convert>
 			<convert type="RemainingToText"></convert>
 		</widget>
-		<widget source="ServiceEvent" render="Label" position="1556,878" size="908,64" font="LTitle;44" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" scrollText="direction=left,startDelay=5000,stepDelay=30,stepSize=2,endDelay=4000,repeat=-1">
+		<widget source="ServiceEvent" render="Label" position="1556,878" size="908,64" font="LTitle;44" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" scrollText="direction=left,startDelay=1200,stepDelay=30,stepSize=2,endDelay=2500,repeat=-1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<eLabel position="1556,956" size="908,8" backgroundColor="#00555862" cornerRadius="4" zPosition="2" />
