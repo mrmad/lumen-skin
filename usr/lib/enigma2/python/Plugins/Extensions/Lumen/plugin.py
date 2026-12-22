@@ -28,6 +28,7 @@ import optionen  # noqa: E402
 ROH = "https://raw.githubusercontent.com/mrmad/lumen-skin/main/"
 SCHLUESSEL = "/etc/enigma2/lumen_tmdb.txt"
 GESEHEN = optionen.ETC + "/lumen_update_seen.txt"
+ERSTMALS = optionen.ETC + "/lumen-assistant"  # left by install.sh after a first installation
 BILDER = os.path.dirname(os.path.abspath(__file__)) + "/previews/"
 
 # English: German, Italian, Spanish, French, Russian, Arabic
@@ -48,6 +49,46 @@ WORTE = {
 	"Text only": ("Nur Text", "Solo testo", "Solo texto", "Texte seul", "Только текст", "نص فقط"),
 	"Wide list without image": ("Breite Liste ohne Bild", "Lista larga senza immagine", "Lista ancha sin imagen", "Liste large sans image", "Широкий список", "قائمة عريضة"),
 	"Portrait poster": ("Hochformat-Poster", "Locandina verticale", "Póster vertical", "Affiche portrait", "Вертикальный постер", "ملصق عمودي"),
+	"Marked folder": ("Markierter Ordner", "Cartella selezionata", "Carpeta marcada", "Dossier sélectionné", "Выбранная папка", "المجلد المحدد"),
+	"With its channels": ("Mit seinen Sendern", "Con i suoi canali", "Con sus canales", "Avec ses chaînes", "С каналами", "مع قنواته"),
+	"Set up Lumen": ("Lumen einrichten", "Configura Lumen", "Configurar Lumen", "Configurer Lumen", "Настройка Lumen", "إعداد Lumen"),
+	"Setup assistant": ("Einrichtungsassistent", "Configurazione guidata", "Asistente de configuración", "Assistant de configuration", "Мастер настройки", "مساعد الإعداد"),
+	"Welcome": ("Willkommen", "Benvenuto", "Bienvenido", "Bienvenue", "Добро пожаловать", "مرحبًا"),
+	"Posters": ("Poster", "Locandine", "Pósteres", "Affiches", "Постеры", "الملصقات"),
+	"Overview": ("Übersicht", "Riepilogo", "Resumen", "Récapitulatif", "Обзор", "الملخص"),
+	"Let's go": ("Los geht es", "Iniziamo", "Empezar", "C’est parti", "Начать", "لنبدأ"),
+	"Continue with the defaults": ("Mit den Vorgaben weitermachen", "Continua con le impostazioni predefinite", "Seguir con los valores por defecto", "Continuer avec les réglages par défaut", "Оставить настройки по умолчанию", "المتابعة بالإعدادات الافتراضية"),
+	"Continue": ("Weiter", "Avanti", "Continuar", "Continuer", "Далее", "متابعة"),
+	"Back": ("Zurück", "Indietro", "Atrás", "Retour", "Назад", "رجوع"),
+	"Later": ("Später", "Più tardi", "Más tarde", "Plus tard", "Позже", "لاحقًا"),
+	"Start": ("Start", "Avvia", "Empezar", "Démarrer", "Начать", "ابدأ"),
+	"Apply": ("Übernehmen", "Applica", "Aplicar", "Appliquer", "Применить", "تطبيق"),
+	"Apply and build": ("Übernehmen und bauen", "Applica e ricostruisci", "Aplicar y reconstruir", "Appliquer et reconstruire", "Применить и собрать", "تطبيق وإعادة البناء"),
+	"Leave without a change": ("Ohne Änderung beenden", "Esci senza modifiche", "Salir sin cambios", "Quitter sans modification", "Выйти без изменений", "الخروج دون تغيير"),
+	"Lumen is installed and runs with its defaults. In a few steps you choose how it should look. Everything can be changed later under Extensions › Lumen.": (
+		"Lumen ist installiert und läuft mit den Vorgaben. In ein paar Schritten wählst du, wie es aussehen soll. Alles lässt sich später unter Erweiterungen › Lumen ändern.",
+		"Lumen è installato e funziona con le impostazioni predefinite. In pochi passi scegli l’aspetto. Tutto si può cambiare più tardi in Estensioni › Lumen.",
+		"Lumen está instalado y funciona con los valores por defecto. En pocos pasos eliges su aspecto. Todo se puede cambiar después en Extensiones › Lumen.",
+		"Lumen est installé et fonctionne avec ses réglages par défaut. En quelques étapes, vous choisissez son apparence. Tout reste modifiable dans Extensions › Lumen.",
+		"Lumen установлен и работает с настройками по умолчанию. За несколько шагов вы выберете его вид. Всё можно изменить позже в Расширения › Lumen.",
+		"تم تثبيت Lumen ويعمل بالإعدادات الافتراضية. في بضع خطوات تختار مظهره. يمكن تغيير كل شيء لاحقًا من الإضافات › Lumen."),
+	"The accent colour of the selection, the symbols and the bars.": ("Die Akzentfarbe für Auswahl, Symbole und Balken.", "Il colore di accento per selezione, simboli e barre.", "El color de acento de la selección, los símbolos y las barras.", "La couleur d’accent de la sélection, des symboles et des barres.", "Акцентный цвет выделения, значков и полос.", "لون التمييز للتحديد والرموز والأشرطة."),
+	"What appears when you switch channels.": ("Was beim Umschalten erscheint.", "Ciò che appare quando cambi canale.", "Lo que aparece al cambiar de canal.", "Ce qui s’affiche quand vous changez de chaîne.", "Что появляется при переключении каналов.", "ما يظهر عند تبديل القنوات."),
+	"What stands to the right of the channels.": ("Was rechts neben den Sendern steht.", "Ciò che sta a destra dei canali.", "Lo que hay a la derecha de los canales.", "Ce qui se trouve à droite des chaînes.", "Что находится справа от каналов.", "ما يظهر على يمين القنوات."),
+	"Lumen finds posters for series and for the public channels by itself. Films need a free TMDB key. You enter it later under Extensions › Lumen › More.": (
+		"Poster für Serien und für die Öffentlich-Rechtlichen findet Lumen von selbst. Für Filme braucht es einen kostenlosen TMDB-Schlüssel. Den trägst du später unter Erweiterungen › Lumen › Mehr ein.",
+		"Lumen trova da solo le locandine delle serie e dei canali pubblici. Per i film serve una chiave TMDB gratuita, da inserire più tardi in Estensioni › Lumen › Altro.",
+		"Lumen encuentra por sí solo los pósteres de las series y de los canales públicos. Para las películas hace falta una clave TMDB gratuita, que se introduce después en Extensiones › Lumen › Más.",
+		"Lumen trouve seul les affiches des séries et des chaînes publiques. Pour les films, il faut une clé TMDB gratuite, à saisir plus tard dans Extensions › Lumen › Plus.",
+		"Постеры сериалов и общественных каналов Lumen находит сам. Для фильмов нужен бесплатный ключ TMDB, его вводят позже в Расширения › Lumen › Ещё.",
+		"يجد Lumen ملصقات المسلسلات والقنوات العامة بنفسه. للأفلام يلزم مفتاح TMDB مجاني يُدخَل لاحقًا من الإضافات › Lumen › المزيد."),
+	"Lumen is now built once with your choice, that takes about a minute. Then the interface restarts.": (
+		"Lumen wird jetzt einmal mit deiner Auswahl gebaut, das dauert etwa eine Minute. Danach startet die Oberfläche neu.",
+		"Ora Lumen viene ricostruito una volta con la tua scelta, ci vuole circa un minuto. Poi l’interfaccia si riavvia.",
+		"Ahora Lumen se reconstruye una vez con tu elección, tarda cerca de un minuto. Después se reinicia la interfaz.",
+		"Lumen est maintenant reconstruit une fois avec votre choix, cela prend environ une minute. L’interface redémarre ensuite.",
+		"Сейчас Lumen будет один раз собран с вашим выбором, это займёт около минуты. Затем интерфейс перезапустится.",
+		"سيُعاد بناء Lumen الآن مرة واحدة باختيارك، ويستغرق ذلك نحو دقيقة. ثم تُعاد تشغيل الواجهة."),
 	"Without poster": ("Ohne Poster", "Senza locandina", "Sin póster", "Sans affiche", "Без постера", "بدون ملصق"),
 	"Only the list": ("Nur die Liste", "Solo la lista", "Solo la lista", "Liste seule", "Только список", "القائمة فقط"),
 	"Look for updates by itself": ("Selbst nach Updates suchen", "Cerca aggiornamenti", "Buscar actualizaciones", "Chercher les mises à jour", "Искать обновления", "البحث عن تحديثات"),
@@ -186,6 +227,7 @@ class LumenSettings(ConfigListScreen, Screen):
 			("eventview", t("Programme details"), ConfigSelection(default=wahl["eventview"], choices=[("A", A), ("B", t("Text only"))])),
 			("epg", t("EPG of one channel"), ConfigSelection(default=wahl["epg"], choices=[("A", A), ("B", t("Wide list without image")), ("C", t("Portrait poster"))])),
 			("channellist", t("Channel list"), ConfigSelection(default=wahl["channellist"], choices=[("A", A), ("B", t("Without poster")), ("C", t("Only the list"))])),
+			("folders", t("Marked folder"), ConfigSelection(default=wahl["folders"], choices=[("list", t("Only the list")), ("content", t("With its channels"))])),
 			("picons", t("Picons"), ConfigSelection(default=wahl["picons"], choices=[("free", t("Free")), ("tile", t("On a light tile"))])),
 			("badges", t("Picture and sound marks"), ConfigSelection(default=wahl["badges"], choices=[("icons", t("Symbols")), ("pills", t("Text pills"))])),
 			("rating", t("Rating and age at the title"), ConfigYesNo(default=wahl["rating"])),
@@ -229,6 +271,15 @@ class LumenSettings(ConfigListScreen, Screen):
 
 	def zeigen(self, text=""):
 		self["status"].setText(text or t("TMDB key") + ": " + (t("set") if schluessel_gesetzt() else t("not set, series via TVmaze only")))
+
+	# A new value shows its picture at once. onChangedEntry alone does not fire on every image.
+	def keyLeft(self):
+		ConfigListScreen.keyLeft(self)
+		self.vorschau()
+
+	def keyRight(self):
+		ConfigListScreen.keyRight(self)
+		self.vorschau()
 
 	def schliessen(self):
 		if not self.laeuft:
@@ -299,7 +350,7 @@ class LumenSettings(ConfigListScreen, Screen):
 	def mehr(self):
 		if self.laeuft:
 			return
-		punkte = [(t("Tonight at 20:15"), "abend"), (t("TMDB key"), "tmdb"), (t("Search again for posters not found"), "poster"), (t("Back up the settings now"), "sichern")]
+		punkte = [(t("Tonight at 20:15"), "abend"), (t("Setup assistant"), "assistent"), (t("TMDB key"), "tmdb"), (t("Search again for posters not found"), "poster"), (t("Back up the settings now"), "sichern")]
 		if optionen.laufwerk() and os.path.isfile(optionen.laufwerk() + "lumen.json"):
 			punkte.append((t("Load the backed-up settings"), "laden"))
 		if schluessel_gesetzt():
@@ -311,6 +362,10 @@ class LumenSettings(ConfigListScreen, Screen):
 			return
 		if punkt[1] == "abend":
 			heute_abend(self.session)
+		elif punkt[1] == "assistent":  # it reads the saved settings, so leave these first
+			from .wizard import LumenWizard
+			self.session.open(LumenWizard)
+			self.close()
 		elif punkt[1] == "tmdb":
 			self.tmdb()
 		elif punkt[1] == "update":
@@ -377,6 +432,13 @@ def nach_start(neu):
 
 
 def autostart(reason, session=None, **kwargs):
+	if reason == 0 and session is not None and os.path.exists(ERSTMALS):  # once after the first installation
+		try:
+			os.remove(ERSTMALS)
+			from .wizard import LumenWizard
+			Notifications.AddNotification(LumenWizard)
+		except Exception as fehler:
+			print("[Lumen] assistant", type(fehler).__name__)
 	if reason == 0 and session is not None and optionen.lesen()["updates"] and optionen.version():
 		from enigma import eTimer
 		global warten

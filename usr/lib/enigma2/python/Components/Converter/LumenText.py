@@ -9,6 +9,9 @@ except ImportError:  # test on a computer
 SPRACHEN = ("de", "it", "es", "fr", "ru", "ar")
 WORTE = {
 	# English: German, Italian, Spanish, French, Russian, Arabic
+	"ON NOW": ("LÄUFT GERADE", "IN ONDA ORA", "EN EMISIÓN", "EN CE MOMENT", "СЕЙЧАС В ЭФИРЕ", "يُعرض الآن"),
+	"Channels": ("Sender", "canali", "canales", "chaînes", "каналов", "قناة"),
+	"Folders": ("Ordner", "cartelle", "carpetas", "dossiers", "папок", "مجلدات"),
 	"NOW": ("JETZT", "ORA", "AHORA", "ACTUEL", "СЕЙЧАС", "الآن"),
 	"NEXT": ("DANACH", "DOPO", "DESPUÉS", "ENSUITE", "ДАЛЕЕ", "التالي"),
 	"TONIGHT": ("HEUTE ABEND", "STASERA", "ESTA NOCHE", "CE SOIR", "ВЕЧЕРОМ", "الليلة"),

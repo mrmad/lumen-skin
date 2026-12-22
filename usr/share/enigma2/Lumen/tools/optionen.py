@@ -18,10 +18,10 @@ FARBEN = {
 	"mint": ("5ee0b2", "2ca47a", "2f4d5c", "70cead", "2a7a5c"),
 	"violet": ("b296ff", "5a2ca4", "5c2f57", "9e8ace", "4a2a7a"),
 }
-VORGABE = {"colour": "amber", "infobar": "A", "secondinfobar": "A", "eventview": "A", "epg": "A", "channellist": "A",
+VORGABE = {"colour": "amber", "infobar": "A", "secondinfobar": "A", "eventview": "A", "epg": "A", "channellist": "A", "folders": "list",
 	"glass": "medium", "picons": "free", "badges": "icons", "rating": True, "updates": True}
 WAHL = {"colour": tuple(FARBEN), "infobar": ("A", "B", "C"), "secondinfobar": ("A", "B"), "eventview": ("A", "B"), "epg": ("A", "B", "C"),
-	"channellist": ("A", "B", "C"), "glass": ("light", "medium", "strong"), "picons": ("free", "tile"), "badges": ("icons", "pills")}
+	"channellist": ("A", "B", "C"), "folders": ("content", "list"), "glass": ("light", "medium", "strong"), "picons": ("free", "tile"), "badges": ("icons", "pills")}
 SCHALTER = ("rating", "updates")
 # transparency of the glass panels (first byte: 00 opaque, ff invisible)
 GLAS = {"light": ("58", "60"), "medium": ("12", "1a"), "strong": ("00", "00")}

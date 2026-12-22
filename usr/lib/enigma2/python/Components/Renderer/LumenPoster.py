@@ -2,7 +2,7 @@
 # otherwise TVmaze (no account, series only), and the ARD programme guide (loaded once per day: Das Erste, regional channels, arte, 3sat,
 # KiKA, phoenix, ZDFneo, ZDFinfo). At most the programme title is sent. A found image is only used if the title matches,
 # otherwise the receiver draws a title card in the colour of the genre. Skin attributes: art="fanart" (wide scene image), radius, fade (pixels
-# over which the image fades out at the bottom) and dim (percent).
+# over which the image fades out at the bottom), dim (percent) and files="1" (list of recordings: folders get no poster).
 # Images are always shown from memory. With a hard disk or USB stick, found images are also stored there
 # and survive a reboot. Only the search thread touches the drive, so a sleeping disk never blocks the interface.
 # If the selection in the channel list rests, the same thread fetches the images of the channels next to it. A selected programme
@@ -633,13 +633,16 @@ def beschreibung(ereignis):
 	return f"{ereignis.getShortDescription()} {ereignis.getExtendedDescription()[:300]}"
 
 
+FILME = (".ts", ".mkv", ".mp4", ".avi", ".m2ts", ".mts", ".mpg", ".mpeg", ".mov", ".m4v", ".wmv", ".flv", ".webm", ".vob", ".iso", ".trp", ".stream", ".divx")
+
+
 class LumenPoster(Renderer):
 	GUI_WIDGET = ePixmap
 
 	def __init__(self):
 		Renderer.__init__(self)
 		self.ziel, self.breite, self.hoehe, self.ersatz, self.warten = "", 0, 0, "", 0
-		self.wahl = {"radius": "24", "art": "poster", "fade": "0", "dim": "0"}
+		self.wahl = {"radius": "24", "art": "poster", "fade": "0", "dim": "0", "files": "0"}
 		self.uhr = eTimer()
 		self.uhr.callback.append(self.nachsehen)
 		self.ruhe = eTimer()
@@ -663,6 +666,8 @@ class LumenPoster(Renderer):
 		if not self.instance or not self.breite:
 			return
 		titel = "" if what[0] == self.CHANGED_CLEAR else (getattr(self.source, "text", "") or "").strip()
+		if titel and self.wahl["files"] == "1" and not self.datei():
+			titel = ""  # a folder in a list of recordings has no poster
 		masse = self.masse()
 		ziel = zielname(titel, self.wahl["art"], masse)
 		self.umgebung()
@@ -683,6 +688,17 @@ class LumenPoster(Renderer):
 		elif ziel:
 			fertig = ziel[:-4] + "-card.png"
 			self.zeigen(fertig if os.path.exists(fertig) else platzhalter(titel, self.sendung()[0], masse))
+
+	def datei(self):
+		"""files="1": is the marked entry a recording? Judged by its name only, the drive may be asleep."""
+		try:
+			quelle = self.source  # the renderer hangs on a converter, the service is one step further back
+			while quelle is not None and not hasattr(quelle, "service"):
+				quelle = getattr(quelle, "source", None)
+			pfad = quelle.service.getPath().lower()
+		except Exception:
+			return True
+		return pfad.endswith(FILME)
 
 	def masse(self):
 		return self.breite, self.hoehe, int(self.wahl["radius"]), int(self.wahl["fade"]), int(self.wahl["dim"])

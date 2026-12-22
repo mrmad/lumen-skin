@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.4 (2026-12-22)
+
+### New
+
+- Channel list: when a folder is marked (bouquet, provider, satellite), the empty panels on the right make way for the picture. New setting "Marked folder": show its channels there instead, with what is on right now
+- Infobar: the temperature has a symbol like the other values
+- Tonight at 20:15: OK on a programme that has not started offers to switch, to be reminded at its start or to record it
+- Tonight at 20:15: the three best rated programmes carry a mark, blue puts the best rated first
+- Enhanced Movie Center: poster of the selected recording
+- CPU Control (receivers with an Amlogic processor such as Dreambox One and Two) has a Lumen screen, after a contribution by dniestre in the forum
+- Setup assistant: six pages for colour, infobar and channel list, each with its screenshot. Opens once after a first installation with the install command, later under More in the settings
+
+### Changed
+
+- Bouquet overview: folder symbols and names sit further left
+- Settings screens: the large accent tile on the right is a smaller dark tile with the symbol in the accent colour
+- Software update and plugin lists: the status symbols are slim line symbols instead of filled tiles
+- Settings: the preview follows a new value at once
+
+### Fixed
+
+- Settings and other submenus: title, date, clock and the coloured keys stood directly on the TV picture and were hard to read above a bright scene. Both rows have a glass bar now
+- Software update: the second line of an entry was cut off
+
 ## 1.3 (2026-12-21)
 
 ### New

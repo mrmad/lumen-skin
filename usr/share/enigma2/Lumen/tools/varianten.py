@@ -5,6 +5,7 @@
 #   eventview    B text only, without images
 #   epg          B wide list without image  C portrait poster
 #   channellist  B without poster          C only the list, the picture stays free
+#   folders      list: a marked folder shows only the list, the right panels make way for the picture
 import re
 import xml.etree.ElementTree as ET
 
@@ -233,6 +234,22 @@ def channellist_c(skin):
 	return skin
 
 
+def folders_list(skin):
+	"""A marked folder: no content on the right. One invisible field covers both panels, so the running picture shows."""
+	def aendern(s):
+		for w in list(s.iter("widget")):
+			arten = [c.text for c in w.iter("convert") if c.get("type") == "LumenBouquet"]
+			if not arten:
+				continue
+			if arten == ["IsFolder"] and w.get("zPosition") == "10":
+				w.set("backgroundColor", "#ff000000")
+				for weg in ("cornerRadius", "borderWidth", "borderColor"):
+					w.attrib.pop(weg, None)
+			else:
+				s.remove(w)
+	return bearbeiten(skin, "LumenChannelListDetails", aendern)
+
+
 # ---------- frame ----------
 def bearbeiten(skin, name, aenderung):
 	m = re.search(r'<screen name="%s"[ >].*?</screen>' % re.escape(name), skin, re.S)
@@ -306,6 +323,8 @@ def anwenden(skin, wahl):
 		skin = bearbeiten(skin, "EPGSelection", epg_b)
 	elif wahl["epg"] == "C":
 		skin = bearbeiten(skin, "EPGSelection", epg_c)
+	if wahl.get("folders") == "list":
+		skin = folders_list(skin)
 	if wahl["channellist"] == "B":
 		skin = channellist_b(skin)
 	elif wahl["channellist"] == "C":

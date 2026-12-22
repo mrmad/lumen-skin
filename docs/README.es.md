@@ -19,10 +19,11 @@ Receptores en los que está confirmado que Lumen funciona. Todo lo demás no est
 
 | Receptor | Imagen | Lumen | Confirmado por |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.3 | mi propio receptor, en uso diario |
+| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.4 | mi propio receptor, en uso diario |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | informe de un usuario en el hilo del foro |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | informe de un usuario en el hilo del foro |
 | Dreambox One | OpenATV 8.1.0 beta, compilación del 18 de diciembre de 2026 | 1.2 | informe de un usuario en el hilo del foro |
+| Dreambox Two | OpenATV 8.1 | 1.3 | informe de un usuario en el hilo del foro |
 
 ¿Te funciona en otro receptor? Escribe el receptor, la compilación de la imagen y la versión de Lumen en el [hilo del foro](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-8-1-in-2560x1440-with-complete-widget/) y lo añado.
 
@@ -140,7 +141,7 @@ El script comprueba la imagen y la resolución e instala los paquetes que faltan
 En la [página de versiones](https://github.com/mrmad/lumen-skin/releases) hay también un archivo IPK. Cópialo en `/tmp` en el receptor y ejecuta:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.3_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.4_all.ipk
 ```
 
 El IPK construye el skin, pero no reinicia nada ni cambia de skin. Después elige Lumen en la selección de skins y pon «Channel Selection Screen» en «List and event details» y «Channel Selection List» en «Picture list with remaining time». Para quitarlo, elige antes otro skin y ejecuta `opkg remove enigma2-plugin-skins-lumen`.
@@ -158,6 +159,7 @@ En **Extensiones › Lumen** puedes elegir:
 | Detalles del programa | Estándar · Solo texto |
 | EPG de un canal | Estándar · Lista ancha sin imagen · Póster vertical |
 | Lista de canales | Estándar · Sin póster · Solo la lista (las vistas con TV en directo se quedan como están) |
+| Carpeta marcada | Solo la lista · Con sus canales (nombre, número de canales y lo que emiten los diez primeros) |
 | Picons | Libres · Sobre fondo claro (para logos oscuros) |
 | Símbolos de imagen y sonido | Símbolos · Etiquetas |
 | Nota y edad en el título | Sí / No (nota de la búsqueda de pósteres, edad de la emisora) |
@@ -170,6 +172,12 @@ El amarillo introduce la clave de TMDB (ver abajo). El azul busca una versión n
 En el azul también está **Esta noche a las 20:15**: los programas de las 20:15 de tus primeros favoritos de TV como un muro de pósteres; el amarillo cambia a lo que se emite ahora y OK cambia de canal. También está en la lista de plugins y en el menú de la tecla Info.
 
 ![Esta noche a las 20:15](images/tonight.jpg)
+
+Para un programa que aún no ha empezado, OK ofrece tres cosas: cambiar ahora, recibir un aviso al empezar o grabarlo. Los tres programas mejor valorados de la noche llevan una marca, y el botón azul pone primero los mejores.
+
+**Asistente de configuración.** Tras una primera instalación con el comando de instalación se abre una sola vez un asistente breve: color, barra de info y lista de canales, cada uno con su captura real, y después una sola reconstrucción. Más tarde está bajo el botón azul en los ajustes.
+
+![Asistente de configuración](images/assistant.jpg)
 
 Sin ajustes: la lista de grabaciones muestra imagen de escena, póster y detalles, la EPG gráfica tiene un póster junto a la descripción, la radio muestra un reloj grande con el tiempo y la emisora, y la infobar muestra la temperatura del receptor si tiene sensor. Bajo el nombre del canal aparece la posición del satélite, o IPTV en un stream.
 
@@ -233,4 +241,4 @@ El skin sigue el idioma de OpenATV: español, inglés, alemán, italiano, franc�
 
 Durante muchos años me he beneficiado de lo que otros han creado para estos receptores. Lumen es una pequeñísima contribución a cambio.
 
-Archivos propios: licencia MIT, ver [LICENSE](../LICENSE). Fuentes: Sora y Hanken Grotesk, SIL Open Font License. Este repositorio no contiene archivos de MetrixHD. Se leen y convierten en tu receptor. MetrixHD es de iMaxxx y del openATV Team, detalles en [NOTICE.md](../NOTICE.md). Sin relación con OpenATV, Vu+ ni los autores de los plugins.
+Archivos propios: licencia MIT, ver [LICENSE](../LICENSE). Fuentes: Sora y Hanken Grotesk, SIL Open Font License. Este repositorio no contiene archivos de MetrixHD. Se leen y convierten en tu receptor. MetrixHD es de iMaxxx y del openATV Team, detalles en [NOTICE.md](../NOTICE.md). Sin relación con OpenATV, Vu+ ni los autores de los plugins. La pantalla CPU Control sigue un diseño aportado por dniestre en el hilo del foro.

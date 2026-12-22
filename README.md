@@ -19,10 +19,11 @@ Receivers on which Lumen is confirmed to run. Everything else is untested, not r
 
 | Receiver | Image | Lumen | Confirmed by |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.3 | my own box, used daily |
+| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.4 | my own box, used daily |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | user report in the forum thread |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | user report in the forum thread |
 | Dreambox One | OpenATV 8.1.0 beta, build of 18 December 2026 | 1.2 | user report in the forum thread |
+| Dreambox Two | OpenATV 8.1 | 1.3 | user report in the forum thread |
 
 Running it on another box? Post the receiver, the image build and the Lumen version in the [forum thread](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-8-1-in-2560x1440-with-complete-widget/) and I will add it.
 
@@ -140,7 +141,7 @@ The script checks image and resolution and installs missing packages from the Op
 The [releases page](https://github.com/mrmad/lumen-skin/releases) also has an IPK file. Copy it to `/tmp` on the receiver and run:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.3_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.4_all.ipk
 ```
 
 The IPK builds the skin, but does not restart anything and does not switch the skin. Choose Lumen in the skin selection afterwards, then set “Channel Selection Screen” to “List and event details” and “Channel Selection List” to “Picture list with remaining time”. To remove it, choose another skin first and run `opkg remove enigma2-plugin-skins-lumen`.
@@ -158,6 +159,7 @@ Under **Extensions › Lumen** you can choose:
 | Programme details | Standard · Text only |
 | EPG of one channel | Standard · Wide list without image · Portrait poster |
 | Channel list | Standard · Without poster · Only the list (the views with live TV stay as they are) |
+| Marked folder | Only the list · With its channels (name, number of channels and what is on in the first ten) |
 | Picons | Free · On a light tile (for dark logos) |
 | Picture and sound marks | Symbols · Text pills |
 | Rating and age at the title | Yes / No (rating from the poster search, age rating from the broadcaster) |
@@ -170,6 +172,12 @@ Yellow enters the TMDB key (see below). Blue offers a search for a new version a
 Blue also opens **Tonight at 20:15**: the programmes of your first TV favourites at 20:15 as a wall of posters, yellow switches to what runs now, OK switches to the channel. It is also in the plugin list and in the menu of the Info key.
 
 ![Tonight at 20:15](docs/images/tonight.jpg)
+
+For a programme that has not started yet, OK offers three things: switch now, be reminded at its start, or record it. The three best rated programmes of the evening carry a mark, and blue puts the best rated first.
+
+**Setup assistant.** After a first installation with the install command, a short assistant opens once: colour, infobar and channel list, each with its real screenshot, then one build. Later you find it under Blue in the settings.
+
+![Setup assistant](docs/images/assistant.jpg)
 
 Without a setting: the recordings list shows a scene image, poster and details of the recording, the graphical EPG has a poster at its description, radio shows a large clock with weather and the station, and the infobar shows the temperature of the receiver if it has a sensor. Under the channel name you see the satellite position, or IPTV for a stream.
 
@@ -240,4 +248,4 @@ The skin follows the language set in OpenATV: English, German, Italian, Spanish,
 
 For many years I have benefited from what others built for these receivers. Lumen is a tiny contribution back.
 
-Own files: MIT licence, see [LICENSE](LICENSE). Fonts: Sora and Hanken Grotesk, SIL Open Font License. This repository contains no MetrixHD files. They are read on your receiver and converted there. MetrixHD is by iMaxxx and the openATV Team, details in [NOTICE.md](NOTICE.md). Not affiliated with OpenATV, Vu+ or the plugin authors.
+Own files: MIT licence, see [LICENSE](LICENSE). Fonts: Sora and Hanken Grotesk, SIL Open Font License. This repository contains no MetrixHD files. They are read on your receiver and converted there. MetrixHD is by iMaxxx and the openATV Team, details in [NOTICE.md](NOTICE.md). Not affiliated with OpenATV, Vu+ or the plugin authors. The CPU Control screen follows a layout contributed by dniestre in the forum thread.

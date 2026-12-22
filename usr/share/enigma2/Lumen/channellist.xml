@@ -18,10 +18,10 @@
 		<mode name="other" itemHeight="120" foregroundColorSelected="lText" foregroundColor="lText" serviceNotAvailColor="#006f6a64" serviceNotAvailColorSelected="#00b9a79c">
 			<panel position="0,0" size="e-0,120" layout="stack">
 				<rectangle position="10,30" size="6,60" foregroundColor="lGlassList" foregroundColorSelected="lAccent" serviceNotAvailColor="lGlassList" serviceNotAvailColorSelected="lAccent" fallbackColor="lGlassList" fallbackColorSelected="lAccent"/>
-				<pixmap index="MarkerImage" position="171,36" size="48,48" alpha="blend" scale="centerScaled"/>
-				<pixmap index="FolderImage" position="171,36" size="48,48" alpha="blend" scale="centerScaled"/>
-				<text index="MarkerName" position="300,14" size="800,92" foregroundColor="lAccent" font="0" verticalAlignment="center" wrap="ellipsis"/>
-				<text index="EntryName" position="300,14" size="800,92" font="0" verticalAlignment="center" wrap="ellipsis"/>
+				<pixmap index="MarkerImage" position="52,36" size="48,48" alpha="blend" scale="centerScaled"/>
+				<pixmap index="FolderImage" position="52,36" size="48,48" alpha="blend" scale="centerScaled"/>
+				<text index="MarkerName" position="132,14" size="968,92" foregroundColor="lAccent" font="0" verticalAlignment="center" wrap="ellipsis"/>
+				<text index="EntryName" position="132,14" size="968,92" font="0" verticalAlignment="center" wrap="ellipsis"/>
 			</panel>
 		</mode>
 		<mode name="bouquets" itemHeight="120" foregroundColorSelected="lText" foregroundColor="lText" serviceNotAvailColor="#006f6a64" serviceNotAvailColorSelected="#00b9a79c">

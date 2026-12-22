@@ -24,7 +24,7 @@ main() {
 		fi
 	fi
 	rm -rf "$ROOT/usr/share/enigma2/Lumen"
-	rm -f "$ETC/lumen-previous-skin.txt" "$ETC/lumen-previous-list.txt" "$ETC/lumen_tmdb.txt" "$ETC/lumen.json" "$ETC/lumen_update_seen.txt"
+	rm -f "$ETC/lumen-previous-skin.txt" "$ETC/lumen-previous-list.txt" "$ETC/lumen_tmdb.txt" "$ETC/lumen.json" "$ETC/lumen_update_seen.txt" "$ETC/lumen-assistant"
 	rm -f "$PY"/Converter/Lumen*.py* "$PY"/Renderer/Lumen*.py*
 	rm -rf "$PY/../Plugins/Extensions/Lumen"
 	if [ -z "$ROOT" ]; then

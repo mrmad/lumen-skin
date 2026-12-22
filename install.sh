@@ -104,6 +104,7 @@ main() {
 	mv "$ETC/settings.lumen" "$ETC/settings"
 	# OpenATV starts with its classic list ("Legacy mode"). Select the cards once, updates keep what the user has chosen since.
 	if [ -n "$first" ]; then
+		: >"$ETC/lumen-assistant"   # the setup assistant opens once after this installation
 		list='^config.channelSelection.\(screenStyle\|widgetStyle\|showPicon\)='
 		[ -f "$ETC/lumen-previous-list.txt" ] || grep "$list" "$ETC/settings" >"$ETC/lumen-previous-list.txt" || true
 		grep -v "$list" "$ETC/settings" >"$ETC/settings.lumen" || true

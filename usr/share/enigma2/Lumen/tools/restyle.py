@@ -16,6 +16,10 @@ UHR = '''
 	<widget source="global.CurrentTime" render="Label" position="1780,72" size="480,100" font="LText;40" foregroundColor="lDim" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1"><convert type="ClockToText">Format:%a %d.%m.</convert></widget>
 	<widget source="global.CurrentTime" render="Label" position="2276,72" size="204,100" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1"><convert type="ClockToText">Default</convert></widget>'''
 GRUND = ""  # no opaque ground: the cards are glass above the running picture, like the channel list
+# Title row and key row get a glass bar of their own. Without it title, date, clock and the coloured keys
+# stand directly on the running picture and cannot be read above a bright scene.
+LEISTEN = ('<eLabel position="56,56" size="2448,116" backgroundColor="layer-a-background" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-10" />'
+	'<eLabel position="56,1264" size="2448,92" backgroundColor="layer-a-background" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-10" />')
 
 
 def karte(x, y, b, h, farbe, z=-10, zusatz=""):
@@ -29,15 +33,15 @@ KONTEXT = '''<eLabel position="56,56" size="1176,1328" backgroundColor="lGlassLi
 		'''
 TITEL = '<widget source="Title" render="Label" position="84,72" size="%d,100" font="LTitle;72" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" />'
 VORLAGEN = {
-	"template1_2layer-3s": GRUND + karte(80, 184, 1500, 1072, "layer-a-background") + karte(1600, 184, 880, 1072, "layer-b-background") + UHR + '<panel name="SKINPART_screens" />',
-	"template1_1layer-1": GRUND + karte(80, 184, 2400, 1072, "layer-a-background") + UHR + '<panel name="SKINPART_screens" />',
-	"template1_1layer-2": GRUND + UHR + '<panel name="SKINPART_screens" />',
+	"template1_2layer-3s": GRUND + LEISTEN + karte(80, 184, 1500, 1072, "layer-a-background") + karte(1600, 184, 880, 1072, "layer-b-background") + UHR + '<panel name="SKINPART_screens" />',
+	"template1_1layer-1": GRUND + LEISTEN + karte(80, 184, 2400, 1072, "layer-a-background") + UHR + '<panel name="SKINPART_screens" />',
+	"template1_1layer-2": GRUND + LEISTEN + UHR + '<panel name="SKINPART_screens" />',
 	"CLOCKWIDGET_1layer-1": UHR,
 	"CLOCKWIDGET_2layer-2": UHR,
 	"T_Title": TITEL % 1660,
 	"T_Title_L": TITEL % 1860,
-	# Screen icon: the accent tile of the main menu with a dark icon, centred at the top of the right card. Without an icon there is no tile.
-	"T_Img_Logo": karte(1840, 264, 400, 400, "lAccent", -8, 'conditional="Image" ').replace('cornerRadius="36"', 'cornerRadius="48"') + '<widget name="Image" position="1910,334" size="260,260" font="MetrixLogos;200" noWrap="1" transparent="1" foregroundColor="lInk" backgroundColor="lAccent" valign="center" halign="center" alphatest="blend" scale="1" conditional="Image" />',
+	# Screen icon: a dark tile with the icon in the accent colour, like the main menu, centred at the top of the right card. Without an icon there is no tile.
+	"T_Img_Logo": karte(1900, 264, 280, 280, "lPanel2", -8, 'conditional="Image" ') + '<widget name="Image" position="1950,314" size="180,180" font="MetrixLogos;140" noWrap="1" transparent="1" foregroundColor="lAccent" backgroundColor="lPanel2" valign="center" halign="center" alphatest="blend" scale="1" conditional="Image" />',
 	# Context menus (channel list, programme details, EMC, EPGRefresh, cut list): one glass panel like the channel list,
 	# title and clock at the top, the entries below, the running picture stays free on the right.
 	"CONTEXTMENU_template-1": KONTEXT + '''<widget source="menu" render="Listbox" position="80,188" size="1128,1120" foregroundColor="lText" backgroundColor="lGlassList" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="1" zPosition="1">
@@ -222,6 +226,10 @@ def umbauen(quelle, ziel):
 					if w.get("name") == "preview":
 						w.set("position", "1656,250")
 						w.set("size", "768,432")
+			if s.get("name") == "SoftwareUpdate":  # second line of a row was cut off at the bottom: more room, slightly smaller
+				for c in s.iter("convert"):
+					if c.text and "pos = (10, 52), size = (1180, 42)" in c.text:
+						c.text = c.text.replace("pos = (10, 52), size = (1180, 42)", "pos = (10, 52), size = (1180, 48)").replace('gFont("Regular",32)', 'gFont("Regular",30)')
 			anzahl += 1
 	for teil, baum in baeume.items():  # written only now: a screen may change a panel of another file
 		text = ET.tostring(baum.getroot(), encoding="unicode")
