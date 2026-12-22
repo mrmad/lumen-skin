@@ -40,7 +40,8 @@ def teile(ordner, name, flaeche, rand, breite=3):
 
 def auswahl(ordner, akzent, auswahlfarbe):
 	"""The selected key follows the colour of the skin. Called again after a change of colour."""
-	teile(ordner, "sel", hex4(auswahlfarbe), hex4(akzent), 4)
+	# OpenATV draws this tile over the character of the key, so only the frame is solid and the fill lets it shine through
+	teile(ordner, "sel", hex4(auswahlfarbe)[:3] + (77,), hex4(akzent), 4)
 
 
 def symbol(name):

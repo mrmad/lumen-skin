@@ -1,5 +1,7 @@
 # Lumen: shows how the receiver reaches the internet. VPN names the active tunnel (wg0, tun0 ...), IP the address in the home network.
-# No outside service is asked. If a local status service runs on port 8011, provider, place and public address come from there.
+# If a local status service runs on port 8011, provider, place and public address come from there and nothing else is asked.
+# Without it the public address, its provider and its place are asked from ipinfo.io, in the background and at most every ten minutes.
+# That also shows a VPN that runs on the router, which the receiver itself cannot see.
 # Types: VPN, IP
 import json
 import os
@@ -15,8 +17,11 @@ from Components.Element import cached
 
 ADRESSE = "http://127.0.0.1:8011/status"
 HALTBAR = 60
+AUSKUNFT = "https://ipinfo.io/json"
+AUSSEN = ("https://api.ipify.org", "https://icanhazip.com")
+AUSSEN_HALTBAR = 600
 GRUEN, ROT = r"\c005EE08A", r"\c00EF4458"
-stand = {"zeit": 0, "laeuft": False, "daten": None}
+stand = {"zeit": 0, "laeuft": False, "daten": None, "aussen": "", "aussen_netz": "", "aussen_zeit": 0, "aussen_tunnel": None}
 
 
 def holen():
@@ -26,13 +31,51 @@ def holen():
 			stand["daten"] = json.load(antwort)
 	except Exception:
 		stand["daten"] = {}
+		aussen()
 	stand["zeit"] = time()
 	stand["laeuft"] = False
 
 
+def aktiv(name):
+	# Some kernels always carry idle devices such as tunl0. Only a device that is switched on counts.
+	try:
+		with open(f"/sys/class/net/{name}/flags") as datei:
+			return bool(int(datei.read().strip(), 16) & 1)
+	except (OSError, ValueError):
+		return False
+
+
+def aussen():
+	# Only without the local status service. Asked again when the tunnel changes, otherwise every ten minutes.
+	jetzt = tunnel()
+	if stand["aussen_tunnel"] == jetzt and time() - stand["aussen_zeit"] < AUSSEN_HALTBAR:
+		return
+	adresse = netz = ""
+	try:
+		with urlopen(AUSKUNFT, timeout=6) as antwort:
+			d = json.load(antwort)
+		socket.inet_aton(str(d.get("ip", "")))
+		adresse = d["ip"]
+		org = str(d.get("org", ""))
+		name = org.partition(" ")[2] if org.startswith("AS") else org
+		netz = "  ·  ".join(x for x in (name[:28], str(d.get("city", ""))[:24]) if x)
+	except Exception:
+		pass
+	for ziel in () if adresse else AUSSEN:
+		try:
+			with urlopen(ziel, timeout=6) as antwort:
+				text = antwort.read(64).decode("ascii", "ignore").strip()
+			socket.inet_aton(text)
+			adresse = text
+			break
+		except Exception:
+			continue
+	stand["aussen"], stand["aussen_netz"], stand["aussen_zeit"], stand["aussen_tunnel"] = adresse, netz, time(), jetzt
+
+
 def tunnel():
 	try:
-		return next((n for n in sorted(os.listdir("/sys/class/net")) if n.startswith(("wg", "tun", "tap", "ppp"))), "")
+		return next((n for n in sorted(os.listdir("/sys/class/net")) if n.startswith(("wg", "tun", "tap", "ppp")) and n != "tunl0" and aktiv(n)), "")
 	except OSError:
 		return ""
 
@@ -59,8 +102,11 @@ def anzeige(art, daten):
 	aus = daten.get("ausgang") or {}
 	if not daten:  # no status service
 		if art == "IP":
-			return heimadresse() or _t("unknown")
-		return f"{GRUEN}{tunnel()}" if tunnel() else f"{ROT}{_t('OFF')}"
+			return stand["aussen"] or heimadresse() or _t("unknown")
+		if tunnel():
+			return f"{GRUEN}{stand['aussen_netz'] or tunnel()}"
+		# no tunnel on the receiver: a VPN on the router is still possible, so the provider of the public address is named plainly
+		return stand["aussen_netz"] or f"{ROT}{_t('OFF')}"
 	if not aus.get("ip"):
 		return _t("unknown")
 	if art == "IP":

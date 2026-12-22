@@ -1,3 +1,4 @@
+import re
 #!/usr/bin/python3
 # Lumen: builds the base file of the skin on the receiver from the installed MetrixHD.
 # Only the values of the colours listed under <colors> in skin.xml are replaced, so that windows, lists
@@ -106,6 +107,32 @@ for art, codes in WETTER.items():
         if os.path.lexists(weg):
             os.remove(weg)
         os.symlink("../graphics/icons/w148_%s.png" % art, weg)
+# Boot logo: the large MPEG-1 file is fine on Vu+, other chips (Dreambox, Octagon ...) show it distorted.
+# They get the standard MPEG-2 version in 1920x1080 instead.
+if not os.path.exists("/proc/stb/info/vumodel") and os.path.isfile(Z + "bootlogo_hd.mvi"):
+    import shutil
+    shutil.copyfile(Z + "bootlogo_hd.mvi", Z + "bootlogo.mvi")
+def menuesymbole(ordner):
+	"""All menus use Lumen's own symbol font: a fine line, in lists and in the large tile. Every menu key gets a character, also keys a newer MetrixHD adds."""
+	import glob
+	eigene = dict(re.findall(r'<menu key="([^"]*)" image="([^"]*)"', open(ordner + "skin.xml", encoding="utf-8").read()))
+	standard = eigene.get("default", "")
+	for datei in glob.glob(ordner + "*.xml") + glob.glob(ordner + "screens/*.xml"):
+		text = open(datei, encoding="utf-8").read()
+		neu = text
+		if not datei.endswith("/skin.xml"):
+			neu = re.sub(r'(<menu key=")([^"]*)(" image=")[^"]*(")', lambda m: m.group(1) + m.group(2) + m.group(3) + eigene.get(m.group(2), standard) + m.group(4), neu)
+			# MetrixHD also names several keys in one tag: these get the default here, skin.xml names each of them
+			neu = re.sub(r'(<menu keys="[^"]*" image=")[^"]*(")', lambda m: m.group(1) + standard + m.group(2), neu)
+		neu = re.sub(r'(<widget name="traffic_[a-z]+"[^>]*alphatest=")on(")', r"\1blend\2", neu)  # feed status light: soft edges and glow
+		neu = re.sub(r"\n[ \t]*MultiContentEntryPixmap\w*\([^\n]*# index \d+ is the div pixmap[^\n]*", "", neu)  # MetrixHD's bluish divider under each row
+		neu = re.sub(r'(<widget name="menuimage"[^>]*font=")MetrixLogos;', r"\1LumenIcons;", neu)
+		neu = re.sub(r'(<template [^>]*fonts="[^"]*)MetrixLogos;', r"\1LumenIcons;", neu)
+		if neu != text:
+			open(datei, "w", encoding="utf-8").write(neu)
+
+
+menuesymbole(Z)
 optionen.nachziehen(Z, WAHL)
 tot = [w + "/" + d for w, ds, fs in os.walk(S + "/Lumen") for d in ds + fs if not os.path.exists(w + "/" + d)]
 print("Broken links:", len(tot), *tot[:5])

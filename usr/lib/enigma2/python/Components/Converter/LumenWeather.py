@@ -14,10 +14,21 @@ from Components.Converter.LumenText import t as _t
 from Components.Element import cached
 
 EINSTELLUNGEN = "/etc/enigma2/settings"
+ORT = "/etc/enigma2/lumen_place.json"
 HALTBAR, NOCHMAL = 1800, 120
 OHNE_BILD = "99"
 TAGE = "Mon,Tue,Wed,Thu,Fri,Sat,Sun"
 stand = {"naechste": 0, "laeuft": False, "daten": None, "ort": ""}
+
+
+def eigener_ort():
+	# The place chosen in Lumen (setup assistant or settings) comes first
+	try:
+		with open(ORT, encoding="utf-8") as datei:
+			o = json.load(datei)
+		return str(o["name"]), float(o["lon"]), float(o["lat"])
+	except (OSError, ValueError, KeyError, TypeError):
+		return None
 
 
 def ort_lesen(zeilen):
@@ -33,8 +44,10 @@ def holen():
 	# Runs in the background so that the interface never waits for the network
 	warten = NOCHMAL
 	try:
-		with open(EINSTELLUNGEN, encoding="utf-8", errors="replace") as datei:
-			ort = ort_lesen(datei)
+		ort = eigener_ort()
+		if not ort:
+			with open(EINSTELLUNGEN, encoding="utf-8", errors="replace") as datei:
+				ort = ort_lesen(datei)
 		if ort:
 			# Rounded to one decimal: good enough for the weather and gives no address away
 			adresse = (f"https://api.open-meteo.com/v1/forecast?latitude={ort[2]:.1f}&longitude={ort[1]:.1f}"

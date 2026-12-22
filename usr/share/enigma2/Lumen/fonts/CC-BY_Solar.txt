@@ -1,0 +1,10 @@
+lumen_icons.ttf
+
+The symbols in this font are taken from the Solar Icon Set by 480 Design
+(R4IN80W), style "Outline":
+https://www.figma.com/community/file/1166831539721848736
+
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Changes: a selection of the symbols was converted into font glyphs, unchanged in shape.

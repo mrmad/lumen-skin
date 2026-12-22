@@ -19,11 +19,12 @@ Receptores en los que está confirmado que Lumen funciona. Todo lo demás no est
 
 | Receptor | Imagen | Lumen | Confirmado por |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.4 | mi propio receptor, en uso diario |
+| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.4.1 | mi propio receptor, en uso diario |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | informe de un usuario en el hilo del foro |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | informe de un usuario en el hilo del foro |
 | Dreambox One | OpenATV 8.1.0 beta, compilación del 18 de diciembre de 2026 | 1.2 | informe de un usuario en el hilo del foro |
 | Dreambox Two | OpenATV 8.1 | 1.3 | informe de un usuario en el hilo del foro |
+| GigaBlue UHD Quad 4K Pro | OpenATV 8.1 | 1.4 | informe de un usuario en el hilo del foro |
 
 ¿Te funciona en otro receptor? Escribe el receptor, la compilación de la imagen y la versión de Lumen en el [hilo del foro](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-8-1-in-2560x1440-with-complete-widget/) y lo añado.
 
@@ -141,7 +142,7 @@ El script comprueba la imagen y la resolución e instala los paquetes que faltan
 En la [página de versiones](https://github.com/mrmad/lumen-skin/releases) hay también un archivo IPK. Cópialo en `/tmp` en el receptor y ejecuta:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.4_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.4.1_all.ipk
 ```
 
 El IPK construye el skin, pero no reinicia nada ni cambia de skin. Después elige Lumen en la selección de skins y pon «Channel Selection Screen» en «List and event details» y «Channel Selection List» en «Picture list with remaining time». Para quitarlo, elige antes otro skin y ejecuta `opkg remove enigma2-plugin-skins-lumen`.
@@ -162,6 +163,7 @@ En **Extensiones › Lumen** puedes elegir:
 | Carpeta marcada | Solo la lista · Con sus canales (nombre, número de canales y lo que emiten los diez primeros) |
 | Picons | Libres · Sobre fondo claro (para logos oscuros) |
 | Símbolos de imagen y sonido | Símbolos · Etiquetas |
+| Almacén de carteles | Automático (memoria USB, tarjeta o SSD, nunca un disco duro) · Memoria interna · Solo memoria · una unidad a elegir |
 | Nota y edad en el título | Sí / No (nota de la búsqueda de pósteres, edad de la emisora) |
 | Buscar actualizaciones | Sí / No |
 
@@ -175,7 +177,7 @@ En el azul también está **Esta noche a las 20:15**: los programas de las 20:15
 
 Para un programa que aún no ha empezado, OK ofrece tres cosas: cambiar ahora, recibir un aviso al empezar o grabarlo. Los tres programas mejor valorados de la noche llevan una marca, y el botón azul pone primero los mejores.
 
-**Asistente de configuración.** Tras una primera instalación con el comando de instalación se abre una sola vez un asistente breve: color, barra de info y lista de canales, cada uno con su captura real, y después una sola reconstrucción. Más tarde está bajo el botón azul en los ajustes.
+**Asistente de configuración.** Tras una primera instalación con el comando de instalación se abre una sola vez un asistente breve: color, barra de info y lista de canales, cada uno con su captura real, y después una sola reconstrucción. Más tarde está bajo el botón azul en los ajustes. También pregunta por el lugar del tiempo y, si quieres, por una clave TMDB. Ambos son opcionales.
 
 ![Asistente de configuración](images/assistant.jpg)
 
@@ -207,8 +209,8 @@ Solo se envían títulos de programas, nunca el canal. Si te quedas cerca de un 
 
 ## Tiempo, VPN y recepción
 
-- El tiempo usa la localidad configurada en OpenATV. Datos: Open-Meteo.
-- VPN muestra el túnel activo (`wg0`, `tun0`, etc.). La dirección de al lado es la de tu red doméstica. No se consulta ningún servicio externo.
+- Tiempo: elige el lugar en el asistente de configuración o en Azul › Lugar del tiempo. Sin él, Lumen usa la localidad configurada en OpenATV. Datos y búsqueda del lugar: Open-Meteo.
+- VPN y dirección: con un túnel en el receptor (`wg0`, `tun0`, etc.) la línea es verde. El proveedor, el lugar y la dirección pública se consultan en ipinfo.io, en segundo plano y como mucho cada diez minutos. Así aparece el proveedor también cuando la VPN está en el router. Si el servicio no responde, se muestra la dirección de tu red doméstica.
 - Los datos de recepción vienen de `/tmp/ecm.info` de tu softcam. No se muestran los identificadores de tarjeta ni de proveedor. Se leen los formatos OSCam y CCcam.
 
 ## Plugins con este aspecto
@@ -241,4 +243,4 @@ El skin sigue el idioma de OpenATV: español, inglés, alemán, italiano, franc�
 
 Durante muchos años me he beneficiado de lo que otros han creado para estos receptores. Lumen es una pequeñísima contribución a cambio.
 
-Archivos propios: licencia MIT, ver [LICENSE](../LICENSE). Fuentes: Sora y Hanken Grotesk, SIL Open Font License. Este repositorio no contiene archivos de MetrixHD. Se leen y convierten en tu receptor. MetrixHD es de iMaxxx y del openATV Team, detalles en [NOTICE.md](../NOTICE.md). Sin relación con OpenATV, Vu+ ni los autores de los plugins. La pantalla CPU Control sigue un diseño aportado por dniestre en el hilo del foro.
+Archivos propios: licencia MIT, ver [LICENSE](../LICENSE). Fuentes: Sora y Hanken Grotesk, SIL Open Font License. Símbolos de los menús: Solar Icon Set de 480 Design, CC BY 4.0. Este repositorio no contiene archivos de MetrixHD. Se leen y convierten en tu receptor. MetrixHD es de iMaxxx y del openATV Team, detalles en [NOTICE.md](../NOTICE.md). Sin relación con OpenATV, Vu+ ni los autores de los plugins. La pantalla CPU Control sigue un diseño aportado por dniestre en el hilo del foro.

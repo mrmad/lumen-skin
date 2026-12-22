@@ -226,22 +226,24 @@ def orbit(roh):
 
 def feld(art, werte, frei, stream, bild, ton):
 	"""Returns text or an image number. Empty fields stay empty."""
+	# a channel marked as scrambled that plays anyway: after the wait it gets picture and sound like a free one
+	offen = frei or (not werte and monotonic() - lage["seit"] >= GEDULD)
 	if art.startswith("Icon"):
 		nr = int(art[4:])
 		if nr == 1:
 			return "1" if frei else "0"
 		ecm = text({2: "Reader", 3: "Source", 4: "Time", 5: "Hops", 6: "Protocol", 7: "Reader"}[nr], werte)
 		if nr in (3, 4, 7):  # 0 = ECM icon, 1 = icon for free channels, 2 = empty
-			return ("1" if (ton if nr == 4 else bild) else "2") if frei else ("0" if ecm else "2")
+			return ("1" if (ton if nr == 4 else bild) else "2") if offen else ("0" if ecm else "2")
 		return "0" if ecm and not frei else "1"
 	if art == "Notice":
 		if frei:
 			return _t("IPTV stream" if stream else "Free to air")
 		return "" if werte else _t("Descrambling …" if monotonic() - lage["seit"] < GEDULD else "Not descrambled")
 	if art == "Video":
-		return bild if frei else ""
+		return bild if offen else ""
 	if art == "Audio":
-		return ton if frei else ""
+		return ton if offen else ""
 	if art == "Short1":
 		return _t("Stream" if stream else "Free") if frei else system(werte) or _t("Wait …" if monotonic() - lage["seit"] < GEDULD else "Locked")
 	if art == "Short2":
@@ -286,6 +288,6 @@ class LumenEcm(Poll, Converter):
 		werte = {} if frei else lesen() or gemerkt.get(ref, {})
 		if self.type == "Line":
 			return _t("Free to air") if frei else text("Line", werte) or _t("Scrambled, no ECM data")
-		return feld(self.type, werte, frei, stream, bildformat(info) if frei else "", tonspur(service) if frei else "")
+		return feld(self.type, werte, frei, stream, bildformat(info) if not werte else "", tonspur(service) if not werte else "")
 
 	text = property(getText)

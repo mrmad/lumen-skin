@@ -13,9 +13,261 @@
 		<font filename="/usr/share/enigma2/Lumen/fonts/sora.ttf" name="LTitle" scale="100" />
 		<font filename="/usr/share/enigma2/Lumen/fonts/hanken_grotesk.ttf" name="LNumber" scale="100" />
 		<font filename="/usr/share/enigma2/Lumen/fonts/hanken_grotesk.ttf" name="LText" scale="100" />
+		<!-- Menu symbols from the Solar Icon Set (CC BY 4.0), style Outline, for lists and for the large tile.
+		     Not a replacement font: OpenATV has only one, and Cyrillic and Arabic need it -->
+		<font filename="/usr/share/enigma2/Lumen/fonts/lumen_icons.ttf" name="LumenIcons" scale="100" />
 		<alias name="ChoiceList" font="LText" size="42" height="72" />
 		<alias name="xtraSelectionList" font="LText" size="38" height="68" />
 	</fonts>
+	<!-- Menu symbols from lumen_icons.ttf, written by symbolschrift_bauen.py -->
+	<menus>
+		<menu key="AutomaticVolumeAdjustment" image="&#xE080;" />
+		<menu key="CPU Control" image="&#xE068;" />
+		<menu key="Chromium Plugin" image="&#xE086;" />
+		<menu key="Dazn" image="&#xE010;" />
+		<menu key="Disney Plugin" image="&#xE010;" />
+		<menu key="FCCSetup" image="&#xE01D;" />
+		<menu key="Hardreset" image="&#xE055;" />
+		<menu key="IPTV Bouquet Maker" image="&#xE048;" />
+		<menu key="Inadyn_setup" image="&#xE036;" />
+		<menu key="Infopanel" image="&#xE083;" />
+		<menu key="LED_Giga" image="&#xE034;" />
+		<menu key="Netflix Plugin" image="&#xE010;" />
+		<menu key="OpenStore" image="&#xE061;" />
+		<menu key="PrimeVideo" image="&#xE010;" />
+		<menu key="RCU Select" image="&#xE053;" />
+		<menu key="SecParameterSettings" image="&#xE076;" />
+		<menu key="Stalker Plugin" image="&#xE048;" />
+		<menu key="VFD_INI" image="&#xE025;" />
+		<menu key="Weather_MSN" image="&#xE014;" />
+		<menu key="XCplugin" image="&#xE048;" />
+		<menu key="XStreamity" image="&#xE048;" />
+		<menu key="advanced_restore" image="&#xE02D;" />
+		<menu key="advanced_software" image="&#xE005;" />
+		<menu key="animation_setup" image="&#xE06C;" />
+		<menu key="atilehd_setup" image="&#xE035;" />
+		<menu key="audio_menu" image="&#xE066;" />
+		<menu key="audio_setup" image="&#xE080;" />
+		<menu key="auto_scan" image="&#xE03C;" />
+		<menu key="autobouquetsmakermaker" image="&#xE038;" />
+		<menu key="autocam_settings" image="&#xE031;" />
+		<menu key="autolanguage_setup" image="&#xE074;" />
+		<menu key="autores_setup" image="&#xE027;" />
+		<menu key="autotimer_setup" image="&#xE03B;" />
+		<menu key="av_setup" image="&#xE078;" />
+		<menu key="backup_additional" image="&#xE01A;" />
+		<menu key="backup_default" image="&#xE01A;" />
+		<menu key="backup_excluded" image="&#xE023;" />
+		<menu key="backup_image" image="&#xE018;" />
+		<menu key="backup_image_dbackup" image="&#xE018;" />
+		<menu key="backup_image_dflash" image="&#xE018;" />
+		<menu key="backup_location" image="&#xE026;" />
+		<menu key="backup_system" image="&#xE01A;" />
+		<menu key="benchmark_info_screen" image="&#xE00F;" />
+		<menu key="blindscan" image="&#xE022;" />
+		<menu key="bluetooth_setup" image="&#xE002;" />
+		<menu key="build_info_screen" image="&#xE04C;" />
+		<menu key="buttonsetup_setup" image="&#xE054;" />
+		<menu key="cablescan" image="&#xE049;" />
+		<menu key="cam" image="&#xE060;" />
+		<menu key="cardserver_settings" image="&#xE00E;" />
+		<menu key="cccam_info" image="&#xE031;" />
+		<menu key="channelselection_setup" image="&#xE037;" />
+		<menu key="chkroot_multiboot" image="&#xE057;" />
+		<menu key="ci_assign" image="&#xE062;" />
+		<menu key="ci_selection" image="&#xE062;" />
+		<menu key="ci_settings" image="&#xE062;" />
+		<menu key="ci_setup" image="&#xE062;" />
+		<menu key="commit_info_screen" image="&#xE015;" />
+		<menu key="crontimer_edit" image="&#xE00C;" />
+		<menu key="dab_scan" image="&#xE04F;" />
+		<menu key="dab_usb_setup" image="&#xE050;" />
+		<menu key="datetime_setup" image="&#xE012;" />
+		<menu key="debug_info_screen" image="&#xE007;" />
+		<menu key="deep_standby" image="&#xE03F;" />
+		<menu key="default" image="&#xE025;" />
+		<menu key="deleteepgcache" image="&#xE075;" />
+		<menu key="device_manager" image="&#xE05B;" />
+		<menu key="device_screen" image="&#xE019;" />
+		<menu key="device_setup" image="&#xE081;" />
+		<menu key="display" image="&#xE03E;" />
+		<menu key="display_setup" image="&#xE03E;" />
+		<menu key="distribution_info_screen" image="&#xE030;" />
+		<menu key="dmbluetooth_setup" image="&#xE002;" />
+		<menu key="dmc_mainmenu" image="&#xE07C;" />
+		<menu key="dns_setup" image="&#xE058;" />
+		<menu key="dreamplex" image="&#xE07C;" />
+		<menu key="dual_mode" image="&#xE073;" />
+		<menu key="dvd_player" image="&#xE07F;" />
+		<menu key="dvdplayer_setup" image="&#xE07F;" />
+		<menu key="e2mdb" image="&#xE018;" />
+		<menu key="emc" image="&#xE07C;" />
+		<menu key="epg" image="&#xE008;" />
+		<menu key="epg_setup" image="&#xE008;" />
+		<menu key="epgimporter" image="&#xE02F;" />
+		<menu key="epgloadsave_menu" image="&#xE01A;" />
+		<menu key="epgrefresh" image="&#xE051;" />
+		<menu key="extended" image="&#xE033;" />
+		<menu key="factory_reset" image="&#xE056;" />
+		<menu key="fallbacktuner_settings" image="&#xE059;" />
+		<menu key="fansetup_config" image="&#xE085;" />
+		<menu key="fastscan" image="&#xE003;" />
+		<menu key="filecommand" image="&#xE01C;" />
+		<menu key="flash_expander" image="&#xE05A;" />
+		<menu key="flash_online" image="&#xE013;" />
+		<menu key="geolocation_info_screen" image="&#xE03D;" />
+		<menu key="googlemaps" image="&#xE03D;" />
+		<menu key="harddisk" image="&#xE06A;" />
+		<menu key="harddisk_check" image="&#xE02B;" />
+		<menu key="harddisk_convert" image="&#xE052;" />
+		<menu key="harddisk_init" image="&#xE021;" />
+		<menu key="harddisk_setup" image="&#xE06A;" />
+		<menu key="hdmicec" image="&#xE065;" />
+		<menu key="hdmirecord_setup" image="&#xE07D;" />
+		<menu key="images_info_screen" image="&#xE028;" />
+		<menu key="information" image="&#xE030;" />
+		<menu key="input_device_setup" image="&#xE041;" />
+		<menu key="install_local" image="&#xE01E;" />
+		<menu key="ipbox_client_Start" image="&#xE019;" />
+		<menu key="iptv_config" image="&#xE048;" />
+		<menu key="iptv_main" image="&#xE048;" />
+		<menu key="kexec_multiboot" image="&#xE057;" />
+		<menu key="keyboard" image="&#xE032;" />
+		<menu key="keymap" image="&#xE032;" />
+		<menu key="lcd4linux" image="&#xE04B;" />
+		<menu key="lcd_skin_setup" image="&#xE044;" />
+		<menu key="ledManager" image="&#xE034;" />
+		<menu key="led_setup" image="&#xE034;" />
+		<menu key="loadepgcache" image="&#xE079;" />
+		<menu key="locale_setup" image="&#xE020;" />
+		<menu key="logs_setup" image="&#xE01B;" />
+		<menu key="lumen_temp" image="&#xE071;" />
+		<menu key="mainmenu" image="&#xE082;" />
+		<menu key="maintenance_mode" image="&#xE063;" />
+		<menu key="manage_extensions" image="&#xE084;" />
+		<menu key="manage_plugins" image="&#xE084;" />
+		<menu key="manual_scan" image="&#xE070;" />
+		<menu key="media_player" image="&#xE047;" />
+		<menu key="memory_info_screen" image="&#xE06A;" />
+		<menu key="minidlna_setup" image="&#xE05F;" />
+		<menu key="mount_manager" image="&#xE05B;" />
+		<menu key="mount_setup" image="&#xE05B;" />
+		<menu key="movie_selection" image="&#xE011;" />
+		<menu key="moviebrowser" image="&#xE011;" />
+		<menu key="multi_quick" image="&#xE003;" />
+		<menu key="multiboot" image="&#xE057;" />
+		<menu key="multiboot_info_screen" image="&#xE030;" />
+		<menu key="netmounts_browser" image="&#xE05F;" />
+		<menu key="netmounts_manager" image="&#xE05F;" />
+		<menu key="netmounts_setup" image="&#xE05F;" />
+		<menu key="netnfs_setup" image="&#xE026;" />
+		<menu key="netsamba_setup" image="&#xE026;" />
+		<menu key="netushare_setup" image="&#xE05F;" />
+		<menu key="network" image="&#xE029;" />
+		<menu key="network_info_screen" image="&#xE029;" />
+		<menu key="networkservices_setup" image="&#xE05F;" />
+		<menu key="numzapext_setup" image="&#xE02A;" />
+		<menu key="openwebif" image="&#xE086;" />
+		<menu key="oscam_info" image="&#xE031;" />
+		<menu key="osd_menu" image="&#xE043;" />
+		<menu key="osdsetup" image="&#xE043;" />
+		<menu key="package_manager" image="&#xE005;" />
+		<menu key="parental_setup" image="&#xE039;" />
+		<menu key="password_setup" image="&#xE03A;" />
+		<menu key="permanent_clock" image="&#xE012;" />
+		<menu key="picon_setup" image="&#xE028;" />
+		<menu key="picture_info_screen" image="&#xE028;" />
+		<menu key="pip_setup" image="&#xE045;" />
+		<menu key="play_cd" image="&#xE07E;" />
+		<menu key="playback_setup" image="&#xE046;" />
+		<menu key="plugin_selection" image="&#xE084;" />
+		<menu key="positioner_setup" image="&#xE017;" />
+		<menu key="powertimer_edit" image="&#xE02E;" />
+		<menu key="pvmc_mainmenu" image="&#xE07C;" />
+		<menu key="rec" image="&#xE07D;" />
+		<menu key="receiver_info_screen" image="&#xE05C;" />
+		<menu key="recording_setup" image="&#xE07D;" />
+		<menu key="remote_setup" image="&#xE053;" />
+		<menu key="remotecode" image="&#xE053;" />
+		<menu key="remotecontrolcode" image="&#xE053;" />
+		<menu key="remotetimer" image="&#xE000;" />
+		<menu key="restart" image="&#xE055;" />
+		<menu key="restart_enigma" image="&#xE055;" />
+		<menu key="restore_system" image="&#xE02D;" />
+		<menu key="rfmod_setup" image="&#xE067;" />
+		<menu key="run_kodi" image="&#xE046;" />
+		<menu key="sat_ip_client" image="&#xE081;" />
+		<menu key="satellite_equipment_setup" image="&#xE059;" />
+		<menu key="satfinder" image="&#xE04E;" />
+		<menu key="saveepgcache" image="&#xE01A;" />
+		<menu key="scan" image="&#xE059;" />
+		<menu key="scart_switch" image="&#xE065;" />
+		<menu key="script_manager" image="&#xE015;" />
+		<menu key="service_info_screen" image="&#xE078;" />
+		<menu key="serviceapp_setup" image="&#xE05E;" />
+		<menu key="setup" image="&#xE05D;" />
+		<menu key="setup_epgenhanced" image="&#xE00B;" />
+		<menu key="setup_epggraphical" image="&#xE00A;" />
+		<menu key="setup_epginfobar" image="&#xE009;" />
+		<menu key="setup_epginfobargraphical" image="&#xE00A;" />
+		<menu key="setup_epgmulti" image="&#xE00D;" />
+		<menu key="setup_epgvertical" image="&#xE00D;" />
+		<menu key="setup_osd3d" image="&#xE006;" />
+		<menu key="shutdown" image="&#xE04A;" />
+		<menu key="skin_setup" image="&#xE042;" />
+		<menu key="sleep" image="&#xE040;" />
+		<menu key="softcam_settings" image="&#xE031;" />
+		<menu key="softcsa_settings" image="&#xE031;" />
+		<menu key="software_manager" image="&#xE005;" />
+		<menu key="software_restore" image="&#xE02D;" />
+		<menu key="software_update" image="&#xE013;" />
+		<menu key="specialfeatures_menu" image="&#xE06B;" />
+		<menu key="standby" image="&#xE04A;" />
+		<menu key="start_kodi" image="&#xE046;" />
+		<menu key="startimport" image="&#xE01F;" />
+		<menu key="startsetup" image="&#xE024;" />
+		<menu key="storage_info_screen" image="&#xE069;" />
+		<menu key="streamconvert" image="&#xE06E;" />
+		<menu key="streaming_info_screen" image="&#xE06E;" />
+		<menu key="streamrelay_settings" image="&#xE06E;" />
+		<menu key="subtitle_selection" image="&#xE06F;" />
+		<menu key="subtitle_setup" image="&#xE06F;" />
+		<menu key="sundtek_control_enter" image="&#xE07A;" />
+		<menu key="support" image="&#xE04D;" />
+		<menu key="supportchannel_YTChannel" image="&#xE04D;" />
+		<menu key="swap_manager" image="&#xE072;" />
+		<menu key="system" image="&#xE077;" />
+		<menu key="system_info_screen" image="&#xE030;" />
+		<menu key="tempfancontrol" image="&#xE071;" />
+		<menu key="time_setup" image="&#xE025;" />
+		<menu key="timer_edit" image="&#xE001;" />
+		<menu key="timermenu" image="&#xE000;" />
+		<menu key="timshift_setup" image="&#xE02C;" />
+		<menu key="translation_info_screen" image="&#xE074;" />
+		<menu key="tuner_basic_settings" image="&#xE059;" />
+		<menu key="tuner_info_screen" image="&#xE059;" />
+		<menu key="tuner_screen" image="&#xE059;" />
+		<menu key="tuner_setup" image="&#xE059;" />
+		<menu key="upgrade_settings" image="&#xE05E;" />
+		<menu key="upgrade_source" image="&#xE013;" />
+		<menu key="usage_setup" image="&#xE05E;" />
+		<menu key="user_interface" image="&#xE064;" />
+		<menu key="user_manual" image="&#xE004;" />
+		<menu key="vfd_ew" image="&#xE025;" />
+		<menu key="video_clipping" image="&#xE025;" />
+		<menu key="video_finetune" image="&#xE016;" />
+		<menu key="video_menu" image="&#xE078;" />
+		<menu key="video_setup" image="&#xE03E;" />
+		<menu key="videoenhancement_setup" image="&#xE016;" />
+		<menu key="vmc_init_setup" image="&#xE07C;" />
+		<menu key="vmc_init_startvmc" image="&#xE07C;" />
+		<menu key="volume_adjust" image="&#xE080;" />
+		<menu key="vps" image="&#xE06D;" />
+		<menu key="webradioFS" image="&#xE04F;" />
+		<menu key="wol_standby" image="&#xE04A;" />
+		<menu key="youtubetv" image="&#xE07B;" />
+		<menu key="zerotier_setup" image="&#xE036;" />
+	</menus>
 	<parameters>
 		<!-- Multi EPG: channel, time, remaining, gap. MetrixHD has 320 for the channel, too narrow for "Sky Cinema Premiere" -->
 		<parameter name="EpgListMulti" value="460,220,152,20" />
@@ -306,19 +558,19 @@
 		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_system.png,graphics/icons/i_free.png" position="104,974" size="40,40" alphatest="blend" zPosition="3">
 			<convert type="LumenEcm">Icon1</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="156,966" size="200,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="session.CurrentService" render="Label" position="156,966" size="260,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenEcm">System</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_reader.png,graphics/icons/empty.png" position="372,974" size="40,40" alphatest="blend" zPosition="3">
+		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_reader.png,graphics/icons/empty.png" position="432,974" size="40,40" alphatest="blend" zPosition="3">
 			<convert type="LumenEcm">Icon2</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="424,966" size="236,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="session.CurrentService" render="Label" position="484,966" size="216,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenEcm">Reader</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_source.png,graphics/icons/i_video.png,graphics/icons/empty.png" position="676,974" size="40,40" alphatest="blend" zPosition="3">
+		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_source.png,graphics/icons/i_video.png,graphics/icons/empty.png" position="716,974" size="40,40" alphatest="blend" zPosition="3">
 			<convert type="LumenEcm">Icon3</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="728,966" size="290,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="session.CurrentService" render="Label" position="768,966" size="250,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenEcm">Source</convert>
 		</widget>
 		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_time.png,graphics/icons/i_audio.png,graphics/icons/empty.png" position="1034,974" size="40,40" alphatest="blend" zPosition="3">
@@ -358,7 +610,7 @@
 		<widget source="session.CurrentService" render="Label" position="156,966" size="500,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2">
 			<convert type="LumenEcm">Notice</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="728,966" size="290,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2">
+		<widget source="session.CurrentService" render="Label" position="768,966" size="250,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2">
 			<convert type="LumenEcm">Video</convert>
 		</widget>
 		<widget source="session.CurrentService" render="Label" position="1086,966" size="520,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2">
@@ -746,7 +998,7 @@
 			<convert type="ClockToText">Default</convert>
 		</widget>
 		<eLabel position="64,144" size="1512,1172" backgroundColor="lPanel" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="-2" />
-		<widget name="list" position="96,172" size="1448,1116" font="LText;40" itemHeight="72" scrollbarMode="showOnDemand" scrollbarWidth="8" backgroundColor="lPanel" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" transparent="1" />
+		<widget name="list" position="96,172" size="1448,1116" font="LText;40" valign="center" itemHeight="72" scrollbarMode="showOnDemand" scrollbarWidth="8" backgroundColor="lPanel" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" transparent="1" />
 		<widget name="chosenletter" position="96,172" size="1448,1116" font="LTitle;200" foregroundColor="lAccent" halign="center" valign="center" transparent="1" zPosition="3" />
 		<widget name="waitingtext" position="96,640" size="1448,160" font="LText;44" foregroundColor="lDim" backgroundColor="lPanel" halign="center" valign="center" zPosition="3" />
 		<widget source="Service" render="LumenPoster" art="fanart" position="1640,144" size="856,424" radius="30" fade="260" alphatest="blend" transparent="1" zPosition="0">
@@ -837,7 +1089,7 @@
 			<convert type="ClockToText">Default</convert>
 		</widget>
 		<eLabel position="64,144" size="1512,1172" backgroundColor="lPanel" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="-2" />
-		<widget name="list" position="96,170" size="1448,1120" itemHeight="80" EventFontSingle="LText;40" backgroundColor="lPanel" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="0" EntryForegroundColor="lText" EntryForegroundColorSelected="lInk" EntryForegroundColorNow="lAccent" EntryForegroundColorNowSelected="lInk" EntryForegroundColorPast="lDim" EntryForegroundColorPastSelected="lInk" />
+		<widget name="list" position="96,170" size="1448,1120" valign="center" itemHeight="80" EventFontSingle="LText;40" backgroundColor="lPanel" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="0" EntryForegroundColor="lText" EntryForegroundColorSelected="lInk" EntryForegroundColorNow="lAccent" EntryForegroundColorNowSelected="lInk" EntryForegroundColorPast="lDim" EntryForegroundColorPastSelected="lInk" />
 		<widget name="lab1" position="96,600" size="1448,120" font="LText;44" halign="center" valign="center" zPosition="20" foregroundColor="lDim" backgroundColor="lPanel" transparent="1" />
 		<widget name="number" position="96,600" size="1448,120" font="LTitle;60" halign="center" valign="center" zPosition="20" foregroundColor="lAccent" backgroundColor="lPanel" transparent="1" />
 		<widget source="Event" render="LumenPoster" art="fanart" position="1640,144" size="856,424" radius="30" fade="260" alphatest="blend" transparent="1" zPosition="0">
@@ -912,9 +1164,9 @@
 		<widget source="global.CurrentTime" render="Label" position="696,164" size="280,56" zPosition="4" font="LTitle;32" halign="center" valign="center" foregroundColor="lText" backgroundColor="lPanel" transparent="1"><convert type="LumenText">Later</convert></widget>
 		<widget name="more_button_sel" position="696,224" size="280,6" zPosition="2" pixmap="graphics/icons/line.png" />
 		<widget name="date" position="1020,164" size="524,56" font="LNumber;36" halign="right" valign="center" foregroundColor="lDim" backgroundColor="lPanel" transparent="1" />
-		<widget name="list" position="96,250" size="1448,1040" itemHeight="80" EventFontMulti="LText;38" backgroundColor="lPanel" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="0" />
+		<widget name="list" position="96,250" size="1448,1040" valign="center" itemHeight="80" EventFontMulti="LText;38" backgroundColor="lPanel" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="0" />
 		<widget name="lab1" position="96,600" size="1448,120" font="LText;44" halign="center" valign="center" zPosition="20" foregroundColor="lDim" backgroundColor="lPanel" transparent="1" />
-		<widget name="bouquetlist" position="96,250" size="1448,80" zPosition="5" itemHeight="80" font="LTitle;42" backgroundColor="lPanel2" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" transparent="0" />
+		<widget name="bouquetlist" position="96,250" size="1448,80" zPosition="5" valign="center" itemHeight="80" font="LTitle;42" backgroundColor="lPanel2" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" transparent="0" />
 		<widget source="Event" render="LumenPoster" art="fanart" position="1640,144" size="856,424" radius="30" fade="260" alphatest="blend" transparent="1" zPosition="0">
 			<convert type="EventName">Name</convert>
 		</widget>
@@ -1133,7 +1385,7 @@
 		<widget source="global.CurrentTime" render="Label" position="2180,96" size="260,84" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1">
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<widget name="list" position="1392,204" size="1072,1008" itemHeight="72" foregroundColor="lText" backgroundColor="lBg" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="0" />
+		<widget name="list" position="1392,204" size="1072,1008" valign="center" itemHeight="72" foregroundColor="lText" backgroundColor="lBg" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="0" />
 		<eLabel position="1416,1240" size="1024,2" backgroundColor="lLine" />
 		<widget source="global.CurrentTime" render="Pixmap" pixmaps="graphics/icons/w64_sun.png,graphics/icons/w64_moon.png,graphics/icons/w64_partly.png,graphics/icons/w64_clouds.png,graphics/icons/w64_fog.png,graphics/icons/w64_rain.png,graphics/icons/w64_snow.png,graphics/icons/w64_storm.png" position="1416,1272" size="64,64" alphatest="blend" zPosition="3">
 			<convert type="LumenWeather">Icon</convert>
@@ -1149,7 +1401,8 @@
 		</widget>
 	</screen>
 	<!-- ===================== Subservices (quick zap between sub channels) ===================== -->
-	<screen name="SubservicesQuickzap" resolution="2560,1440" position="760,1180" size="1040,176" title="Subservices" flags="wfNoBorder" backgroundColor="lPanel" cornerRadius="36">
+	<screen name="SubservicesQuickzap" resolution="2560,1440" position="760,1180" size="1040,176" title="Subservices" flags="wfNoBorder" backgroundColor="transparent">
+		<eLabel position="0,0" size="1040,176" backgroundColor="lPanel" cornerRadius="36" zPosition="-5" />
 		<eLabel text="Subservices" position="40,24" size="900,36" font="LTitle;26" foregroundColor="lDim" backgroundColor="lPanel" halign="left" valign="center" transparent="1" />
 		<widget source="session.RecordState" render="Pixmap" pixmap="skin_default/icons/record.png" position="972,28" size="28,28" zPosition="2" alphatest="blend">
 			<convert type="ConditionalShowHide">Blink</convert>
@@ -1187,7 +1440,7 @@
 		<widget name="icon" position="56,40" size="106,106" pixmaps="icons/message/question-53.png,icons/message/info-53.png,icons/message/info-53.png,icons/message/attention-53.png,icons/message/info-53.png" conditional="icon" alphatest="blend" scale="1" transparent="1" />
 		<widget source="Title" render="Label" position="194,40" size="1342,106" font="LTitle;52" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" />
 		<widget name="text" position="64,178" size="1472,1000" font="LText;42" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="top" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1" transparent="1" />
-		<widget name="list" position="40,700" size="1520,720" font="LText;42" itemHeight="80" padding="24,0" conditional="list" foregroundColor="lText" backgroundColor="lPanel" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="1" />
+		<widget name="list" position="40,700" size="1520,720" font="LText;42" valign="center" itemHeight="80" padding="24,0" conditional="list" foregroundColor="lText" backgroundColor="lPanel" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="1" />
 		<applet type="onLayoutFinish">
 # The window grows with its title, text and number of answers
 from enigma import eLabel, ePoint, eSize, gFont
@@ -1220,7 +1473,7 @@ self.instance.move(ePoint((2560 - width) // 2, (1440 - height) // 2))
 		<widget source="global.CurrentTime" render="Label" position="960,88" size="224,76" font="LTitle;50" foregroundColor="lText" backgroundColor="lGlassList" halign="right" valign="center" noWrap="1" transparent="1" zPosition="3">
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<widget name="config" position="80,188" size="1128,1056" itemHeight="88" font="LText;38" valueFont="LText;38" padding="24,0" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" foregroundColor="lText" backgroundColor="lGlassList" foregroundColorSelected="lText" backgroundColorSelected="lSelect" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" transparent="1" zPosition="1" />
+		<widget name="config" position="80,188" size="1128,1056" itemHeight="80" font="LText;38" valueFont="LText;38" padding="24,0" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" foregroundColor="lText" backgroundColor="lGlassList" foregroundColorSelected="lText" backgroundColorSelected="lSelect" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" transparent="1" zPosition="1" />
 		<eLabel position="104,1284" size="1080,2" backgroundColor="lLine" zPosition="3" />
 		<eLabel position="104,1326" size="18,18" backgroundColor="#00ef4458" cornerRadius="9" zPosition="3" />
 		<widget source="key_red" render="Label" position="136,1302" size="230,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
@@ -1245,7 +1498,7 @@ self.instance.move(ePoint((2560 - width) // 2, (1440 - height) // 2))
 		<eLabel position="104,188" size="1080,2" backgroundColor="lLine" zPosition="3" />
 		<widget source="headline" render="Label" position="104,224" size="1080,84" font="LTitle;58" foregroundColor="lAccent" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
 		<widget source="text" render="Label" position="104,324" size="1080,230" font="LText;38" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="top" transparent="1" zPosition="3" />
-		<widget name="list" position="80,572" size="1128,616" itemHeight="88" font="LText;40" padding="24,18" scrollbarMode="showNever" enableWrapAround="1" foregroundColor="lText" backgroundColor="lGlassList" foregroundColorSelected="lText" backgroundColorSelected="lSelect" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" transparent="1" zPosition="1" />
+		<widget name="list" position="80,572" size="1128,616" valign="center" itemHeight="88" font="LText;40" padding="24,18" scrollbarMode="showNever" enableWrapAround="1" foregroundColor="lText" backgroundColor="lGlassList" foregroundColorSelected="lText" backgroundColorSelected="lSelect" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" transparent="1" zPosition="1" />
 		<widget source="key_exit" render="Label" position="104,1212" size="1080,56" font="LText;30" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
 		<eLabel position="104,1284" size="1080,2" backgroundColor="lLine" zPosition="3" />
 		<eLabel position="104,1326" size="18,18" backgroundColor="#00ef4458" cornerRadius="9" zPosition="3" />
@@ -1290,7 +1543,7 @@ self.instance.move(ePoint((2560 - width) // 2, (1440 - height) // 2))
 			<convert type="ClockToText">Default</convert>
 		</widget>
 		<widget name="wait" position="104,620" size="1080,80" zPosition="4" font="LText;44" backgroundColor="lGlassList" foregroundColor="lDim" halign="center" valign="center" transparent="1" />
-		<widget name="list" position="80,188" size="1128,1080" itemHeight="72" CoolFont="LText;36" CoolSelectFont="LText;36" CoolDateFont="LNumber;30" CoolSelNumTxtWidth="40" CoolProgressPos="60" CoolProgressHPos="14" CoolIconPos="16" CoolIconHPos="16" CoolIconSize="40,40" CoolBarPos="64" CoolBarHPos="31" CoolBarSize="70,10" CoolBarSizeSa="70,10" CoolMoviePos="152" CoolMovieHPos="12" CoolMovieSize="740" CoolFolderSize="740" CoolDatePos="908" CoolDateHPos="16" CoolDateWidth="196" CoolPiconPos="152" CoolPiconHPos="12" CoolPiconWidth="80" CoolPiconHeight="48" CoolMoviePiconPos="248" CoolMoviePiconSize="644" CoolCSWidth="210" CoolDirInfoWidth="210" CoolCSPos="894" CoolTitleColor="1" CoolDateColor="1" CoolHighlightColor="1" DefaultColor="lText" TitleColor="lText" DateColor="lDim" UnwatchedColor="lText" WatchingColor="#00ffd166" FinishedColor="#005ee08a" RecordingColor="#00ef4458" BackColor="lGlassList" BackColorSel="lSelect" FrontColorSel="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" backgroundColor="lGlassList" foregroundColor="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" transparent="1" zPosition="1" />
+		<widget name="list" position="80,188" size="1128,1080" valign="center" itemHeight="72" CoolFont="LText;36" CoolSelectFont="LText;36" CoolDateFont="LNumber;30" CoolSelNumTxtWidth="40" CoolProgressPos="60" CoolProgressHPos="14" CoolIconPos="16" CoolIconHPos="16" CoolIconSize="40,40" CoolBarPos="64" CoolBarHPos="31" CoolBarSize="70,10" CoolBarSizeSa="70,10" CoolMoviePos="152" CoolMovieHPos="12" CoolMovieSize="740" CoolFolderSize="740" CoolDatePos="908" CoolDateHPos="16" CoolDateWidth="196" CoolPiconPos="152" CoolPiconHPos="12" CoolPiconWidth="80" CoolPiconHeight="48" CoolMoviePiconPos="248" CoolMoviePiconSize="644" CoolCSWidth="210" CoolDirInfoWidth="210" CoolCSPos="894" CoolTitleColor="1" CoolDateColor="1" CoolHighlightColor="1" DefaultColor="lText" TitleColor="lText" DateColor="lDim" UnwatchedColor="lText" WatchingColor="#00ffd166" FinishedColor="#005ee08a" RecordingColor="#00ef4458" BackColor="lGlassList" BackColorSel="lSelect" FrontColorSel="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" backgroundColor="lGlassList" foregroundColor="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" transparent="1" zPosition="1" />
 		<eLabel position="104,1284" size="1080,2" backgroundColor="lLine" zPosition="3" />
 		<eLabel position="104,1326" size="18,18" backgroundColor="#00ef4458" cornerRadius="9" zPosition="3" />
 		<widget name="key_red" position="136,1302" size="180,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" objectTypes="key_red,Button,Label" />
@@ -1383,8 +1636,9 @@ self.instance.move(ePoint((2560 - width) // 2, (1440 - height) // 2))
 		<panel name="wizard_rc_template" />
 		<widget name="description" position="1312,1060" size="1144,280" font="LText;34" halign="center" valign="center" foregroundColor="lDim" backgroundColor="lGlassList" transparent="1" zPosition="3" />
 	</screen>
-	<screen name="UnhandledKey" resolution="2560,1440" position="1224,664" size="112,112" title="UnhandledKey" zPosition="101" flags="wfNoBorder" backgroundColor="lPanel2" cornerRadius="14">
-		<!-- a window of its own cuts through whatever is below it: a small radius keeps the cut corners out of sight -->
+	<screen name="UnhandledKey" resolution="2560,1440" position="1224,664" size="112,112" title="UnhandledKey" zPosition="101" flags="wfNoBorder" backgroundColor="lBg">
+		<!-- rounding on a panel inside, see Processing. The window itself is solid: see-through corners would show the TV picture, even above a menu -->
+		<eLabel position="0,0" size="112,112" backgroundColor="lPanel2" cornerRadius="14" zPosition="-5" />
 		<widget name="UnhandledKeyPixmap" position="0,0" size="112,112" zPosition="2" pixmap="graphics/unhandled.png" alphatest="blend" scale="1" transparent="1" backgroundColor="lPanel2" />
 	</screen>
 	<screen name="MessageBox" resolution="2560,1440" position="480,320" size="1600,800" zPosition="10" title="Message" flags="wfNoBorder" backgroundColor="lPanel" cornerRadius="36">
@@ -1404,7 +1658,7 @@ self.instance.move(ePoint((2560 - width) // 2, (1440 - height) // 2))
 	<screen name="ChoiceBox" resolution="2560,1440" position="0,0" size="2560,1440" flags="wfNoBorder" backgroundColor="transparent">
 		<eLabel position="480,150" size="1600,1140" backgroundColor="lGlass" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="-2" />
 		<widget source="Title" render="Label" position="544,182" size="1472,130" font="LTitle;48" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" transparent="1" />
-		<widget name="list" position="520,336" size="1520,720" itemHeight="72" foregroundColor="lText" backgroundColor="lBg" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="0" />
+		<widget name="list" position="520,336" size="1520,720" valign="center" itemHeight="72" foregroundColor="lText" backgroundColor="lBg" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="0" />
 		<widget name="text" position="544,1076" size="1472,190" font="LText;36" conditional="text" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" transparent="1" />
 	</screen>
 
@@ -1419,7 +1673,7 @@ self.instance.move(ePoint((2560 - width) // 2, (1440 - height) // 2))
 		</widget>
 		<widget source="menu" render="Listbox" position="80,188" size="1128,1080" foregroundColor="lText" backgroundColor="lGlassList" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="1" zPosition="1">
 			<templates>
-				<template name="Default" fonts="LText;44,LNumber;38,LText;44,MetrixLogos;68" itemWidth="1128" itemHeight="108">
+				<template name="Default" fonts="LText;44,LNumber;38,LText;44,LumenIcons;68" itemWidth="1128" itemHeight="108">
 					<mode name="default" itemHeight="108">
 						<text index="0" position="40,0" size="1048,108" font="0" verticalAlignment="center" horizontalAlignment="left" />
 					</mode>
@@ -1451,7 +1705,7 @@ self.instance.move(ePoint((2560 - width) // 2, (1440 - height) // 2))
 		<widget source="key_red" render="Label" position="136,1302" size="400,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
 		<!-- right: symbol of the selected entry, date, weather, description -->
 		<eLabel position="1312,104" size="392,392" backgroundColor="lPanel2" cornerRadius="48" zPosition="-1" />
-		<widget name="menuimage" position="1348,140" size="320,320" font="MetrixLogos;240" noWrap="1" transparent="1" foregroundColor="lAccent" backgroundColor="lPanel2" valign="center" halign="center" alphatest="blend" scale="1" zPosition="2" />
+		<widget name="menuimage" position="1348,140" size="320,320" font="LumenIcons;220" noWrap="1" transparent="1" foregroundColor="lAccent" backgroundColor="lPanel2" valign="center" halign="center" alphatest="blend" scale="1" zPosition="2" />
 		<!-- Weather -->
 		<eLabel position="1736,104" size="720,392" backgroundColor="lPanel2" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
 		<widget source="global.CurrentTime" render="Pixmap" pixmaps="graphics/icons/w148_sun.png,graphics/icons/w148_moon.png,graphics/icons/w148_partly.png,graphics/icons/w148_clouds.png,graphics/icons/w148_fog.png,graphics/icons/w148_rain.png,graphics/icons/w148_snow.png,graphics/icons/w148_storm.png" position="1772,124" size="148,148" alphatest="blend" zPosition="3">
@@ -1577,7 +1831,10 @@ self.instance.move(ePoint((2560 - width) // 2, (1440 - height) // 2))
 		<widget name="description" position="1312,1302" size="1144,66" font="LText;30" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
 	</screen>
 	<!-- Processing resizes itself to its text, so the window carries the rounded panel, not a label that would be cut off -->
-	<screen name="Processing" resolution="2560,1440" title="Processing" position="680,500" size="1200,440" zPosition="+99" flags="wfNoBorder" backgroundColor="lPanel" cornerRadius="36">
+	<!-- The window itself has no round corners: OpenATV clears everything redrawn below a rounded window in the same pass,
+	     which left the plugin list empty after an installation. The rounding sits on a panel inside. -->
+	<screen name="Processing" resolution="2560,1440" title="Processing" position="680,500" size="1200,440" zPosition="+99" flags="wfNoBorder" backgroundColor="lBg">
+		<eLabel position="0,0" size="1200,440" backgroundColor="lPanel" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-5" />
 		<widget source="Title" render="Label" position="56,36" size="1088,90" font="LTitle;56" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" />
 		<widget name="progress" position="56,166" size="1088,24" foregroundColor="lAccent" backgroundColor="lPanel2" borderWidth="0" cornerRadius="12" />
 		<widget name="description" position="56,226" size="1088,170" font="LText;42" foregroundColor="lDim" backgroundColor="lPanel" halign="left" valign="top" transparent="1" />

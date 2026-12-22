@@ -19,16 +19,24 @@ FARBEN = {
 	"violet": ("b296ff", "5a2ca4", "5c2f57", "9e8ace", "4a2a7a"),
 }
 VORGABE = {"colour": "amber", "infobar": "A", "secondinfobar": "A", "eventview": "A", "epg": "A", "channellist": "A", "folders": "list",
-	"glass": "medium", "picons": "free", "badges": "icons", "rating": True, "updates": True}
+	"glass": "medium", "picons": "free", "badges": "icons", "rating": True, "updates": True, "posters": "auto"}
 WAHL = {"colour": tuple(FARBEN), "infobar": ("A", "B", "C"), "secondinfobar": ("A", "B"), "eventview": ("A", "B"), "epg": ("A", "B", "C"),
 	"channellist": ("A", "B", "C"), "folders": ("content", "list"), "glass": ("light", "medium", "strong"), "picons": ("free", "tile"), "badges": ("icons", "pills")}
 SCHALTER = ("rating", "updates")
+# "posters": where the poster store lives. "auto" (stick, card or SSD, never a spinning disk), "off" (memory only), "internal" (the box's flash) or a mount point
+OHNE_BAU = ("updates", "posters")  # changing these needs no rebuild of the skin
 # transparency of the glass panels (first byte: 00 opaque, ff invisible)
 GLAS = {"light": ("58", "60"), "medium": ("12", "1a"), "strong": ("00", "00")}
 ORIGINAL = ("skin.xml", "channellist.xml", "graphics", "VERSION")
 # orange of MetrixHD in screens of other plugins (PiconManager, Webradio): gets the accent too, except with amber
 METRIX_ORANGE = ("f47d19", "fba207")
 NICHT_FAERBEN = ("graphics/placeholders/", "graphics/icons/w44_", "graphics/icons/w64_", "graphics/icons/w148_", "graphics/border/", "graphics/radio_glow")  # genre colours, weather, grey frames
+# colour keys and status marks keep their own colour: yellow and red sit close to amber on the colour wheel
+FESTE_FARBE = re.compile(r"(?:^|_)(?:yellow|red|green|blue|grey)(?:_[lmr])?\.png$")
+FESTE_BILDER = ("graphics/lists/remove.png", "graphics/lists/installed.png", "graphics/lists/install.png", "graphics/lists/installable.png",
+	"graphics/lists/Software_Manager.png", "graphics/lists/Softcam.png", "graphics/lists/System.png", "graphics/lists/Mounts.png", "graphics/lists/Network.png",
+	"graphics/lists/AV_Setup.png", "graphics/lists/Tuner_Setup.png", "graphics/lists/Plugins.png", "graphics/lists/Harddisk.png", "graphics/lists/InfoPanel.png",
+	"graphics/lists/aoff.png", "graphics/lists/ared.png", "graphics/lists/ayellow.png", "graphics/lists/agreen.png")  # quick launch menu: light like the menu symbols
 
 
 def lesen():
@@ -38,6 +46,8 @@ def lesen():
 			gelesen = json.load(datei)
 		for k, v in gelesen.items():
 			if k in WAHL and v in WAHL[k] or k in SCHALTER and isinstance(v, bool):
+				wahl[k] = v
+			elif k == "posters" and isinstance(v, str) and (v in ("auto", "off", "internal", "/data") or v.startswith("/media/")):
 				wahl[k] = v
 	except (OSError, ValueError):
 		pass
@@ -199,7 +209,7 @@ def grafiken(z, farbe):
 			if os.path.islink(q) or not os.path.isfile(q):
 				continue
 			os.makedirs(os.path.dirname(ziel), exist_ok=True)
-			if farbe != "amber" and name.endswith(".png") and not rel.startswith(NICHT_FAERBEN):
+			if farbe != "amber" and name.endswith(".png") and not rel.startswith(NICHT_FAERBEN) and not FESTE_FARBE.search(name) and rel not in FESTE_BILDER:
 				try:
 					if grafik(q, ziel, farbe):
 						geaendert += 1

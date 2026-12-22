@@ -1,6 +1,8 @@
 # Lumen settings: colour, views of four screens, update search, TMDB key, forgotten posters.
 # Saving writes /etc/enigma2/lumen.json and builds the skin again (tools/build.py), then the interface restarts.
+import json
 import os
+import re
 import sys
 import threading
 from urllib.request import Request, urlopen
@@ -52,6 +54,26 @@ WORTE = {
 	"Marked folder": ("Markierter Ordner", "Cartella selezionata", "Carpeta marcada", "Dossier sélectionné", "Выбранная папка", "المجلد المحدد"),
 	"With its channels": ("Mit seinen Sendern", "Con i suoi canali", "Con sus canales", "Avec ses chaînes", "С каналами", "مع قنواته"),
 	"Set up Lumen": ("Lumen einrichten", "Configura Lumen", "Configurar Lumen", "Configurer Lumen", "Настройка Lumen", "إعداد Lumen"),
+	"Weather": ("Wetter", "Meteo", "Tiempo", "Météo", "Погода", "الطقس"),
+	"Weather place": ("Wetter-Ort", "Località meteo", "Lugar del tiempo", "Lieu météo", "Место для погоды", "مكان الطقس"),
+	"For which place should Lumen show the weather? Without a place the weather stays empty, unless one is set in the OpenATV weather.": ("Für welchen Ort soll Lumen das Wetter zeigen? Ohne Ort bleibt das Wetter leer, außer im OpenATV-Wetter ist einer gesetzt.", "Per quale località Lumen deve mostrare il meteo? Senza località il meteo resta vuoto, a meno che non sia impostata nel meteo di OpenATV.", "¿Para qué lugar debe mostrar Lumen el tiempo? Sin lugar el tiempo queda vacío, salvo que haya uno en el tiempo de OpenATV.", "Pour quel lieu Lumen doit-il afficher la météo ? Sans lieu la météo reste vide, sauf si un lieu est réglé dans la météo d’OpenATV.", "Для какого места Lumen должен показывать погоду? Без места погода остаётся пустой, если оно не задано в погоде OpenATV.", "لأي مكان يعرض Lumen الطقس؟ بدون مكان يبقى الطقس فارغًا، إلا إذا كان محددًا في طقس OpenATV."),
+	"Enter the place": ("Ort eingeben", "Inserisci la località", "Introducir el lugar", "Saisir le lieu", "Ввести место", "إدخال المكان"),
+	"Continue without a place": ("Ohne Ort weiter", "Continua senza località", "Continuar sin lugar", "Continuer sans lieu", "Продолжить без места", "المتابعة بدون مكان"),
+	"Keep %s": ("%s behalten", "Mantieni %s", "Mantener %s", "Garder %s", "Оставить %s", "الإبقاء على %s"),
+	"Place, for example Stuttgart": ("Ort, zum Beispiel Stuttgart", "Località, per esempio Stuttgart", "Lugar, por ejemplo Stuttgart", "Lieu, par exemple Stuttgart", "Место, например Stuttgart", "المكان، مثلًا Stuttgart"),
+	"Searching ...": ("Suche ...", "Ricerca ...", "Buscando ...", "Recherche ...", "Поиск ...", "جارٍ البحث ..."),
+	"No place found.": ("Kein Ort gefunden.", "Nessuna località trovata.", "No se encontró ningún lugar.", "Aucun lieu trouvé.", "Место не найдено.", "لم يُعثر على مكان."),
+	"The search did not answer. Check the internet connection.": ("Die Suche hat nicht geantwortet. Prüfe die Internetverbindung.", "La ricerca non ha risposto. Controlla la connessione a internet.", "La búsqueda no respondió. Comprueba la conexión a internet.", "La recherche n’a pas répondu. Vérifiez la connexion internet.", "Поиск не ответил. Проверьте подключение к интернету.", "لم يستجب البحث. تحقق من اتصال الإنترنت."),
+	"Which place?": ("Welcher Ort?", "Quale località?", "¿Qué lugar?", "Quel lieu ?", "Какое место?", "أي مكان؟"),
+	"Weather for %s": ("Wetter für %s", "Meteo per %s", "Tiempo para %s", "Météo pour %s", "Погода для %s", "الطقس في %s"),
+	"Lumen finds posters for series and the public channels by itself. A free key from themoviedb.org adds films and ratings. It is optional.": ("Poster für Serien und die öffentlich-rechtlichen Sender findet Lumen von selbst. Ein kostenloser Schlüssel von themoviedb.org bringt Filme und Bewertungen dazu. Er ist freiwillig.", "Lumen trova da solo le locandine delle serie e dei canali pubblici. Una chiave gratuita di themoviedb.org aggiunge film e valutazioni. È facoltativa.", "Lumen encuentra por sí mismo los pósteres de series y canales públicos. Una clave gratuita de themoviedb.org añade películas y valoraciones. Es opcional.", "Lumen trouve lui-même les affiches des séries et des chaînes publiques. Une clé gratuite de themoviedb.org ajoute films et notes. Elle est facultative.", "Постеры сериалов и общественных каналов Lumen находит сам. Бесплатный ключ themoviedb.org добавляет фильмы и оценки. Он необязателен.", "يجد Lumen ملصقات المسلسلات والقنوات العامة بنفسه. مفتاح مجاني من themoviedb.org يضيف الأفلام والتقييمات. هو اختياري."),
+	"Enter a TMDB key": ("TMDB-Schlüssel eingeben", "Inserisci una chiave TMDB", "Introducir una clave TMDB", "Saisir une clé TMDB", "Ввести ключ TMDB", "إدخال مفتاح TMDB"),
+	"Continue without a key": ("Ohne Schlüssel weiter", "Continua senza chiave", "Continuar sin clave", "Continuer sans clé", "Продолжить без ключа", "المتابعة بدون مفتاح"),
+	"Keep the key that is set": ("Gesetzten Schlüssel behalten", "Mantieni la chiave impostata", "Mantener la clave guardada", "Garder la clé enregistrée", "Оставить заданный ключ", "الإبقاء على المفتاح المحفوظ"),
+	"That does not look like a TMDB key. Nothing was saved.": ("Das sieht nicht nach einem TMDB-Schlüssel aus. Nichts gespeichert.", "Non sembra una chiave TMDB. Nulla è stato salvato.", "No parece una clave TMDB. No se guardó nada.", "Cela ne ressemble pas à une clé TMDB. Rien n’a été enregistré.", "Это не похоже на ключ TMDB. Ничего не сохранено.", "هذا لا يبدو مفتاح TMDB. لم يُحفظ شيء."),
+	"TMDB key saved.": ("TMDB-Schlüssel gespeichert.", "Chiave TMDB salvata.", "Clave TMDB guardada.", "Clé TMDB enregistrée.", "Ключ TMDB сохранён.", "تم حفظ مفتاح TMDB."),
+	"Your choice matches what is already built. Nothing has to be built, the weather place and the key are saved.": ("Deine Auswahl entspricht dem, was schon gebaut ist. Es muss nichts neu gebaut werden, Wetter-Ort und Schlüssel sind gespeichert.", "La tua scelta corrisponde a ciò che è già costruito. Non serve ricostruire, località meteo e chiave sono salvate.", "Tu elección coincide con lo ya construido. No hay que construir nada, el lugar del tiempo y la clave están guardados.", "Votre choix correspond à ce qui est déjà construit. Rien à reconstruire, le lieu météo et la clé sont enregistrés.", "Ваш выбор совпадает с уже собранным. Пересборка не нужна, место для погоды и ключ сохранены.", "اختيارك يطابق ما هو مبني بالفعل. لا حاجة لإعادة البناء، ومكان الطقس والمفتاح محفوظان."),
+	"Done": ("Fertig", "Fine", "Listo", "Terminé", "Готово", "تم"),
 	"Setup assistant": ("Einrichtungsassistent", "Configurazione guidata", "Asistente de configuración", "Assistant de configuration", "Мастер настройки", "مساعد الإعداد"),
 	"Welcome": ("Willkommen", "Benvenuto", "Bienvenido", "Bienvenue", "Добро пожаловать", "مرحبًا"),
 	"Posters": ("Poster", "Locandine", "Pósteres", "Affiches", "Постеры", "الملصقات"),
@@ -92,6 +114,20 @@ WORTE = {
 	"Without poster": ("Ohne Poster", "Senza locandina", "Sin póster", "Sans affiche", "Без постера", "بدون ملصق"),
 	"Only the list": ("Nur die Liste", "Solo la lista", "Solo la lista", "Liste seule", "Только список", "القائمة فقط"),
 	"Look for updates by itself": ("Selbst nach Updates suchen", "Cerca aggiornamenti", "Buscar actualizaciones", "Chercher les mises à jour", "Искать обновления", "البحث عن تحديثات"),
+	"Poster storage": ("Poster-Ablage", "Archivio locandine", "Almacén de carteles", "Stockage des affiches", "Хранение постеров", "تخزين الملصقات"),
+	"Automatic": ("Automatisch", "Automatico", "Automático", "Automatique", "Автоматически", "تلقائي"),
+	"no drive, memory only": ("kein Laufwerk, nur Arbeitsspeicher", "nessuna unità, solo memoria", "sin unidad, solo memoria", "aucun lecteur, mémoire seulement", "нет диска, только память", "لا يوجد قرص، الذاكرة فقط"),
+	"Internal memory": ("Interner Speicher", "Memoria interna", "Memoria interna", "Mémoire interne", "Внутренняя память", "الذاكرة الداخلية"),
+	"Memory only, gone after a restart": ("Nur Arbeitsspeicher, nach Neustart weg", "Solo memoria, persa al riavvio", "Solo memoria, se pierde al reiniciar", "Mémoire seulement, perdue au redémarrage", "Только в памяти, до перезапуска", "الذاكرة فقط، تُفقد بعد إعادة التشغيل"),
+	"Hard disk": ("Festplatte", "Disco rigido", "Disco duro", "Disque dur", "Жёсткий диск", "قرص صلب"),
+	"USB hard disk": ("USB-Festplatte", "Disco rigido USB", "Disco duro USB", "Disque dur USB", "USB-диск", "قرص صلب USB"),
+	"USB stick": ("USB-Stick", "Chiavetta USB", "Memoria USB", "Clé USB", "USB-флешка", "ذاكرة USB"),
+	"SD card": ("SD-Karte", "Scheda SD", "Tarjeta SD", "Carte SD", "SD-карта", "بطاقة SD"),
+	"Memory only": ("Nur Arbeitsspeicher", "Solo memoria", "Solo memoria", "Mémoire seulement", "Только в памяти", "الذاكرة فقط"),
+	"is woken for every new poster": ("wird für jedes neue Poster geweckt", "viene riattivato per ogni nuova locandina", "se activa con cada cartel nuevo", "est réveillé pour chaque nouvelle affiche", "будится для каждого нового постера", "يُوقَظ مع كل ملصق جديد"),
+	"at most 100 MB": ("höchstens 100 MB", "al massimo 100 MB", "como máximo 100 MB", "100 Mo au plus", "не более 100 МБ", "100 ميغابايت كحد أقصى"),
+	"free": ("frei", "liberi", "libres", "libres", "свободно", "متاح"),
+	"not connected": ("nicht angeschlossen", "non collegato", "no conectado", "non connecté", "не подключено", "غير متصل"),
 	"Glass": ("Glas", "Vetro", "Cristal", "Verre", "Стекло", "الزجاج"),
 	"Light": ("Leicht", "Leggero", "Ligero", "Léger", "Лёгкое", "خفيف"),
 	"Medium": ("Mittel", "Medio", "Medio", "Moyen", "Среднее", "متوسط"),
@@ -186,6 +222,91 @@ def im_hintergrund(arbeit, fertig):
 	threading.Thread(target=lauf, daemon=True).start()
 
 
+ORT = optionen.ETC + "/lumen_place.json"
+
+
+def ort_gesetzt():
+	try:
+		with open(ORT, encoding="utf-8") as datei:
+			return str(json.load(datei)["name"])
+	except (OSError, ValueError, KeyError, TypeError):
+		return ""
+
+
+def orte_suchen(name):
+	"""Up to eight places for a name, from the geocoding of Open-Meteo (the same service as the weather, no key)."""
+	from urllib.parse import quote
+	from urllib.request import urlopen
+	try:
+		sprache = language.getLanguage()[:2]
+	except Exception:
+		sprache = "en"
+	adresse = "https://geocoding-api.open-meteo.com/v1/search?count=8&format=json&language=%s&name=%s" % (sprache, quote(name))
+	with urlopen(adresse, timeout=10) as antwort:
+		treffer = json.load(antwort).get("results") or []
+	aus = []
+	for o in treffer:
+		zusatz = ", ".join(x for x in (o.get("admin1"), o.get("country")) if x)
+		aus.append((("%s  ·  %s" % (o["name"], zusatz)) if zusatz else o["name"], {"name": o["name"], "lat": round(float(o["latitude"]), 2), "lon": round(float(o["longitude"]), 2)}))
+	return aus
+
+
+def ort_speichern(ort):
+	with open(ORT + ".new", "w", encoding="utf-8") as datei:
+		json.dump(ort, datei, ensure_ascii=False)
+	os.replace(ORT + ".new", ORT)
+	try:  # the weather is fetched again at once
+		from Components.Converter import LumenWeather
+		LumenWeather.stand["naechste"] = 0
+	except Exception:
+		pass
+
+
+def schluessel_pruefen(text):
+	text = (text or "").strip()
+	return text if len(text) >= 16 and text.replace(".", "").replace("-", "").replace("_", "").isalnum() else ""
+
+
+def schluessel_speichern(text):
+	with open(SCHLUESSEL + ".new", "w") as datei:
+		datei.write(text + "\n")
+	os.chmod(SCHLUESSEL + ".new", 0o600)
+	os.replace(SCHLUESSEL + ".new", SCHLUESSEL)
+
+
+class OrtWahl:
+	"""Asks for a place: keyboard, search, choice. Used by the settings and by the assistant; self.ort_fertig(name or "") is called at the end."""
+
+	def ort_fragen(self):
+		self.session.openWithCallback(self.ort_getippt, VirtualKeyBoard, title=t("Place, for example Stuttgart"), text="")
+
+	def ort_getippt(self, text):
+		text = (text or "").strip()
+		if len(text) < 2:
+			return self.ort_fertig("")
+		im_hintergrund(lambda: orte_suchen(text), self.ort_gefunden)
+
+	def ort_gefunden(self, treffer):
+		if isinstance(treffer, Exception):
+			print("[Lumen] place", type(treffer).__name__)
+			self.session.open(MessageBox, t("The search did not answer. Check the internet connection."), MessageBox.TYPE_ERROR, timeout=8)
+			return self.ort_fertig("")
+		if not treffer:
+			self.session.open(MessageBox, t("No place found."), MessageBox.TYPE_INFO, timeout=6)
+			return self.ort_fertig("")
+		self.session.openWithCallback(self.ort_gewaehlt, ChoiceBox, title=t("Which place?"), list=treffer)
+
+	def ort_gewaehlt(self, punkt):
+		if not punkt:
+			return self.ort_fertig("")
+		try:
+			ort_speichern(punkt[1])
+		except OSError as fehler:
+			print("[Lumen] place", type(fehler).__name__)
+			return self.ort_fertig("")
+		self.ort_fertig(punkt[1]["name"])
+
+
 def schluessel_gesetzt():
 	try:
 		return len(open(SCHLUESSEL).read().strip()) > 10
@@ -193,7 +314,77 @@ def schluessel_gesetzt():
 		return False
 
 
-class LumenSettings(ConfigListScreen, Screen):
+def laufwerke(gewaehlt):
+	"""Choices for the poster store, each saying what it is and how much is free: automatic (with the drive it picks now),
+	the box's own flash, memory only, then every writable drive. A spinning hard disk is not touched: no free space for it."""
+	funde = []
+	try:
+		with open("/proc/mounts", encoding="utf-8") as datei:
+			for zeile in datei:
+				geraet, ort, art, rechte = zeile.split()[:4]
+				ort = ort.replace("\\040", " ")
+				if not geraet.startswith("/dev/") or not (ort.startswith("/media/") or ort == "/data") or art in ("iso9660", "udf", "squashfs") or "rw" not in rechte.split(",") or ort in [f[0] for f in funde]:
+					continue
+				name = os.path.basename(os.path.realpath(geraet))
+				stamm = re.sub(r"p?\d+$", "", name) if name.startswith(("nvme", "mmcblk")) else name.rstrip("0123456789")
+
+				def lies(was, stamm=stamm):
+					try:
+						with open("/sys/block/%s/%s" % (stamm, was)) as f:
+							return f.read().strip()
+					except OSError:
+						return ""
+				dreht = lies("queue/rotational") == "1"
+				am_usb = "/usb" in os.path.realpath("/sys/block/" + stamm)
+				if ort == "/data":
+					art_name = t("Internal memory")
+				elif dreht:
+					art_name = t("USB hard disk") if am_usb else t("Hard disk")
+				elif name.startswith("mmcblk"):
+					art_name = t("SD card")
+				elif name.startswith("nvme") or not am_usb:
+					art_name = "SSD"
+				else:
+					art_name = t("USB stick") if lies("removable") == "1" else "USB-SSD"
+				frei = -1
+				if not dreht:
+					try:
+						platz = os.statvfs(ort)
+						frei = platz.f_bavail * platz.f_frsize
+					except OSError:
+						pass
+				funde.append((ort, art_name, dreht, frei))
+	except OSError:
+		pass
+
+	def kurz(fund):
+		return "%s %s" % (fund[1], fund[0])
+
+	def zeile(fund):
+		return kurz(fund) + ("  ·  %s %s" % (groesse(fund[3]), t("free")) if fund[3] >= 0 else "  ·  " + t("is woken for every new poster") if fund[2] else "")
+	auto = [f for f in sorted(funde, key=lambda f: (f[0] != "/media/hdd", not f[0].startswith("/media/usb"), f[0])) if not f[2] and f[0] != "/data" and f[3] > 1024 ** 3]
+	daten = any(f[0] == "/data" for f in funde)  # a box with its own data partition: offer that one, not the system flash as well
+	wahl = [("auto", t("Automatic"))] + ([] if daten and gewaehlt != "internal" else [("internal", t("Internal memory"))]) + [("off", t("Memory only"))] + [(f[0], kurz(f)) for f in funde]
+	lang = {"auto": t("Automatic") + ":  " + (zeile(auto[0]) if auto else t("no drive, memory only")),
+		"off": t("Memory only, gone after a restart")}
+	try:
+		platz = os.statvfs("/home/root")
+		lang["internal"] = "%s  ·  %s %s  ·  %s" % (t("Internal memory"), groesse(platz.f_bavail * platz.f_frsize), t("free"), t("at most 100 MB"))
+	except OSError:
+		lang["internal"] = t("Internal memory")
+	for f in funde:
+		lang[f[0]] = zeile(f)
+	if gewaehlt not in [w[0] for w in wahl]:
+		wahl.append((gewaehlt, gewaehlt))
+		lang[gewaehlt] = "%s  (%s)" % (gewaehlt, t("not connected"))
+	return wahl, lang
+
+
+def groesse(byte):
+	return "%d GB" % (byte // 1024 ** 3) if byte >= 10 * 1024 ** 3 else "%.1f GB" % (byte / 1024 ** 3) if byte >= 1024 ** 3 else "%d MB" % (byte // 1024 ** 2)
+
+
+class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 	skin = """
 	<screen name="LumenSettings" position="center,center" size="2400,1080" resolution="2560,1440" title="Lumen" flags="wfNoBorder" backgroundColor="#00101117">
 		<eLabel position="0,0" size="2400,1080" backgroundColor="#00191b24" cornerRadius="30" zPosition="-2" />
@@ -219,6 +410,7 @@ class LumenSettings(ConfigListScreen, Screen):
 		self.setTitle(t("Lumen settings") + "  " + optionen.version())
 		wahl = optionen.lesen()
 		A = t("Standard")
+		ablagen, self.ablage_text = laufwerke(wahl.get("posters", "auto"))
 		self.felder = [
 			("colour", t("Colour"), ConfigSelection(default=wahl["colour"], choices=[("amber", t("Amber")), ("blue", t("Blue")), ("mint", t("Mint")), ("violet", t("Violet"))])),
 			("glass", t("Glass"), ConfigSelection(default=wahl["glass"], choices=[("light", t("Light")), ("medium", t("Medium")), ("strong", t("Opaque"))])),
@@ -232,6 +424,7 @@ class LumenSettings(ConfigListScreen, Screen):
 			("badges", t("Picture and sound marks"), ConfigSelection(default=wahl["badges"], choices=[("icons", t("Symbols")), ("pills", t("Text pills"))])),
 			("rating", t("Rating and age at the title"), ConfigYesNo(default=wahl["rating"])),
 			("updates", t("Look for updates by itself"), ConfigYesNo(default=wahl["updates"])),
+			("posters", t("Poster storage"), ConfigSelection(default=wahl.get("posters", "auto"), choices=ablagen)),
 		]
 		ConfigListScreen.__init__(self, [getConfigListEntry(name, feld) for _, name, feld in self.felder], session=session)
 		self["key_red"] = StaticText(t("Close"))
@@ -266,6 +459,12 @@ class LumenSettings(ConfigListScreen, Screen):
 				self["preview"].show()
 			else:
 				self["preview"].hide()
+			if art == "posters":  # say where the posters go: kind of drive, path, free space
+				self["status"].setText(self.ablage_text.get(wert, wert))
+				self.bei_ablage = True
+			elif getattr(self, "bei_ablage", False):
+				self.bei_ablage = False
+				self.zeigen()
 		except Exception as fehler:
 			print("[Lumen] preview", type(fehler).__name__)
 
@@ -292,7 +491,11 @@ class LumenSettings(ConfigListScreen, Screen):
 		if wahl == optionen.lesen() and os.path.exists(optionen.DATEI):
 			self.close()
 			return
+		alt = optionen.lesen()
 		optionen.schreiben(wahl)
+		if os.path.exists(LUMEN + "skin_base.lumen.xml") and all(wahl[k] == alt.get(k) for k in wahl if k not in optionen.OHNE_BAU):
+			self.close()  # only the update search or the poster store changed: nothing to build
+			return
 		self.laeuft = True
 		self.zeigen(t("Applying, this takes about a minute ..."))
 		self.ausgabe = []
@@ -331,13 +534,9 @@ class LumenSettings(ConfigListScreen, Screen):
 		self.session.openWithCallback(self.tmdb_fertig, VirtualKeyBoard, title=titel, text=self.verdeckt)
 
 	def tmdb_fertig(self, text):
-		text = (text or "").strip()
-		if text == getattr(self, "verdeckt", "") or len(text) < 16 or not text.replace(".", "").replace("-", "").replace("_", "").isalnum():
+		if (text or "").strip() == getattr(self, "verdeckt", "") or not schluessel_pruefen(text):
 			return
-		with open(SCHLUESSEL + ".new", "w") as datei:
-			datei.write(text + "\n")
-		os.chmod(SCHLUESSEL + ".new", 0o600)
-		os.replace(SCHLUESSEL + ".new", SCHLUESSEL)
+		schluessel_speichern(schluessel_pruefen(text))
 		self.vergessen(still=True)
 		self.zeigen()
 
@@ -350,16 +549,22 @@ class LumenSettings(ConfigListScreen, Screen):
 	def mehr(self):
 		if self.laeuft:
 			return
-		punkte = [(t("Tonight at 20:15"), "abend"), (t("Setup assistant"), "assistent"), (t("TMDB key"), "tmdb"), (t("Search again for posters not found"), "poster"), (t("Back up the settings now"), "sichern")]
+		punkte = [(t("Tonight at 20:15"), "abend"), (t("Setup assistant"), "assistent"), (t("Weather place") + ((":  " + ort_gesetzt()) if ort_gesetzt() else ""), "wetter"), (t("TMDB key"), "tmdb"), (t("Search again for posters not found"), "poster"), (t("Back up the settings now"), "sichern")]
 		if optionen.laufwerk() and os.path.isfile(optionen.laufwerk() + "lumen.json"):
 			punkte.append((t("Load the backed-up settings"), "laden"))
 		if schluessel_gesetzt():
 			punkte.append((t("Remove the TMDB key"), "ohne"))
 		self.session.openWithCallback(self.gewaehlt, ChoiceBox, title=t("More"), list=punkte)
 
+	def ort_fertig(self, name):
+		if name:
+			self.zeigen(t("Weather for %s") % name)
+
 	def gewaehlt(self, punkt):
 		if not punkt:
 			return
+		if punkt[1] == "wetter":
+			return self.ort_fragen()
 		if punkt[1] == "abend":
 			heute_abend(self.session)
 		elif punkt[1] == "assistent":  # it reads the saved settings, so leave these first
@@ -431,7 +636,60 @@ def nach_start(neu):
 	Notifications.AddNotificationWithCallback(lambda ja: ja and installieren(), MessageBox, t("Lumen %s is available, you have %s. Install it now? The interface restarts.") % (neu, alt), MessageBox.TYPE_YESNO, timeout=60)
 
 
+def fortschritt_ruhig():
+	"""OpenATV resizes and moves its progress window for every text. With Lumen's larger window that is a visible jump.
+	The window is tall enough for three lines, so under Lumen only the text changes."""
+	try:
+		from Components.config import config
+		if not config.skin.primary_skin.value.startswith("Lumen/"):
+			return
+		from Screens.Processing import ProcessingScreen
+
+		def nur_text(self, description):
+			self["description"].setText(description)
+			self.description = description
+		ProcessingScreen.setDescription = nur_text
+	except Exception as fehler:
+		print("[Lumen] progress window", type(fehler).__name__)
+
+
+def schnellstart_bilder():
+	"""The quick launch menu takes its symbols from OpenATV's own folder /usr/share/enigma2/icons, not from the skin.
+	Under Lumen it gets the skin's symbols of the same name instead, where the skin has one. No file of OpenATV is touched."""
+	try:
+		from Components.config import config
+		if not config.skin.primary_skin.value.startswith("Lumen/"):
+			return
+		import Screens.QuickMenu as menue
+		original = menue.resolveFilename
+
+		def aus_dem_skin(scope, base="", *args, **kwargs):
+			if isinstance(base, str) and base.startswith("icons/") and os.path.isfile(LUMEN + "graphics/lists/" + base[6:]):
+				return LUMEN + "graphics/lists/" + base[6:]
+			return original(scope, base, *args, **kwargs)
+		menue.resolveFilename = aus_dem_skin
+	except Exception as fehler:
+		print("[Lumen] quick launch menu", type(fehler).__name__)
+
+
+def ohne_skin_setup():
+	"""OpenATV's AtileHD plugin adds "Setup - <skin>" with "Enable <skin> pro" to the system menu for every skin it does not
+	know. Lumen has no such parts, so the entry does nothing. Under Lumen the skin joins the plugin's own list of exceptions."""
+	try:
+		from Components.config import config
+		if not config.skin.primary_skin.value.startswith("Lumen/"):
+			return
+		from Plugins.Extensions.AtileHD.plugin import atileHelper
+		atileHelper.EXCLUDED_SKINS = set(atileHelper.EXCLUDED_SKINS) | {config.skin.primary_skin.value}
+	except Exception as fehler:
+		print("[Lumen] skin setup entry", type(fehler).__name__)
+
+
 def autostart(reason, session=None, **kwargs):
+	if reason == 0 and session is not None:
+		fortschritt_ruhig()
+		schnellstart_bilder()
+		ohne_skin_setup()
 	if reason == 0 and session is not None and os.path.exists(ERSTMALS):  # once after the first installation
 		try:
 			os.remove(ERSTMALS)

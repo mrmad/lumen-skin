@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.4.1 (2026-12-22)
+
+### New
+
+- Setup assistant: a page for the weather place. Type the name, pick from the hits, done. Without it the place still comes from the OpenATV weather setting. Also under More in the settings
+- Setup assistant: the TMDB key can be entered on the posters page. It stays optional
+
+### Changed
+
+- **Menu symbols:** all menus have new symbols in one style, CPU Control included: a fine line, in the lists and in the large tile. They come from the Solar Icon Set by 480 Design (CC BY 4.0) and ship as a small font; MetrixHD's symbol font is not touched
+- **Quick launch menu:** its ten symbols are drawn in the same style as the menus
+- **Feed status light** in the software management: redrawn as a fine capsule with three rings, the active one filled and glowing
+- Temperature in the infobar: symbol from the same set as the menus
+- Menu symbol for the Bluetooth setup
+- Posters made from a wide picture (ARD, ZDF): the blurred lower part is a little see-through, so the glass panel behind it shows
+- Reception bar: a channel that is marked as scrambled but plays anyway shows resolution and sound after "Not descrambled"
+- Network bar: without a local status service the public address, its provider and its place are asked from ipinfo.io (fallback for the address: api.ipify.org, icanhazip.com), in the background and at most every ten minutes. A VPN on the router shows up that way. Before, only the address in the home network was shown
+
+### Fixed
+
+- **Sleeping hard disk:** opening the menu, the infobar or the EPG no longer wakes a hard disk. Lumen kept its posters on the first drive below /media and looked there for pictures from xtraEvent. By default spinning disks are now left alone; USB sticks, SD cards and SSDs are used as before. New in the Lumen settings: "Poster storage", with automatic, internal memory, memory only, or a drive of your choice. Each drive is named by its kind (SSD, USB stick, SD card, hard disk) and the status line shows the path and the free space
+- Questions and selection lists: the text sits in the middle of the selection bar, not at its top
+- The menu entry "Setup - Lumen" with "Enable Lumen pro" is gone. OpenATV adds it for every skin it does not know, and for Lumen it did nothing
+- Software update and package lists: the bluish divider line under each row is gone
+- With blue, mint or violet the yellow key turned into the accent colour and the red one was tinted. Colour keys keep their colour now
+- Plugin browser: during and after an installation the list and the messages were left mostly unpainted. The progress window, the mark for a key without function and the subservice bar no longer carry their round corners on the window itself, which OpenATV handles badly
+- Reception bar: "Viaccess 0500" and other long system names were cut off
+- On-screen keyboard: the marked key hid its own character behind the accent colour
+- Boot logo: distorted on receivers without a Vu+ chip, such as the Dreambox One. They get a standard MPEG-2 version in 1920x1080 now
+- Colour keys: a long label such as "Systeminformationen" ran into the next key. It is set smaller now and ends before the next dot
+- The mark for a key without function showed the TV picture at its four corners when it appeared above a menu
+- Network bar: an idle kernel device such as tunl0 on Dreambox receivers was shown as an active VPN
+
 ## 1.4 (2026-12-22)
 
 ### New

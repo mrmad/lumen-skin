@@ -52,7 +52,7 @@ VORLAGEN = {
 				}
 			</convert>
 		</widget>''',
-	"CONTEXTMENU2_template-1": KONTEXT + '<widget name="menu" position="80,188" size="1128,1120" font="LText;40" itemHeight="80" padding="40,0" foregroundColor="lText" backgroundColor="lGlassList" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="1" zPosition="1" />',
+	"CONTEXTMENU2_template-1": KONTEXT + '<widget name="menu" position="80,188" size="1128,1120" font="LText;40" valign="center" itemHeight="80" padding="40,0" foregroundColor="lText" backgroundColor="lGlassList" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="1" zPosition="1" />',
 	"T_Img_Logo_305": '<eLabel position="1264,56" size="328,328" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" conditional="Image" /><widget name="Image" position="1308,100" size="240,240" font="MetrixLogos;180" noWrap="1" transparent="1" foregroundColor="lAccent" backgroundColor="lGlassList" valign="center" halign="center" alphatest="blend" scale="1" conditional="Image" />',
 	"T_Desc_810": '<widget name="description" position="1648,784" size="784,432" font="LText;40" conditional="description" foregroundColor="lText" backgroundColor="layer-b-background" halign="left" valign="top" transparent="1" />',
 }
@@ -66,6 +66,8 @@ def listenfarben(e, meldung=False):
 	if e.get("backgroundColorSelected") is None and e.get("itemHeight") is None and e.get("render") != "Listbox":
 		return
 	e.set("itemCornerRadiusSelected", "24")
+	if e.get("name") and e.get("name") != "config" and e.get("itemHeight") and e.get("valign") is None and e.get("verticalAlignment") is None:
+		e.set("valign", "center")  # plain lists draw their text at the top of the row otherwise
 	if not (e.get("backgroundColorSelected") or "").startswith(("layer-", "menu", "lWhite")):
 		return
 	# selection like the channel list: the colour gradient, light text on it
@@ -231,6 +233,15 @@ def umbauen(quelle, ziel):
 					if c.text and "pos = (10, 52), size = (1180, 42)" in c.text:
 						c.text = c.text.replace("pos = (10, 52), size = (1180, 42)", "pos = (10, 52), size = (1180, 48)").replace('gFont("Regular",32)', 'gFont("Regular",30)')
 			anzahl += 1
+	# Colour keys in the bottom bar: the label of one key reached under the dot of the next, so a long text
+	# such as "Systeminformationen" ran into it. Red, green and yellow end before the next dot now, and a
+	# text that is still too long is set smaller instead of being cut.
+	for baum in baeume.values():
+		for w in baum.getroot().iter("widget"):
+			if (w.get("source") or w.get("name") or "") in ("key_red", "key_green", "key_yellow", "key_blue") and w.get("size") == "340,60" and w.get("position") in ("140,1276", "506,1276", "872,1276", "1238,1276"):
+				if w.get("position") != "1238,1276":
+					w.set("size", "290,60")
+				w.set("fontScale", "size;-12")
 	for teil, baum in baeume.items():  # written only now: a screen may change a panel of another file
 		text = ET.tostring(baum.getroot(), encoding="unicode")
 		text = re.sub(r"MetrixHD/(icons|buttons)/", r"Lumen/\1/", text)  # the large images are there, even after an update of MetrixHD

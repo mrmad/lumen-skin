@@ -1,5 +1,6 @@
-# Lumen: setup assistant. Six pages: welcome, colour, infobar, channel list, posters, overview.
-# Nothing changes before the last page: only "Apply" writes /etc/enigma2/lumen.json and builds the skin once.
+# Lumen: setup assistant. Seven pages: welcome, colour, infobar, channel list, weather, posters, overview.
+# The look changes only on the last page: "Apply" writes /etc/enigma2/lumen.json and builds the skin once.
+# The weather place and the TMDB key need no build and are saved as soon as they are entered. Both are optional.
 # Everything else stays at its default and is found in the settings. Green or OK goes on, red goes back,
 # EXIT leaves without a change. Opens once after the first installation, later under "More" in the settings.
 import os
@@ -14,9 +15,11 @@ from Screens.Screen import Screen
 from Screens.Standby import TryQuitMainloop
 from Tools.LoadPixmap import LoadPixmap
 
-from .plugin import BILDER, LUMEN, optionen, t
+from Screens.VirtualKeyBoard import VirtualKeyBoard
 
-OHNE_WAHL = {"welcome": "channellist_A.jpg", "poster": "secondinfobar_B.jpg"}
+from .plugin import BILDER, LUMEN, OrtWahl, optionen, ort_gesetzt, schluessel_gesetzt, schluessel_pruefen, schluessel_speichern, t
+
+OHNE_WAHL = {"welcome": "channellist_A.jpg", "weather": "infobar_A.jpg", "poster": "secondinfobar_B.jpg"}
 
 
 def seiten():
@@ -30,14 +33,16 @@ def seiten():
 			[("A", a), ("B", t("Compact, one bar")), ("C", t("With poster and short text"))]),
 		("channellist", t("Channel list"), t("What stands to the right of the channels."),
 			[("A", a), ("B", t("Without poster")), ("C", t("Only the list"))]),
-		("poster", t("Posters"), t("Lumen finds posters for series and for the public channels by itself. Films need a free TMDB key. You enter it later under Extensions › Lumen › More."),
-			[("next", t("Continue"))]),
+		("weather", t("Weather"), t("For which place should Lumen show the weather? Without a place the weather stays empty, unless one is set in the OpenATV weather."),
+			[("next", t("Keep %s") % ort_gesetzt()), ("set", t("Enter the place"))] if ort_gesetzt() else [("set", t("Enter the place")), ("next", t("Continue without a place"))]),
+		("poster", t("Posters"), t("Lumen finds posters for series and the public channels by itself. A free key from themoviedb.org adds films and ratings. It is optional."),
+			[("next", t("Keep the key that is set") if schluessel_gesetzt() else t("Continue without a key")), ("set", t("Enter a TMDB key"))]),
 		("summary", t("Overview"), t("Lumen is now built once with your choice, that takes about a minute. Then the interface restarts."),
 			[("apply", t("Apply and build"))]),
 	]
 
 
-class LumenWizard(Screen):
+class LumenWizard(OrtWahl, Screen):
 	# the screen itself is in the skin (LumenWizard); this is only for a skin without it
 	skin = """
 	<screen name="LumenWizard" position="center,center" size="1600,900" title="Lumen">
@@ -73,8 +78,15 @@ class LumenWizard(Screen):
 		self["list"].onSelectionChanged.append(self.vorschau)
 		self.onLayoutFinish.append(self.zeigen)
 
+	def unveraendert(self):
+		return self.wahl == optionen.lesen() and os.path.exists(optionen.DATEI)
+
 	def zeigen(self):
 		art, titel, text, punkte = self.seiten[self.nr]
+		fertig = art == "summary" and self.unveraendert()
+		if fertig:  # nothing to build: say so instead of closing without a word
+			text = t("Your choice matches what is already built. Nothing has to be built, the weather place and the key are saved.")
+			punkte = [("apply", t("Done"))]
 		self["headline"].setText(titel)
 		self["step"].setText("%d / %d" % (self.nr + 1, len(self.seiten)))
 		self["text"].setText(text)
@@ -83,7 +95,7 @@ class LumenWizard(Screen):
 		werte = [wert for wert, _ in punkte]
 		self["list"].moveToIndex(werte.index(self.wahl[art]) if self.wahl.get(art) in werte else 0)
 		self["key_red"].setText(t("Later") if self.nr == 0 else t("Back"))
-		self["key_green"].setText(t("Start") if self.nr == 0 else t("Apply") if art == "summary" else t("Continue"))
+		self["key_green"].setText(t("Start") if self.nr == 0 else t("Done") if fertig else t("Apply") if art == "summary" else t("Continue"))
 		self["hint"].setText(self.uebersicht() if art == "summary" else "")
 		self.vorschau()
 
@@ -93,6 +105,8 @@ class LumenWizard(Screen):
 			namen = dict(punkte)
 			if art in self.wahl and self.wahl[art] in namen:
 				zeilen.append("%s:  %s" % (titel, namen[self.wahl[art]]))
+		zeilen.append("%s:  %s" % (t("Weather"), ort_gesetzt() or "–"))
+		zeilen.append("%s:  %s" % (t("TMDB key"), t("set") if schluessel_gesetzt() else "–"))
 		return "\n".join(zeilen)
 
 	def vorschau(self):
@@ -123,6 +137,10 @@ class LumenWizard(Screen):
 		wert = jetzt[1] if jetzt else None
 		if art == "welcome" and wert == "skip":
 			self.close()
+		elif art == "weather" and wert == "set":
+			self.ort_fragen()
+		elif art == "poster" and wert == "set":
+			self.session.openWithCallback(self.schluessel_getippt, VirtualKeyBoard, title=t("Key from themoviedb.org (API key v3)"), text="")
 		elif art == "summary":
 			self.anwenden()
 		else:
@@ -130,6 +148,31 @@ class LumenWizard(Screen):
 				self.wahl[art] = wert
 			self.nr += 1
 			self.zeigen()
+
+	def nach_eingabe(self, meldung):
+		# the page is built again so that its entries name the new state, then the next page follows
+		nr = self.nr
+		self.seiten = seiten()
+		self.nr = nr + 1
+		self.zeigen()
+		self["status"].setText(meldung)
+
+	def ort_fertig(self, name):
+		if name:
+			self.nach_eingabe(t("Weather for %s") % name)
+
+	def schluessel_getippt(self, text):
+		if text is None or not text.strip():
+			return
+		if not schluessel_pruefen(text):
+			self["status"].setText(t("That does not look like a TMDB key. Nothing was saved."))
+			return
+		try:
+			schluessel_speichern(schluessel_pruefen(text))
+		except OSError as fehler:
+			print("[Lumen] assistant", type(fehler).__name__)
+			return
+		self.nach_eingabe(t("TMDB key saved."))
 
 	def zurueck(self):
 		if self.laeuft:
@@ -145,8 +188,8 @@ class LumenWizard(Screen):
 			self.close()
 
 	def anwenden(self):
-		if self.wahl == optionen.lesen() and os.path.exists(optionen.DATEI):
-			self.close()  # nothing chosen that differs: no build, no restart
+		if self.unveraendert():
+			self.close()  # nothing chosen that differs: no build, no restart (the page says so)
 			return
 		optionen.schreiben(self.wahl)
 		self.laeuft = True

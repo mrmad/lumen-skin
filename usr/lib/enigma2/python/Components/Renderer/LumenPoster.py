@@ -46,6 +46,9 @@ PLATZ = 24 * 1024 * 1024  # maximum size of all images in memory
 ABLAGE = "/lumen-skin/images/"  # folder on the hard disk or USB stick
 ABLAGE_PLATZ = 500 * 1024 * 1024  # maximum size of all images there
 ABLAGE_FREI = 1024 * 1024 * 1024  # this much must stay free on the drive
+ABLAGE_INTERN = "/home/root"  # the box's own flash, for boxes without a drive: smaller store, less free space asked
+ABLAGE_PLATZ_INTERN = 100 * 1024 * 1024
+ABLAGE_FREI_INTERN = 300 * 1024 * 1024
 ABLAGE_TAGE = 60  # after that the search starts again
 NOCHMAL = 600  # seconds until the next try after a network error
 GEMERKT = "found.json"  # next to the images on the drive: search results
@@ -85,14 +88,65 @@ def bild_laden(adresse):
 	return daten
 
 
+platte = {"zeit": 0, "wahl": "auto"}
+
+
+def ablage_wahl():
+	"""Where the user wants the poster store (Lumen settings): "auto", "off", "internal" or a mount point. Read again every minute."""
+	if time() - platte["zeit"] > 60:
+		platte["zeit"] = time()
+		try:
+			with open("/etc/enigma2/lumen.json", encoding="utf-8") as datei:
+				wert = json.load(datei).get("posters", "auto")
+			platte["wahl"] = wert if isinstance(wert, str) and (wert in ("auto", "off", "internal", "/data") or wert.startswith("/media/")) else "auto"
+		except (OSError, ValueError):
+			platte["wahl"] = "auto"
+	return platte["wahl"]
+
+
+def dreht(geraet):
+	"""True for a drive with spinning platters. Asked from /sys, which does not wake the drive. Unknown counts as spinning."""
+	name = os.path.basename(os.path.realpath(geraet)) if geraet.startswith("/dev/") else ""
+	stamm = re.sub(r"p?\d+$", "", name) if re.match(r"(nvme|mmcblk)", name) else name.rstrip("0123456789")
+	try:
+		with open("/sys/block/%s/queue/rotational" % stamm) as datei:
+			return datei.read().strip() != "0"
+	except OSError:
+		return not name.startswith(("mmcblk", "nvme"))
+
+
+def laufwerk(pfad):
+	"""Device and mount point a path lies on, from /proc/mounts (longest mount point that fits). Reads no drive."""
+	bestes = ("", "")
+	try:
+		with open("/proc/mounts", encoding="utf-8") as datei:
+			for zeile in datei:
+				geraet, ort = zeile.split()[:2]
+				ort = ort.replace("\\040", " ")
+				if (pfad == ort or pfad.startswith(ort.rstrip("/") + "/")) and len(ort) > len(bestes[1]):
+					bestes = (geraet, ort)
+	except OSError:
+		pass
+	return bestes
+
+
 def ablage():
-	"""Image folder on the first writable drive below /media, hard disk first. Network drives are ignored."""
+	"""Image folder for the poster store. Automatic: the first writable drive below /media that does not spin (stick, card,
+	SSD); looking at a spinning hard disk would wake it. The user can name a drive instead, or switch the store off."""
+	wahl = ablage_wahl()
+	if wahl == "off":
+		return ""
+	if wahl == "internal":
+		platz = os.statvfs(ABLAGE_INTERN)
+		return ABLAGE_INTERN + ABLAGE if platz.f_bavail * platz.f_frsize > ABLAGE_FREI_INTERN else ""
 	orte = []
 	with open("/proc/mounts", encoding="utf-8") as datei:
 		for zeile in datei:
 			geraet, ort, art, rechte = zeile.split()[:4]
-			if geraet.startswith("/dev/") and ort.startswith("/media/") and art not in ("iso9660", "udf", "squashfs") and "rw" in rechte.split(","):
-				orte.append(ort.replace("\\040", " "))
+			ort = ort.replace("\\040", " ")
+			if geraet.startswith("/dev/") and (ort.startswith("/media/") or ort == "/data") and art not in ("iso9660", "udf", "squashfs") and "rw" in rechte.split(","):
+				if ort == wahl or wahl == "auto" and not dreht(geraet):
+					orte.append(ort)
 	for ort in sorted(orte, key=lambda o: (o != "/media/hdd", not o.startswith("/media/usb"), o)):
 		platz = os.statvfs(ort)
 		if platz.f_bavail * platz.f_frsize > ABLAGE_FREI:
@@ -124,7 +178,7 @@ def in_ablage(ziel):
 		if stand["abgelegt"] % 50 == 0:  # do not read the whole folder for every image
 			alte = sorted((os.path.getmtime(ordner + n), os.path.getsize(ordner + n), ordner + n) for n in os.listdir(ordner) if n.endswith((".png", ".new")))
 			belegt = sum(a[1] for a in alte)
-			while alte and (belegt > ABLAGE_PLATZ or alte[0][0] < time() - ABLAGE_TAGE * 86400):
+			while alte and (belegt > (ABLAGE_PLATZ_INTERN if ordner.startswith(ABLAGE_INTERN) else ABLAGE_PLATZ) or alte[0][0] < time() - ABLAGE_TAGE * 86400):
 				belegt -= alte[0][1]
 				os.remove(alte.pop(0)[2])
 		stand["abgelegt"] += 1
@@ -338,6 +392,7 @@ def ard(titel, beginn):
 	return next((x[2] for x in programm[tag] if gesucht in x[1][:2]), "")
 
 
+STANDBILD_DECKUNG = 150  # of 255: how solid the blurred lower part of a poster made from a wide image is
 XTRA_ORDNER = {"poster": 0, "backdrop": 1}
 xtra = {"zeit": 0, "bilder": ({}, {})}
 
@@ -356,6 +411,10 @@ def xtra_bilder():
 	except OSError:
 		pass
 	bilder = ({}, {})
+	geraet, punkt = laufwerk(ort.rstrip("/") or "/")
+	if geraet.startswith("/dev/") and dreht(geraet) and ablage_wahl() != punkt:
+		xtra["bilder"] = bilder  # on a spinning disk: reading the folder would wake it
+		return bilder
 	for wurzel in (ort.rstrip("/") + "/xtraEvent/", ort.rstrip("/") + "/"):
 		for ordner, nr in XTRA_ORDNER.items():
 			try:
@@ -513,9 +572,10 @@ def karte(titel, text, breite, hoehe, mit_titel):
 
 
 def standbild(daten, titel, breite, hoehe):
-	"""Turns a wide image into a poster: image in full width, the same one blurred behind it, the title below."""
+	"""Turns a wide image into a poster: image in full width, the same one blurred behind it, the title below.
+	The blurred part is a little see-through, so the glass panel behind the poster shows."""
 	from io import BytesIO
-	from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+	from PIL import Image, ImageChops, ImageEnhance, ImageFilter, ImageOps
 	quelle = Image.open(BytesIO(daten)).convert("RGB")
 	if quelle.width <= quelle.height * 1.1:
 		return quelle
@@ -526,7 +586,12 @@ def standbild(daten, titel, breite, hoehe):
 	saeule = Image.new("L", (1, hoch))
 	saeule.putdata([255 if y < hoch * 3 // 4 else int(255 * (hoch - 1 - y) / (hoch / 4)) for y in range(hoch)])
 	bild.paste(oben, (0, 0), saeule.resize((breite, hoch)))
+	ohne = bild.copy()
 	beschriften(bild, titel, "")
+	schrift = ImageChops.difference(bild, ohne).convert("L").point(lambda p: 255 if p > 20 else 0)  # the title stays solid
+	durch = Image.new("L", (1, hoehe))
+	durch.putdata([255 if y < hoch * 3 // 4 else max(STANDBILD_DECKUNG, 255 - int((255 - STANDBILD_DECKUNG) * (y - hoch * 3 // 4) / (hoch / 4))) for y in range(hoehe)])
+	bild.putalpha(ImageChops.lighter(durch.resize((breite, hoehe)), schrift))
 	return bild
 
 
@@ -537,6 +602,9 @@ def ablegen(daten, ziel, breite, hoehe, radius, verlauf=0, dunkel=0):
 	maske = Image.new("L", (breite * 4, hoehe * 4), 0)
 	ImageDraw.Draw(maske).rounded_rectangle((0, 0, breite * 4 - 1, hoehe * 4 - 1), radius * 4, fill=255)
 	maske = maske.resize((breite, hoehe), Image.LANCZOS)
+	if bild.mode == "RGBA":  # a poster made from a wide image brings its own see-through part
+		maske = ImageChops.multiply(maske, bild.getchannel("A"))
+		bild = bild.convert("RGB")
 	if verlauf or dunkel:
 		hell = 255 * (100 - dunkel) // 100
 		saeule = Image.new("L", (1, hoehe))
