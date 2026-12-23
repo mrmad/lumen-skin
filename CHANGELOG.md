@@ -10,13 +10,10 @@
 - More pictures for German programmes: the search of the ARD Mediathek is a further source. It knows the magazines, daily shows and series of ARD, ZDF, arte, 3sat and the regional channels that the film databases miss
 - Channel list with live TV as a choice in the setup assistant and in the Lumen settings ("With live TV"). Lumen sets OpenATV's "Channel Selection Screen" by itself, in both directions
 - CacheFlush has Lumen screens: settings with the memory bar, the memory table and the status note
-
 - Second infobar "With backdrop": the wide image of the running programme fills the right part of the card and fades into it, next is one line
 - Programme details "With backdrop": the image of the programme fills the screen, channel, title and description stand on it
-
 - EPG of one channel "With backdrop": the image of the marked programme fills the screen behind the list
 - Setup assistant: four more pages with a preview picture each, for the progress in the infobar, the second infobar, the programme details and the EPG
-
 - "Load pictures ahead": Lumen fetches the pictures of the coming twelve hours of the current bouquet in the background, every day at a set hour or at once under "More". They land in the poster storage, so they are there when you scroll. Needs a hard disk, SSD or USB stick as poster storage; Lumen refuses it on the flash of the box and says why
 
 ### Changed
