@@ -56,7 +56,7 @@ def infobar_b(s):
 	ist = lambda e, quelle, art: e.get("source") == quelle and art in wandler(e)
 	s.append(ET.fromstring('<eLabel position="64,1196" size="2432,180" backgroundColor="lGlass" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="-2" />'))
 	logo = finde(lambda e: e.get("render") == "Picon")
-	setzen(logo, 104, 1210, 230, 100)
+	setzen(logo, 136, 1210, 166, 100)  # 5:3 like every picon, centred in the 230 px of the column; 230x100 stretched it
 	s.append(logo)
 	nummer = finde(lambda e: ist(e, "session.CurrentService", "Number"))  # channel number under the logo
 	setzen(nummer, 104, 1312, 230, 48)

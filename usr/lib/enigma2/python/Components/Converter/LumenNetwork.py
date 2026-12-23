@@ -36,6 +36,16 @@ def holen():
 	stand["laeuft"] = False
 
 
+PLATZ = 22  # characters the field in the infobar holds at its font size
+
+
+def kurz(name, ort):
+	# Provider first. The place only if both fit the field; a cut-off place helps nobody.
+	name, ort = str(name or "").strip(), str(ort or "").strip()
+	lang = "  ·  ".join(x for x in (name, ort) if x)
+	return lang if len(lang) <= PLATZ else (name or ort)[:PLATZ]
+
+
 def aktiv(name):
 	# Some kernels always carry idle devices such as tunl0. Only a device that is switched on counts.
 	try:
@@ -64,7 +74,7 @@ def auskunft(adresse_alt):
 				adresse, name, ort = lesen(json.load(antwort))
 			socket.inet_aton(str(adresse))
 			if name:
-				return adresse, "  ·  ".join(x for x in (str(name)[:28], str(ort or "")[:24]) if x)
+				return adresse, kurz(name, ort)
 		except Exception:
 			continue
 	return "", ""
@@ -134,7 +144,7 @@ def anzeige(art, daten):
 	if not daten.get("tunnel"):
 		return f"{ROT}{_t('OFF')}"
 	name = aus.get("org", "").partition(" ")[2] or aus.get("org", "")
-	return f"{GRUEN}" + "  ·  ".join(t for t in (name, aus.get("ort", "")) if t)
+	return f"{GRUEN}" + kurz(name, aus.get("ort", ""))
 
 
 class LumenNetwork(Poll, Converter):
