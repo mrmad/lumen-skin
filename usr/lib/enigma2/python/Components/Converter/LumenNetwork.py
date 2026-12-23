@@ -8,7 +8,7 @@ import os
 import socket
 from threading import Thread
 from time import time
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from Components.Converter.Converter import Converter
 from Components.Converter.Poll import Poll
@@ -45,22 +45,37 @@ def aktiv(name):
 		return False
 
 
+def auskunft(adresse_alt):
+	"""Provider and place of the public address. A VPN exit is shared by many, so one service alone is often over its free
+	limit there: three are asked in turn, the first answer counts."""
+	def ipinfo(d):
+		org = str(d.get("org", ""))
+		return d.get("ip"), org.partition(" ")[2] if org.startswith("AS") else org, d.get("city")
+
+	def ipwho(d):
+		return d.get("ip"), (d.get("connection") or {}).get("isp") or (d.get("connection") or {}).get("org"), d.get("city")
+
+	def ipapi(d):
+		return d.get("ip"), d.get("org"), d.get("city")
+
+	for ziel, lesen in ((AUSKUNFT, ipinfo), ("https://ipwho.is/", ipwho), ("https://ipapi.co/json/", ipapi)):
+		try:
+			with urlopen(Request(ziel, headers={"User-Agent": "LumenSkin/1.0 (Enigma2)"}), timeout=6) as antwort:
+				adresse, name, ort = lesen(json.load(antwort))
+			socket.inet_aton(str(adresse))
+			if name:
+				return adresse, "  ·  ".join(x for x in (str(name)[:28], str(ort or "")[:24]) if x)
+		except Exception:
+			continue
+	return "", ""
+
+
 def aussen():
 	# Only without the local status service. Asked again when the tunnel changes, otherwise every ten minutes.
 	jetzt = tunnel()
 	if stand["aussen_tunnel"] == jetzt and time() - stand["aussen_zeit"] < AUSSEN_HALTBAR:
 		return
-	adresse = netz = ""
-	try:
-		with urlopen(AUSKUNFT, timeout=6) as antwort:
-			d = json.load(antwort)
-		socket.inet_aton(str(d.get("ip", "")))
-		adresse = d["ip"]
-		org = str(d.get("org", ""))
-		name = org.partition(" ")[2] if org.startswith("AS") else org
-		netz = "  ·  ".join(x for x in (name[:28], str(d.get("city", ""))[:24]) if x)
-	except Exception:
-		pass
+	adresse, netz = auskunft(stand["aussen"])
 	for ziel in () if adresse else AUSSEN:
 		try:
 			with urlopen(ziel, timeout=6) as antwort:
@@ -70,7 +85,11 @@ def aussen():
 			break
 		except Exception:
 			continue
+	if not netz and adresse and adresse == stand["aussen"]:
+		netz = stand["aussen_netz"]  # same address as before: what was known about it still holds
 	stand["aussen"], stand["aussen_netz"], stand["aussen_zeit"], stand["aussen_tunnel"] = adresse, netz, time(), jetzt
+	if adresse and not netz:
+		stand["aussen_zeit"] = time() - AUSSEN_HALTBAR + 60  # nobody answered: ask again in a minute, not in ten
 
 
 def tunnel():
@@ -106,7 +125,8 @@ def anzeige(art, daten):
 		if tunnel():
 			return f"{GRUEN}{stand['aussen_netz'] or tunnel()}"
 		# no tunnel on the receiver: a VPN on the router is still possible, so the provider of the public address is named plainly
-		return stand["aussen_netz"] or f"{ROT}{_t('OFF')}"
+		# Without an answer about the address nothing is known: that is not "off", so it is not shown in red
+		return stand["aussen_netz"] or (_t("unknown") if stand["aussen"] else f"{ROT}{_t('OFF')}")
 	if not aus.get("ip"):
 		return _t("unknown")
 	if art == "IP":

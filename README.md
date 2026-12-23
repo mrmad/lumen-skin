@@ -8,7 +8,7 @@ In many skins the channel list is a spreadsheet in a bad mood. In Lumen it shows
 
 ## Important
 
-- Built for **OpenATV 8.1** and **2560x1440** only. Developed and tested on one receiver, a Vu+ Uno 4K SE. Reports from other boxes are listed under [Confirmed receivers](#confirmed-receivers).
+- Built for **OpenATV 8.1** and **2560x1440** only. Developed on a Vu+ Uno 4K SE and, since 1.5, also tested on a Dreambox One. Reports from other boxes are listed under [Confirmed receivers](#confirmed-receivers).
 - Not tested on any other image. MetrixHD, which this skin builds on, may only be used with OpenATV.
 - Lower resolutions (1280x720, 1920x1080) are neither supported nor tested. There will be no version for them.
 - OpenATV 8.1 was still a beta when this was made. Make a backup of your settings first.
@@ -19,7 +19,7 @@ Receivers on which Lumen is confirmed to run. Everything else is untested, not r
 
 | Receiver | Image | Lumen | Confirmed by |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.4.1 | my own box, used daily |
+| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.5 | my own box, used daily |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | user report in the forum thread |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | user report in the forum thread |
 | Dreambox One | OpenATV 8.1.0 beta, build of 18 December 2026 | 1.2 | user report in the forum thread |
@@ -37,6 +37,9 @@ Running it on another box? Post the receiver, the image build and the Lumen vers
 - Main menu with weather for today and the next three days, and what is running right now.
 - All OpenATV menus and many plugins in the same look.
 - Own icons and colour buttons, a boot logo, and the same picture when the receiver restarts or shuts down.
+- Views with backdrop: the image of the programme behind the second infobar, the programme details and the EPG of one channel.
+- Pictures also for magazines, news and shows the film databases do not know, taken from the broadcasters of your country.
+- On request the pictures for the next twelve hours are loaded ahead, so they are there when you scroll.
 - A small settings menu: four colours, glass strength and a few views. Few options on purpose. A thousand of them do not make a skin better, only fuller.
 
 ## Screens
@@ -103,6 +106,15 @@ If no picture is found, the receiver draws a title card. The colour depends on t
 
 ![Programmes without a picture](docs/images/title-card.jpg)
 
+### Views with backdrop
+
+New in 1.5 and chosen in the Lumen settings: the image of the programme lies behind the text. The fourth picture shows the progress as a tinted area in the infobar.
+
+| | |
+|---|---|
+| ![Second infobar](docs/images/second-infobar-backdrop.jpg)<br>Second infobar | ![Programme details](docs/images/programme-details-backdrop.jpg)<br>Programme details |
+| ![EPG of one channel](docs/images/epg-backdrop.jpg)<br>EPG of one channel | ![Progress in the infobar](docs/images/infobar-progress.jpg)<br>Progress in the infobar |
+
 ### Menus
 
 The main menu shows the weather for today and the next three days, and next to it the running programme with its poster. Settings, timers, context menus and the quick menu behind the blue button look the same, so you never end up back in the old grey.
@@ -142,7 +154,7 @@ The script checks image and resolution and installs missing packages from the Op
 The [releases page](https://github.com/mrmad/lumen-skin/releases) also has an IPK file. Copy it to `/tmp` on the receiver and run:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.4.1_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.5_all.ipk
 ```
 
 The IPK builds the skin, but does not restart anything and does not switch the skin. Choose Lumen in the skin selection afterwards, then set “Channel Selection Screen” to “List and event details” and “Channel Selection List” to “Picture list with remaining time”. To remove it, choose another skin first and run `opkg remove enigma2-plugin-skins-lumen`.
@@ -156,20 +168,23 @@ Under **Extensions › Lumen** you can choose:
 | Colour | Amber, Blue, Mint, Violet |
 | Glass | Light · Medium · Opaque (how much of the picture shows through the bars) |
 | Infobar | Standard · Compact, one bar · With poster and short text |
-| Second infobar | Standard · With posters for now and next |
-| Programme details | Standard · Text only |
-| EPG of one channel | Standard · Wide list without image · Portrait poster |
-| Channel list | Standard · Without poster · Only the list (the views with live TV stay as they are) |
+| Progress in the infobar | Thin bar · Tinted area · Area and bar |
+| Second infobar | Standard · With posters for now and next · With backdrop |
+| Programme details | Standard · Text only · With backdrop |
+| EPG of one channel | Standard · Wide list without image · Portrait poster · With backdrop |
+| Channel list | Standard · Without poster · Only the list · With live TV |
 | Marked folder | Only the list · With its channels (name, number of channels and what is on in the first ten) |
 | Picons | Free · On a light tile (for dark logos) |
 | Picture and sound marks | Symbols · Text pills |
 | Poster storage | Automatic (stick, card or SSD, never a spinning hard disk) · Internal memory · Memory only · a drive of your choice |
 | Rating and age at the title | Yes / No (rating from the poster search, age rating from the broadcaster) |
 | Look for updates by itself | Yes / No |
+| Use xtraEvent pictures too | Yes / No |
+| Load pictures ahead | Off · every day at an hour of your choice (only with a hard disk, SSD or USB stick as poster storage) |
 
 Every choice shows a real screenshot from the receiver as a preview. Green saves. The skin is then built again on the receiver, which takes about a minute, and the interface restarts. Every build starts from the files that came with the skin, so you can always go back to Standard and Amber. The choices are kept in `/etc/enigma2/lumen.json` and survive updates. Recolouring the images needs `python3-pillow`; without it only the texts and lines change colour.
 
-Yellow enters the TMDB key (see below). Blue offers a search for a new version and a fresh search for posters that were not found.
+Yellow looks for a new version. Blue opens **More**: Tonight at 20:15, the setup assistant, loading the pictures now, the weather place, the keys for TMDB and TheTVDB, a fresh search for posters that were not found, and saving or loading your settings.
 
 Blue also opens **Tonight at 20:15**: the programmes of your first TV favourites at 20:15 as a wall of posters, yellow switches to what runs now, OK switches to the channel. It is also in the plugin list and in the menu of the Info key.
 
@@ -177,7 +192,7 @@ Blue also opens **Tonight at 20:15**: the programmes of your first TV favourites
 
 For a programme that has not started yet, OK offers three things: switch now, be reminded at its start, or record it. The three best rated programmes of the evening carry a mark, and blue puts the best rated first.
 
-**Setup assistant.** After a first installation with the install command, a short assistant opens once: colour, infobar and channel list, each with its real screenshot, then one build. Later you find it under Blue in the settings. It also asks for the weather place and, if you like, a TMDB key. Both are optional.
+**Setup assistant.** After a first installation with the install command, a short assistant opens once: colour, infobar and channel list, each with its real screenshot, then one build. Later you find it under Blue in the settings. It also asks for the weather place and, if you like, a TMDB key. Both are optional. Since 1.5 it also covers the progress in the infobar, the second infobar, the programme details and the EPG, and after a first installation the new views with backdrop are picked in advance.
 
 ![Setup assistant](docs/images/assistant.jpg)
 
@@ -205,12 +220,16 @@ No extra plugin is needed, the search is part of the skin. Where the images come
 | TVmaze | nothing | series |
 | ARD programme guide | nothing | German public channels (list below) |
 | TMDB | a free key from themoviedb.org | films and series, more hits |
+| TheTVDB | your own key from thetvdb.com | daily shows, magazines and series TMDB does not know |
+| Broadcasters and national listings | nothing | the channels' own shows: fernsehserien.de (German, Austrian and Swiss television), SRF, RTS and RSI, RaiPlay and Mediaset Infinity, BBC, RTVE |
 
 Without a key you get images for series and the public channels; for films and everything else a title card in the colour of the genre appears. You can enter the key under Extensions › Lumen › yellow, or put the key or read access token into a file:
 
 ```sh
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
 ```
+
+The key for TheTVDB is optional and is entered under Extensions › Lumen › More, or the same way in `/etc/enigma2/lumen_tvdb.txt`. Which national source is asked depends on the language of the programme description. Only the exact title counts, and a picture that carries the logo of a show is never cut: in a poster it stands whole on top of the title card.
 
 Only programme titles are sent to the service, never the channel. If you stay on a channel in the channel list for about a second, the images for up to seven channels around it are loaded too, so their current programme titles are sent as well. If a hard disk or USB stick with at least 1 GB of free space is connected, found images are saved there in the folder `lumen-skin` (up to 500 MB, for 60 days) and survive a reboot. The same folder keeps the results of the search, hits for 30 days and misses for 3 days, so the same title is not searched again and again. Without a drive they stay in memory only. While the search is running you see a placeholder. For German public channels (Das Erste, regional channels, arte, 3sat, KiKA, phoenix, ZDFneo, ZDFinfo) the pictures come from the ARD programme guide, loaded once per day. This needs `python3-pillow`.
 
@@ -251,3 +270,5 @@ The skin follows the language set in OpenATV: English, German, Italian, Spanish,
 For many years I have benefited from what others built for these receivers. Lumen is a tiny contribution back.
 
 Own files: MIT licence, see [LICENSE](LICENSE). Fonts: Sora and Hanken Grotesk, SIL Open Font License. Menu symbols: Solar Icon Set by 480 Design, CC BY 4.0. This repository contains no MetrixHD files. They are read on your receiver and converted there. MetrixHD is by iMaxxx and the openATV Team, details in [NOTICE.md](NOTICE.md). Not affiliated with OpenATV, Vu+ or the plugin authors. The CPU Control screen follows a layout contributed by dniestre in the forum thread.
+
+**Picture sources.** Metadata provided by [TheTVDB](https://thetvdb.com). Please consider adding missing information or subscribing. This product uses the [TMDB](https://www.themoviedb.org) API but is not endorsed or certified by TMDB. Series data by [TVmaze](https://www.tvmaze.com). Pictures of the channels' own shows come from the broadcasters' media libraries and from [fernsehserien.de](https://www.fernsehserien.de). All pictures belong to their owners; Lumen stores them only on your receiver.

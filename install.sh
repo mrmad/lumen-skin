@@ -117,6 +117,7 @@ main() {
 	fi
 	[ -z "$ROOT" ] || { say "Done (test)."; exit 0; }
 	trap 'rm -rf "$TMP"' EXIT
+	rm -rf /tmp/lumen-posters  # images drawn by the version before: a new version may choose other pictures
 	init 3
 	say "Restarting the user interface, please wait ..."
 	i=0

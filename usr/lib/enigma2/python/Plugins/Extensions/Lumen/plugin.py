@@ -29,6 +29,7 @@ import optionen  # noqa: E402
 
 ROH = "https://raw.githubusercontent.com/mrmad/lumen-skin/main/"
 SCHLUESSEL = "/etc/enigma2/lumen_tmdb.txt"
+SCHLUESSEL_TVDB = "/etc/enigma2/lumen_tvdb.txt"  # optional: thetvdb.com knows more daily shows than TMDB
 GESEHEN = optionen.ETC + "/lumen_update_seen.txt"
 ERSTMALS = optionen.ETC + "/lumen-assistant"  # left by install.sh after a first installation
 BILDER = os.path.dirname(os.path.abspath(__file__)) + "/previews/"
@@ -112,6 +113,23 @@ WORTE = {
 		"Сейчас Lumen будет один раз собран с вашим выбором, это займёт около минуты. Затем интерфейс перезапустится.",
 		"سيُعاد بناء Lumen الآن مرة واحدة باختيارك، ويستغرق ذلك نحو دقيقة. ثم تُعاد تشغيل الواجهة."),
 	"Without poster": ("Ohne Poster", "Senza locandina", "Sin póster", "Sans affiche", "Без постера", "بدون ملصق"),
+	"How the infobar shows how far the programme has run.": ("Wie die Infoleiste zeigt, wie weit die Sendung gelaufen ist.", "Come la barra mostra a che punto è il programma.", "Cómo muestra la barra cuánto ha avanzado el programa.", "Comment la barre montre l’avancement de l’émission.", "Как инфопанель показывает, сколько прошло от передачи.", "كيف يعرض الشريط مقدار ما مضى من البرنامج."),
+	"What a second press of OK shows: now and next with the description.": ("Was ein zweiter Druck auf OK zeigt: jetzt und danach mit Beschreibung.", "Ciò che mostra una seconda pressione di OK: ora e dopo con la descrizione.", "Lo que muestra una segunda pulsación de OK: ahora y después con la descripción.", "Ce qu’affiche un second appui sur OK : maintenant et ensuite avec la description.", "Что показывает второе нажатие OK: сейчас и далее с описанием.", "ما يعرضه الضغط الثاني على OK: الآن والتالي مع الوصف."),
+	"The page of one programme, opened with INFO.": ("Die Seite einer Sendung, geöffnet mit INFO.", "La pagina di un programma, aperta con INFO.", "La página de un programa, abierta con INFO.", "La page d’une émission, ouverte avec INFO.", "Страница одной передачи, открывается кнопкой INFO.", "صفحة برنامج واحد، تُفتح بزر INFO."),
+	"The programme of one channel as a list.": ("Das Programm eines Senders als Liste.", "Il programma di un canale come elenco.", "La programación de un canal como lista.", "Le programme d’une chaîne sous forme de liste.", "Программа одного канала списком.", "برنامج قناة واحدة كقائمة."),
+	"Load pictures ahead": ("Bilder vorab laden", "Carica le immagini in anticipo", "Cargar las imágenes por adelantado", "Charger les images à l’avance", "Загружать картинки заранее", "تحميل الصور مسبقًا"),
+	"Load pictures ahead now": ("Bilder jetzt vorab laden", "Carica ora le immagini in anticipo", "Cargar ahora las imágenes por adelantado", "Charger les images à l’avance maintenant", "Загрузить картинки заранее сейчас", "تحميل الصور مسبقًا الآن"),
+	"Daily at %s": ("Täglich um %s", "Ogni giorno alle %s", "Cada día a las %s", "Chaque jour à %s", "Ежедневно в %s", "يوميًا عند %s"),
+	"Pictures for %d programmes are loaded in the background. That can take a while.": ("Bilder für %d Sendungen werden im Hintergrund geladen. Das kann eine Weile dauern.", "Le immagini di %d programmi vengono caricate in background. Può richiedere un po’.", "Las imágenes de %d programas se cargan en segundo plano. Puede tardar un rato.", "Les images de %d émissions sont chargées en arrière-plan. Cela peut prendre un moment.", "Картинки для %d передач загружаются в фоне. Это может занять время.", "يجري تحميل صور %d برنامجًا في الخلفية. قد يستغرق ذلك بعض الوقت."),
+	"Nothing to load: no programme data for this bouquet.": ("Nichts zu laden: keine Programmdaten für dieses Bouquet.", "Niente da caricare: nessun dato di programma per questo bouquet.", "Nada que cargar: no hay datos de programación para este bouquet.", "Rien à charger : pas de données de programme pour ce bouquet.", "Нечего загружать: нет программы для этого букета.", "لا شيء للتحميل: لا توجد بيانات برامج لهذه الباقة."),
+	"Loading pictures ahead needs a hard disk, SSD or USB stick as poster storage. The memory of the box is too small for several hundred pictures and would wear out. Connect a drive and choose it under Poster storage.": ("Bilder vorab laden braucht eine Festplatte, SSD oder einen USB-Stick als Poster-Ablage. Der Speicher der Box ist für mehrere hundert Bilder zu klein und würde sich abnutzen. Schließe ein Laufwerk an und wähle es unter Poster-Ablage.", "Il caricamento anticipato richiede un disco rigido, un SSD o una chiavetta USB come archivio locandine. La memoria del box è troppo piccola per centinaia di immagini e si usurerebbe. Collega un’unità e sceglila in Archivio locandine.", "La carga anticipada necesita un disco duro, un SSD o una memoria USB como almacén de carteles. La memoria del receptor es demasiado pequeña para cientos de imágenes y se desgastaría. Conecta una unidad y elígela en Almacén de carteles.", "Le chargement à l’avance nécessite un disque dur, un SSD ou une clé USB comme stockage d’affiches. La mémoire du récepteur est trop petite pour des centaines d’images et s’userait. Branchez un support et choisissez-le sous Stockage des affiches.", "Для предварительной загрузки нужен жёсткий диск, SSD или USB-накопитель как хранилище постеров. Память ресивера слишком мала для сотен картинок и изнашивалась бы. Подключите накопитель и выберите его в пункте хранилища постеров.", "التحميل المسبق يحتاج إلى قرص صلب أو SSD أو ذاكرة USB كمخزن للملصقات. ذاكرة الجهاز صغيرة جدًا لمئات الصور وستتآكل. صِل وحدة تخزين واخترها ضمن مخزن الملصقات."),
+	"Off": ("Aus", "Spento", "Apagado", "Désactivé", "Выкл.", "إيقاف"),
+	"Progress in the infobar": ("Fortschritt in der Infoleiste", "Avanzamento nella barra", "Progreso en la barra", "Progression dans la barre", "Прогресс в инфопанели", "التقدم في الشريط"),
+	"Thin bar": ("Dünner Balken", "Barra sottile", "Barra fina", "Barre fine", "Тонкая полоса", "شريط رفيع"),
+	"Area and bar": ("Fläche und Balken", "Area e barra", "Área y barra", "Zone et barre", "Область и полоса", "منطقة وشريط"),
+	"Tinted area": ("Getönte Fläche", "Area colorata", "Área teñida", "Zone teintée", "Цветная область", "منطقة ملونة"),
+	"Use xtraEvent pictures too": ("Auch Bilder von xtraEvent nutzen", "Usa anche le immagini di xtraEvent", "Usar también imágenes de xtraEvent", "Utiliser aussi les images de xtraEvent", "Также картинки xtraEvent", "استخدام صور xtraEvent أيضا"),
+	"With live TV": ("Mit Live-Bild", "Con TV in diretta", "Con TV en directo", "Avec TV en direct", "С живым ТВ", "مع بث مباشر"),
 	"Only the list": ("Nur die Liste", "Solo la lista", "Solo la lista", "Liste seule", "Только список", "القائمة فقط"),
 	"Look for updates by itself": ("Selbst nach Updates suchen", "Cerca aggiornamenti", "Buscar actualizaciones", "Chercher les mises à jour", "Искать обновления", "البحث عن تحديثات"),
 	"Poster storage": ("Poster-Ablage", "Archivio locandine", "Almacén de carteles", "Stockage des affiches", "Хранение постеров", "تخزين الملصقات"),
@@ -133,6 +151,7 @@ WORTE = {
 	"Medium": ("Mittel", "Medio", "Medio", "Moyen", "Среднее", "متوسط"),
 	"Opaque": ("Deckend", "Coprente", "Opaco", "Opaque", "Непрозрачное", "معتم"),
 	"Second infobar": ("Zweite Infoleiste", "Seconda barra info", "Segunda barra de info", "Seconde barre d'infos", "Вторая инфопанель", "شريط المعلومات الثاني"),
+	"With backdrop": ("Mit Hintergrundbild", "Con immagine di sfondo", "Con imagen de fondo", "Avec image de fond", "С фоновым изображением", "مع صورة خلفية"),
 	"With posters": ("Mit Postern", "Con locandine", "Con pósteres", "Avec affiches", "С постерами", "مع ملصقات"),
 	"Picons": ("Picons", "Picon", "Picons", "Picons", "Пиконы", "شعارات القنوات"),
 	"Free": ("Frei", "Liberi", "Libres", "Libres", "Свободно", "حرة"),
@@ -144,6 +163,9 @@ WORTE = {
 	"Tonight at 20:15": ("Heute Abend um 20:15", "Stasera alle 20:15", "Esta noche a las 20:15", "Ce soir à 20h15", "Сегодня в 20:15", "الليلة في 20:15"),
 	"Save": ("Speichern", "Salva", "Guardar", "Enregistrer", "Сохранить", "حفظ"),
 	"Close": ("Beenden", "Chiudi", "Cerrar", "Fermer", "Закрыть", "إغلاق"),
+	"TheTVDB key": ("TheTVDB-Schlüssel", "Chiave TheTVDB", "Clave TheTVDB", "Clé TheTVDB", "Ключ TheTVDB", "مفتاح TheTVDB"),
+	"Remove the TheTVDB key": ("TheTVDB-Schlüssel entfernen", "Rimuovi chiave TheTVDB", "Quitar clave TheTVDB", "Supprimer la clé TheTVDB", "Удалить ключ TheTVDB", "إزالة مفتاح TheTVDB"),
+	"Key from thetvdb.com (API key v4)": ("Schlüssel von thetvdb.com (API-Schlüssel v4)", "Chiave da thetvdb.com (API v4)", "Clave de thetvdb.com (API v4)", "Clé de thetvdb.com (API v4)", "Ключ thetvdb.com (API v4)", "مفتاح من thetvdb.com"),
 	"TMDB key": ("TMDB-Schlüssel", "Chiave TMDB", "Clave TMDB", "Clé TMDB", "Ключ TMDB", "مفتاح TMDB"),
 	"More": ("Mehr", "Altro", "Más", "Plus", "Ещё", "المزيد"),
 	"Update": ("Update", "Aggiorna", "Actualizar", "Mise à jour", "Обновить", "تحديث"),
@@ -267,11 +289,11 @@ def schluessel_pruefen(text):
 	return text if len(text) >= 16 and text.replace(".", "").replace("-", "").replace("_", "").isalnum() else ""
 
 
-def schluessel_speichern(text):
-	with open(SCHLUESSEL + ".new", "w") as datei:
+def schluessel_speichern(text, ziel=SCHLUESSEL):
+	with open(ziel + ".new", "w") as datei:
 		datei.write(text + "\n")
-	os.chmod(SCHLUESSEL + ".new", 0o600)
-	os.replace(SCHLUESSEL + ".new", SCHLUESSEL)
+	os.chmod(ziel + ".new", 0o600)
+	os.replace(ziel + ".new", ziel)
 
 
 class OrtWahl:
@@ -307,9 +329,9 @@ class OrtWahl:
 		self.ort_fertig(punkt[1]["name"])
 
 
-def schluessel_gesetzt():
+def schluessel_gesetzt(ziel=SCHLUESSEL):
 	try:
-		return len(open(SCHLUESSEL).read().strip()) > 10
+		return len(open(ziel).read().strip()) > 10
 	except OSError:
 		return False
 
@@ -334,7 +356,7 @@ def laufwerke(gewaehlt):
 							return f.read().strip()
 					except OSError:
 						return ""
-				dreht = lies("queue/rotational") == "1"
+				dreht = lies("queue/rotational") == "1" and lies("removable") != "1"  # many sticks claim to spin
 				am_usb = "/usb" in os.path.realpath("/sys/block/" + stamm)
 				if ort == "/data":
 					art_name = t("Internal memory")
@@ -415,16 +437,19 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			("colour", t("Colour"), ConfigSelection(default=wahl["colour"], choices=[("amber", t("Amber")), ("blue", t("Blue")), ("mint", t("Mint")), ("violet", t("Violet"))])),
 			("glass", t("Glass"), ConfigSelection(default=wahl["glass"], choices=[("light", t("Light")), ("medium", t("Medium")), ("strong", t("Opaque"))])),
 			("infobar", t("Infobar"), ConfigSelection(default=wahl["infobar"], choices=[("A", A), ("B", t("Compact, one bar")), ("C", t("With poster and short text"))])),
-			("secondinfobar", t("Second infobar"), ConfigSelection(default=wahl["secondinfobar"], choices=[("A", A), ("B", t("With posters"))])),
-			("eventview", t("Programme details"), ConfigSelection(default=wahl["eventview"], choices=[("A", A), ("B", t("Text only"))])),
-			("epg", t("EPG of one channel"), ConfigSelection(default=wahl["epg"], choices=[("A", A), ("B", t("Wide list without image")), ("C", t("Portrait poster"))])),
-			("channellist", t("Channel list"), ConfigSelection(default=wahl["channellist"], choices=[("A", A), ("B", t("Without poster")), ("C", t("Only the list"))])),
+			("progress", t("Progress in the infobar"), ConfigSelection(default=wahl.get("progress", "bar"), choices=[("bar", t("Thin bar")), ("area", t("Tinted area")), ("both", t("Area and bar"))])),
+			("secondinfobar", t("Second infobar"), ConfigSelection(default=wahl["secondinfobar"], choices=[("A", A), ("B", t("With posters")), ("C", t("With backdrop"))])),
+			("eventview", t("Programme details"), ConfigSelection(default=wahl["eventview"], choices=[("A", A), ("B", t("Text only")), ("C", t("With backdrop"))])),
+			("epg", t("EPG of one channel"), ConfigSelection(default=wahl["epg"], choices=[("A", A), ("B", t("Wide list without image")), ("C", t("Portrait poster")), ("D", t("With backdrop"))])),
+			("channellist", t("Channel list"), ConfigSelection(default=wahl["channellist"], choices=[("A", A), ("B", t("Without poster")), ("C", t("Only the list")), ("D", t("With live TV"))])),
 			("folders", t("Marked folder"), ConfigSelection(default=wahl["folders"], choices=[("list", t("Only the list")), ("content", t("With its channels"))])),
 			("picons", t("Picons"), ConfigSelection(default=wahl["picons"], choices=[("free", t("Free")), ("tile", t("On a light tile"))])),
 			("badges", t("Picture and sound marks"), ConfigSelection(default=wahl["badges"], choices=[("icons", t("Symbols")), ("pills", t("Text pills"))])),
 			("rating", t("Rating and age at the title"), ConfigYesNo(default=wahl["rating"])),
 			("updates", t("Look for updates by itself"), ConfigYesNo(default=wahl["updates"])),
+			("xtra", t("Use xtraEvent pictures too"), ConfigYesNo(default=wahl.get("xtra", False))),
 			("posters", t("Poster storage"), ConfigSelection(default=wahl.get("posters", "auto"), choices=ablagen)),
+			("preload", t("Load pictures ahead"), ConfigSelection(default=wahl.get("preload", "off"), choices=[("off", t("Off"))] + [(str(h), t("Daily at %s") % ("%02d:00" % h)) for h in range(24)])),
 		]
 		ConfigListScreen.__init__(self, [getConfigListEntry(name, feld) for _, name, feld in self.felder], session=session)
 		self["key_red"] = StaticText(t("Close"))
@@ -469,7 +494,8 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			print("[Lumen] preview", type(fehler).__name__)
 
 	def zeigen(self, text=""):
-		self["status"].setText(text or t("TMDB key") + ": " + (t("set") if schluessel_gesetzt() else t("not set, series via TVmaze only")))
+		quellen = "   ·   Metadata provided by TheTVDB (thetvdb.com)" if schluessel_gesetzt(SCHLUESSEL_TVDB) else ""  # their terms ask for this line
+		self["status"].setText(text or t("TMDB key") + ": " + (t("set") if schluessel_gesetzt() else t("not set, series via TVmaze only")) + quellen)
 
 	# A new value shows its picture at once. onChangedEntry alone does not fire on every image.
 	def keyLeft(self):
@@ -493,6 +519,25 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			return
 		alt = optionen.lesen()
 		optionen.schreiben(wahl)
+		if wahl.get("preload", "off") != "off":  # only with a drive: hundreds of images must not land in the box's flash
+			try:
+				from Components.Renderer import LumenPoster
+				if not LumenPoster.vorab_moeglich():
+					wahl["preload"] = "off"
+					optionen.schreiben(wahl)
+					self.session.open(MessageBox, t(OHNE_LAUFWERK), MessageBox.TYPE_INFO, timeout=12)
+			except Exception as fehler:
+				print("[Lumen] loading ahead", type(fehler).__name__)
+		senderliste_ansicht(wahl["channellist"], alt.get("channellist"))
+		if wahl["secondinfobar"] != alt.get("secondinfobar"):
+			zweite_infobar_zeigen()
+		if wahl.get("xtra") != alt.get("xtra"):
+			try:
+				from Components.Renderer import LumenPoster
+				LumenPoster.xtra["gefragt"] = 0
+				LumenPoster.vergessen()  # images already drawn from the other source go
+			except Exception as fehler:
+				print("[Lumen] xtra", type(fehler).__name__)
 		if os.path.exists(LUMEN + "skin_base.lumen.xml") and all(wahl[k] == alt.get(k) for k in wahl if k not in optionen.OHNE_BAU):
 			self.close()  # only the update search or the poster store changed: nothing to build
 			return
@@ -511,7 +556,9 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			self.session.open(MessageBox, t("The skin could not be built, nothing was changed:") + "\n" + "\n".join(zeilen), MessageBox.TYPE_ERROR)
 			self.zeigen()
 			return
-		self.session.openWithCallback(self.neustart, MessageBox, t("Done. Restart the interface now?"), MessageBox.TYPE_YESNO)
+		# No question any more: with a timeout the box stayed hidden until the screen closed, so nothing seemed to happen.
+		# TryQuitMainloop asks by itself if a recording is running.
+		self.session.open(TryQuitMainloop, 3)
 
 	def neustart(self, ja):
 		if ja:
@@ -519,24 +566,24 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 		else:
 			self.close()
 
-	def tmdb(self):
+	def tmdb(self, ziel=SCHLUESSEL):
 		if self.laeuft:
 			return
 		# a key that is set is shown shortened: start and end, the middle hidden. Left unchanged, nothing is saved.
-		self.verdeckt = ""
+		self.verdeckt, self.schluessel_ziel = "", ziel
 		try:
-			alt = open(SCHLUESSEL).read().strip()
+			alt = open(ziel).read().strip()
 			if len(alt) > 10:
 				self.verdeckt = alt[:4] + "********" + alt[-4:]
 		except OSError:
 			pass
-		titel = t("A key is set. Type a new one to replace it.") if self.verdeckt else t("Key from themoviedb.org (API key v3)")
+		titel = t("A key is set. Type a new one to replace it.") if self.verdeckt else t("Key from themoviedb.org (API key v3)" if ziel == SCHLUESSEL else "Key from thetvdb.com (API key v4)")
 		self.session.openWithCallback(self.tmdb_fertig, VirtualKeyBoard, title=titel, text=self.verdeckt)
 
 	def tmdb_fertig(self, text):
 		if (text or "").strip() == getattr(self, "verdeckt", "") or not schluessel_pruefen(text):
 			return
-		schluessel_speichern(schluessel_pruefen(text))
+		schluessel_speichern(schluessel_pruefen(text), getattr(self, "schluessel_ziel", SCHLUESSEL))
 		self.vergessen(still=True)
 		self.zeigen()
 
@@ -549,11 +596,13 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 	def mehr(self):
 		if self.laeuft:
 			return
-		punkte = [(t("Tonight at 20:15"), "abend"), (t("Setup assistant"), "assistent"), (t("Weather place") + ((":  " + ort_gesetzt()) if ort_gesetzt() else ""), "wetter"), (t("TMDB key"), "tmdb"), (t("Search again for posters not found"), "poster"), (t("Back up the settings now"), "sichern")]
+		punkte = [(t("Tonight at 20:15"), "abend"), (t("Setup assistant"), "assistent"), (t("Load pictures ahead now"), "vorab"), (t("Weather place") + ((":  " + ort_gesetzt()) if ort_gesetzt() else ""), "wetter"), (t("TMDB key"), "tmdb"), (t("TheTVDB key") + ((":  " + t("set")) if schluessel_gesetzt(SCHLUESSEL_TVDB) else ""), "tvdb"), (t("Search again for posters not found"), "poster"), (t("Back up the settings now"), "sichern")]
 		if optionen.laufwerk() and os.path.isfile(optionen.laufwerk() + "lumen.json"):
 			punkte.append((t("Load the backed-up settings"), "laden"))
 		if schluessel_gesetzt():
 			punkte.append((t("Remove the TMDB key"), "ohne"))
+		if schluessel_gesetzt(SCHLUESSEL_TVDB):
+			punkte.append((t("Remove the TheTVDB key"), "ohne_tvdb"))
 		self.session.openWithCallback(self.gewaehlt, ChoiceBox, title=t("More"), list=punkte)
 
 	def ort_fertig(self, name):
@@ -571,8 +620,22 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			from .wizard import LumenWizard
 			self.session.open(LumenWizard)
 			self.close()
+		elif punkt[1] == "vorab":
+			anzahl = vorab_laden()
+			if anzahl < 0:
+				self.session.open(MessageBox, t(OHNE_LAUFWERK), MessageBox.TYPE_INFO, timeout=12)
+			else:
+				self.session.open(MessageBox, (t("Pictures for %d programmes are loaded in the background. That can take a while.") % anzahl) if anzahl else t("Nothing to load: no programme data for this bouquet."), MessageBox.TYPE_INFO, timeout=8)
 		elif punkt[1] == "tmdb":
 			self.tmdb()
+		elif punkt[1] == "tvdb":
+			self.tmdb(SCHLUESSEL_TVDB)
+		elif punkt[1] == "ohne_tvdb":
+			try:
+				os.remove(SCHLUESSEL_TVDB)
+			except OSError:
+				pass
+			self.zeigen()
 		elif punkt[1] == "update":
 			self.update()
 		elif punkt[1] == "poster":
@@ -672,6 +735,51 @@ def schnellstart_bilder():
 		print("[Lumen] quick launch menu", type(fehler).__name__)
 
 
+def senderliste_ansicht(neu, alt=None):
+	"""The list with live TV is a screen of its own, chosen by OpenATV's "Channel Selection Screen". Lumen sets that
+	setting when its own choice changes to or from live TV, so nobody has to look for it. Other choices there stay."""
+	try:
+		if neu == alt or "D" not in (neu, alt):
+			return
+		from Components.config import config, configfile
+		stil = config.channelSelection.screenStyle
+		ziel = "ChannelSelectionPIG" if neu == "D" else "ChannelSelectionDefault"
+		if stil.value != ziel and ziel in [c[0] if isinstance(c, tuple) else c for c in stil.choices.choices]:
+			stil.value = ziel
+			stil.save()
+			configfile.save()
+	except Exception as fehler:
+		print("[Lumen] channel list view", type(fehler).__name__)
+
+
+def zweite_infobar_zeigen():
+	"""Newer OpenATV opens the programme details on the second OK ("Second InfoBar: Event Info"), so the second infobar
+	chosen in Lumen would never be seen. Whoever picks a view for it gets OpenATV set to "2nd InfoBar INFO". A choice
+	of "Off" or the ECM bar there stays."""
+	try:
+		from Components.config import config, configfile
+		art = config.usage.show_second_infobar
+		if art.value == "1" and "2" in [c[0] if isinstance(c, tuple) else c for c in art.choices.choices]:
+			art.value = "2"
+			art.save()
+			configfile.save()
+	except Exception as fehler:
+		print("[Lumen] second infobar", type(fehler).__name__)
+
+
+def zweite_infobar_einmal():
+	"""Once per box: under Lumen the second OK shows Lumen's second infobar. Afterwards OpenATV's setting is the user's."""
+	marke = optionen.ETC + "/lumen-secondinfobar"
+	try:
+		from Components.config import config
+		if os.path.exists(marke) or not config.skin.primary_skin.value.startswith("Lumen/"):
+			return
+		zweite_infobar_zeigen()
+		open(marke, "w").close()
+	except Exception as fehler:
+		print("[Lumen] second infobar", type(fehler).__name__)
+
+
 def ohne_skin_setup():
 	"""OpenATV's AtileHD plugin adds "Setup - <skin>" with "Enable <skin> pro" to the system menu for every skin it does not
 	know. Lumen has no such parts, so the entry does nothing. Under Lumen the skin joins the plugin's own list of exceptions."""
@@ -685,16 +793,67 @@ def ohne_skin_setup():
 		print("[Lumen] skin setup entry", type(fehler).__name__)
 
 
+OHNE_LAUFWERK = "Loading pictures ahead needs a hard disk, SSD or USB stick as poster storage. The memory of the box is too small for several hundred pictures and would wear out. Connect a drive and choose it under Poster storage."
+VORAB_STUNDEN = 12   # how far ahead the programme is read
+VORAB_SENDER = 150   # at most this many channels of the bouquet
+vorab_tag = {"tag": ""}
+
+
+def vorab_laden():
+	"""Loading ahead: reads the programme of the bouquet the channel list is in and hands its titles to the poster
+	renderer, which fetches them in the background. Returns the number of titles."""
+	try:
+		from time import time
+		from enigma import eEPGCache, eServiceCenter
+		from Screens.InfoBar import InfoBar
+		from Components.Renderer import LumenPoster
+		if not LumenPoster.vorab_moeglich():
+			return -1
+		wurzel = InfoBar.instance.servicelist.getRoot()
+		dienste = eServiceCenter.getInstance().list(wurzel)
+		sender = [s for s in (dienste.getContent("R", True) if dienste else []) if not s.flags & 65][:VORAB_SENDER]
+		epg, jetzt, sendungen = eEPGCache.getInstance(), int(time()), []
+		for s in sender:
+			for eintrag in epg.lookupEvent(["TBSE", (s.toString(), 0, jetzt, VORAB_STUNDEN * 60)]) or []:
+				titel, beginn, kurz, lang = eintrag
+				sendungen.append((titel, "%s %s" % (kurz or "", (lang or "")[:300]), beginn or 0))
+		anzahl = LumenPoster.vorab_planen(sendungen)
+		print("[Lumen] loading ahead: %d channels, %d titles" % (len(sender), anzahl))
+		return anzahl
+	except Exception as fehler:
+		print("[Lumen] loading ahead", type(fehler).__name__)
+		return 0
+
+
+def vorab_uhr():
+	"""Every few minutes: is it the hour set for loading ahead, and has it not run today?"""
+	try:
+		from time import localtime, strftime
+		stunde = optionen.lesen().get("preload", "off")
+		heute = strftime("%Y-%m-%d")
+		if stunde != "off" and int(stunde) == localtime().tm_hour and vorab_tag["tag"] != heute:
+			vorab_tag["tag"] = heute
+			vorab_laden()
+	except Exception as fehler:
+		print("[Lumen] loading ahead", type(fehler).__name__)
+
+
 def autostart(reason, session=None, **kwargs):
 	if reason == 0 and session is not None:
+		from enigma import eTimer
+		global vorab_takt
+		vorab_takt = eTimer()
+		vorab_takt.callback.append(vorab_uhr)
+		vorab_takt.start(300000)
 		fortschritt_ruhig()
 		schnellstart_bilder()
 		ohne_skin_setup()
+		zweite_infobar_einmal()
 	if reason == 0 and session is not None and os.path.exists(ERSTMALS):  # once after the first installation
 		try:
 			os.remove(ERSTMALS)
 			from .wizard import LumenWizard
-			Notifications.AddNotification(LumenWizard)
+			Notifications.AddNotification(LumenWizard, erstmals=True)
 		except Exception as fehler:
 			print("[Lumen] assistant", type(fehler).__name__)
 	if reason == 0 and session is not None and optionen.lesen()["updates"] and optionen.version():

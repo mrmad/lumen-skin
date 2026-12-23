@@ -48,7 +48,7 @@ def wandler(e):
 
 # ---------- infobar ----------
 def infobar_b(s):
-	"""One bar: logo, now with progress, next in one line, clock. No reception row, no weather, no tuners."""
+	"""One bar: logo with channel number, now with progress, next in one line, clock with date. No reception row, no weather, no tuners."""
 	alt = list(s)
 	for e in alt:
 		s.remove(e)
@@ -56,8 +56,12 @@ def infobar_b(s):
 	ist = lambda e, quelle, art: e.get("source") == quelle and art in wandler(e)
 	s.append(ET.fromstring('<eLabel position="64,1196" size="2432,180" backgroundColor="lGlass" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="-2" />'))
 	logo = finde(lambda e: e.get("render") == "Picon")
-	setzen(logo, 104, 1216, 230, 138)
+	setzen(logo, 104, 1210, 230, 100)
 	s.append(logo)
+	nummer = finde(lambda e: ist(e, "session.CurrentService", "Number"))  # channel number under the logo
+	setzen(nummer, 104, 1312, 230, 48)
+	nummer.set("font", "LTitle;40")
+	s.append(nummer)
 	s.append(ET.fromstring('<eLabel position="364,1222" size="2,128" backgroundColor="lLine" />'))
 	jetzt = finde(lambda e: "NOW" in wandler(e))
 	setzen(jetzt, 396, 1216)
@@ -90,12 +94,17 @@ def infobar_b(s):
 	setzen(zeit, 1798, 1216)
 	s.append(zeit)
 	name = finde(lambda e: ist(e, "session.Event_Next", "Name"))
-	setzen(name, 1624, 1276, 580, 56)  # room for the next title; it was cut after 400
+	setzen(name, 1624, 1276, 520, 56)  # room for the next title; it was cut after 400
 	name.set("font", "LText;36")
 	s.append(name)
 	uhr = finde(lambda e: e.get("source") == "global.CurrentTime" and "Default" in wandler(e) and e.get("render") == "Label")
-	setzen(uhr, 2236, 1232, 220, 96)
+	setzen(uhr, 2176, 1208, 296, 96)  # 220 cut wide digits: "06:00" lost its last zero
+	uhr.set("halign", "center")
 	s.append(uhr)
+	datum = finde(lambda e: e.get("source") == "global.CurrentTime" and any(c.startswith("Format:%a") for c in wandler(e)))  # date under the clock
+	setzen(datum, 2176, 1304, 296, 40)
+	datum.set("font", "LText;28")
+	s.append(datum)
 
 
 def infobar_c(s):
@@ -126,6 +135,40 @@ def infobar_c(s):
 	neu(s, '<widget source="session.Event_Now" render="Label" position="504,1152" size="1556,76" font="LText;32" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="top" transparent="1"><convert type="EventName">ShortDescription</convert></widget>')
 
 
+def fortschritt_nur_flaeche(s):
+	"""The area without the thin bar: the whole card is the scale."""
+	fortschritt_flaeche(s)
+	balken = next(e for e in s if e.get("render") == "Progress" and e.get("source") == "session.Event_Now")
+	ort = lage(balken)
+	weg(s, lambda e: lage(e) == ort and e.tag == "eLabel")
+	s.remove(balken)
+	flaeche = next(e for e in s if e.get("render") == "LumenFill")
+	flaeche.set("start", "0")
+	flaeche.set("spur", flaeche.get("size").split(",")[0])
+
+
+def pillow():
+	try:
+		import PIL  # noqa: F401
+		return True
+	except ImportError:
+		return False
+
+
+def fortschritt_flaeche(s):
+	"""Progress as a tinted area behind the thin bar: the block of the running programme fills from the left.
+	Works on all three infobars: the area runs over the whole card."""
+	karte = max((e for e in s if e.tag == "eLabel" and e.get("backgroundColor") == "lGlass" and lage(e)), key=lambda e: lage(e)[3])
+	kx, ky, kb, kh = lage(karte)
+	linien = sorted(lage(e)[0] for e in s if e.tag == "eLabel" and e.get("backgroundColor") == "lLine" and lage(e) and lage(e)[2] == 2 and ky <= lage(e)[1] < ky + kh)
+	rechts = kx + kb  # the whole card is the scale: with the area ending before the right column, 92 % read like 75 %
+	links = kx  # from the left edge of the card, logo field included (starting after the logo looked worse)
+	# the thin bar stays: its track is the scale, the area alone has no visible start and end. The edge of the area follows the end of the bar
+	bx, _, bb, _ = lage(next(e for e in s if e.get("render") == "Progress" and e.get("source") == "session.Event_Now"))
+	neu(s, f'<widget source="session.Event_Now" render="LumenFill" position="{links},{ky}" size="{rechts - links},{kh}" radius="{karte.get("cornerRadius", "30")}" start="{bx - links}" spur="{bb}" alphatest="blend" transparent="1" zPosition="-1"><convert type="EventTime">Progress</convert></widget>')
+	neu(s, f'<ePixmap pixmap="fill/grain.png" position="{links},{ky}" size="{rechts - links},{kh}" alphatest="blend" transparent="1" zPosition="-1" />')  # grain against banding
+
+
 # ---------- second infobar ----------
 def secondinfobar_b(s):
 	"""Now and next each with a poster on the left of its column, the texts move to its right."""
@@ -139,6 +182,22 @@ def secondinfobar_b(s):
 				elif x + 224 + b <= rechts:
 					setzen(e, x + 224)
 		neu(s, f'<widget source="{quelle}" render="LumenPoster" position="{links},838" size="200,300" radius="18" alphatest="blend" transparent="1" zPosition="4"><convert type="EventName">Name</convert></widget>')
+
+
+def secondinfobar_c(s):
+	"""Backdrop: the wide image of the running programme fills the right part of the card and fades into it to the left.
+	Next shrinks to one line below the description, the posters are not needed."""
+	for e in list(s):
+		l = lage(e)
+		if l and l[0] >= 1474 and l[1] >= 830:
+			s.remove(e)
+	for e in s:
+		if e.get("source") == "session.Event_Now" and lage(e) and lage(e)[3] > 300:
+			setzen(e, h=250)  # five full lines, the description ends above the line for next
+	neu(s, '<widget source="session.Event_Now" render="LumenPoster" art="fanart" side="640" position="1463,794" size="1031,580" radius="28" alphatest="blend" transparent="1" zPosition="-1"><convert type="EventName">Name</convert></widget>')
+	neu(s, '<widget source="global.CurrentTime" render="Label" position="504,1290" size="150,44" font="LTitle;26" foregroundColor="lText" backgroundColor="lPanel2" cornerRadius="12" halign="center" valign="center"><convert type="LumenText">NEXT</convert></widget>')
+	neu(s, '<widget source="session.Event_Next" render="Label" position="678,1290" size="100,44" font="LNumber;34" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1"><convert type="EventTime">StartTime</convert><convert type="ClockToText">Default</convert></widget>')
+	neu(s, '<widget source="session.Event_Next" render="Label" position="790,1290" size="654,44" font="LText;36" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1"><convert type="EventName">Name</convert></widget>')
 
 
 # ---------- programme details ----------
@@ -156,6 +215,56 @@ def eventview_b(s):
 			setzen(e, y=336)
 		elif e.get("name") == "FullDescription":
 			setzen(e, y=380, h=920)
+
+
+def eventview_c(s):
+	"""Backdrop: the wide image of the programme fills the screen and runs into the dark to the left and to the bottom.
+	Channel, title, time and description stand on it in one column, the card on the left and the small poster go."""
+	weg(s, lambda e: e.get("render") == "LumenPoster")
+	weg(s, lambda e: e.tag == "eLabel" and e.get("position") in ("64,144", "112,500"))
+	for e in s:
+		l = lage(e)
+		if not l:
+			continue
+		x, y, b, h = l
+		if e.get("render") == "Picon":
+			setzen(e, 128, 292, 220, 132)
+		elif e.get("name") == "channel":
+			setzen(e, 376, 326, 1100, 64)
+			e.set("halign", "left")
+			e.set("foregroundColor", "lAccent")
+		elif x == 748 and e.get("source") == "Event" and e.get("render") == "Label":
+			setzen(e, 128, 440, 1560, 124)
+			e.set("font", "LTitle;92")
+			e.set("noWrap", "1")
+			e.set("scrollText", LAUF)
+		elif e.get("pixmap", "").endswith("i_calendar.png"):
+			setzen(e, 128, 600)
+		elif e.get("name") == "datetime":
+			setzen(e, 184, 592, 520)
+		elif e.get("pixmap", "").endswith("i_time.png"):
+			setzen(e, 724, 600)
+		elif e.get("name") == "duration":
+			setzen(e, 780, 592, 300)
+		elif y == 700 and e.get("render") == "Pixmap":
+			setzen(e, y=680)
+		elif (x, y) == (748, 764):
+			setzen(e, 128, 760, 1200)
+		elif e.get("name") == "FullDescription":
+			setzen(e, 128, 800, 1560, 468)
+		elif (x, y) == (96, 1240):
+			setzen(e, 1940, 1276)
+			e.set("halign", "right")
+	neu(s, '<widget source="Event" render="LumenPoster" art="fanart" half="1" side="2400" fade="640" dim="25" position="0,0" size="2560,1440" radius="0" alphatest="blend" transparent="1" zPosition="-3"><convert type="EventName">Name</convert></widget>')
+
+
+LAUF = "direction=left,startDelay=1000,stepDelay=12,stepSize=2,endDelay=2000,repeat=-1"
+TITEL_OHNE_LAUF = re.compile(r'<widget (?=[^>]*render="Label")(?=[^>]*noWrap="1")(?![^>]*scrollText)([^>]*?)>(\s*<convert type="EventName">Name</convert>\s*</widget>)')
+
+
+def laufschrift(skin):
+	"""Every one-line programme title scrolls if it does not fit, in every view. Titles that fit stand still."""
+	return TITEL_OHNE_LAUF.sub(lambda m: '<widget %s scrollText="%s">%s' % (m.group(1), LAUF, m.group(2)), skin)
 
 
 # ---------- EPG of one channel ----------
@@ -199,6 +308,34 @@ def epg_c(s):
 			setzen(e, y=776)
 		elif "FullDescription" in wandler(e):
 			setzen(e, y=800, h=490)
+
+
+def epg_d(s):
+	"""Backdrop: the image of the marked programme fills the screen and runs into the dark to the left, where the list
+	stands on it, and to the bottom, where title and description stand. The card of the list and the small image go."""
+	weg(s, lambda e: e.tag == "eLabel" and e.get("position") == "64,144")
+	for e in s:
+		l = lage(e)
+		if e.get("name") == "list":
+			e.set("transparent", "1")
+		if not l or l[0] < RECHTS or l[1] >= 1320:
+			continue
+		x, y, b, h = l
+		if e.get("render") == "LumenPoster":
+			for name, wert in (("half", "1"), ("side", "3000"), ("fade", "900"), ("dim", "25"), ("radius", "0"), ("zPosition", "-3")):
+				e.set(name, wert)
+			setzen(e, 0, 0, 2560, 1440)
+		elif e.get("render") == "Label" and "Name" in wandler(e) and y < 700:
+			setzen(e, 1640, 846, 856, 80)
+			e.set("font", "LTitle;50")
+			e.set("noWrap", "1")
+			e.set("scrollText", LAUF)
+		elif y == 748:
+			setzen(e, y=786)
+		elif y == 816:
+			setzen(e, y=942)
+		elif "FullDescription" in wandler(e):
+			setzen(e, y=966, h=300)
 
 
 # ---------- channel list ----------
@@ -302,7 +439,62 @@ def reihen(skin):
 	return re.sub(r'<screen name="([^"]+)"[ >].*?</screen>', screen, skin, flags=re.S)
 
 
+def marke():
+	"""Brand of the receiver from OpenATV's /usr/lib/enigma.info, e.g. vuplus or dreambox. LUMEN_BRAND overrides it for tests."""
+	import os
+	if os.environ.get("LUMEN_BRAND"):
+		return os.environ["LUMEN_BRAND"]
+	try:
+		for zeile in open(os.environ.get("LUMEN_INFO", "/usr/lib/enigma.info"), encoding="utf-8", errors="replace"):
+			if zeile.startswith("brand="):
+				return zeile.split("=", 1)[1].strip().strip("'\"").lower()
+	except OSError:
+		pass
+	return ""
+
+
+# Small windows that open above other screens: (name, radius of the window on Vu+)
+KLEINE_FENSTER = (("SubservicesQuickzap", 36), ("UnhandledKey", 14), ("Processing", 36))
+
+
+def kleine_fenster(skin):
+	"""Two solutions for the corners of small windows, by receiver.
+	Vu+ draws a rounded window cleanly, with whatever lies below in its corners: the window itself is the rounded card,
+	as in Lumen 1.4. Other receivers (seen on the Dreambox One) show the TV picture or garbage in those corners, so
+	there the window stays a plain rectangle and the card is a panel inside. That is how skin.xml is written."""
+	if marke() != "vuplus":
+		return skin
+	for name, radius in KLEINE_FENSTER:
+		def runde(s, radius=radius):
+			for tafel in s.findall("eLabel"):
+				if tafel.get("position") == "0,0" and tafel.get("zPosition") == "-5" and tafel.get("cornerRadius"):
+					s.set("backgroundColor", tafel.get("backgroundColor"))
+					s.set("cornerRadius", str(radius))
+					s.remove(tafel)
+					if s.get("name") == "UnhandledKey":
+						# Vu+: no sign for a key without function. A window cannot show the menu below it, so every
+						# variant was a dark block on the menu. Moved off the screen, OpenATV still opens it, unseen.
+						s.set("position", "-400,-400")
+					return
+		skin = bearbeiten(skin, name, runde)
+	return bearbeiten(skin, "PackageAction", paketliste_vu)
+
+
+def paketliste_vu(s):
+	"""Vu+ keeps the package list as it was up to Lumen 1.4.1: a fixed card and a list with its own background.
+	The card that appears with the list, and the transparent list, were made for the Dreambox and are tested there only."""
+	for w in s.findall("widget"):
+		if w.get("render") == "LumenWait":  # a Vu+ shows the running picture while loading by itself
+			s.remove(w)
+		elif w.get("render") == "LumenCard":
+			w.tag = "eLabel"
+			del w.attrib["source"], w.attrib["render"]
+		elif w.get("render") == "Listbox" and w.get("source") == "plugins":
+			w.attrib.pop("transparent", None)
+
+
 def anwenden(skin, wahl):
+	skin = kleine_fenster(skin)
 	skin = glas(skin, wahl.get("glass", "medium"))
 	if not wahl.get("rating", True):
 		skin = re.sub(r'\s*<widget [^>]*>\s*<convert type="LumenRating">.*?</widget>', "", skin, flags=re.S)
@@ -315,18 +507,26 @@ def anwenden(skin, wahl):
 		skin = bearbeiten(skin, "InfoBar", infobar_b)
 	elif wahl["infobar"] == "C":
 		skin = bearbeiten(skin, "InfoBar", infobar_c)
+	if wahl.get("progress") in ("area", "both") and pillow():  # the area needs prepared images; without Pillow the bar stays
+		skin = bearbeiten(skin, "InfoBar", fortschritt_flaeche if wahl["progress"] == "both" else fortschritt_nur_flaeche)
+	if wahl.get("secondinfobar") == "C":
+		skin = bearbeiten(skin, "SecondInfoBar", secondinfobar_c)
 	if wahl.get("secondinfobar") == "B":
 		skin = bearbeiten(skin, "SecondInfoBar", secondinfobar_b)
+	if wahl["eventview"] == "C":
+		skin = bearbeiten(skin, "EventView", eventview_c)
 	if wahl["eventview"] == "B":
 		skin = bearbeiten(skin, "EventView", eventview_b)
 	if wahl["epg"] == "B":
 		skin = bearbeiten(skin, "EPGSelection", epg_b)
 	elif wahl["epg"] == "C":
 		skin = bearbeiten(skin, "EPGSelection", epg_c)
+	elif wahl["epg"] == "D":
+		skin = bearbeiten(skin, "EPGSelection", epg_d)
 	if wahl.get("folders") == "list":
 		skin = folders_list(skin)
 	if wahl["channellist"] == "B":
 		skin = channellist_b(skin)
 	elif wahl["channellist"] == "C":
 		skin = channellist_c(skin)
-	return reihen(skin)
+	return reihen(laufschrift(skin))

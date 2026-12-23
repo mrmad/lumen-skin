@@ -8,7 +8,7 @@ Dans beaucoup de skins, la liste des chaînes est un tableau de mauvaise humeur.
 
 ## Important
 
-- Conçu uniquement pour **OpenATV 8.1** et **2560x1440**. Développé et testé sur un seul récepteur, un Vu+ Uno 4K SE. Les retours d’autres récepteurs figurent sous [Récepteurs confirmés](#récepteurs-confirmés).
+- Conçu uniquement pour **OpenATV 8.1** et **2560x1440**. Développé sur un Vu+ Uno 4K SE et, depuis la 1.5, testé aussi sur une Dreambox One. Les retours d’autres récepteurs figurent sous [Récepteurs confirmés](#récepteurs-confirmés).
 - Non testé sur d’autres images. MetrixHD, sur lequel repose ce skin, ne peut être utilisé qu’avec OpenATV.
 - Les résolutions inférieures (1280x720, 1920x1080) ne sont ni prises en charge ni testées. Il n’y aura pas de version pour elles.
 - OpenATV 8.1 était encore en bêta pendant le développement. Sauvegardez d’abord vos réglages.
@@ -19,7 +19,7 @@ Récepteurs sur lesquels le fonctionnement de Lumen est confirmé. Tout le reste
 
 | Récepteur | Image | Lumen | Confirmé par |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (bêta) | 1.4.1 | mon propre récepteur, utilisé tous les jours |
+| Vu+ Uno 4K SE | OpenATV 8.1 (bêta) | 1.5 | mon propre récepteur, utilisé tous les jours |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | retour d’un utilisateur dans le fil du forum |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | retour d’un utilisateur dans le fil du forum |
 | Dreambox One | OpenATV 8.1.0 bêta, build du 18 décembre 2026 | 1.2 | retour d’un utilisateur dans le fil du forum |
@@ -37,6 +37,9 @@ Lumen tourne sur un autre récepteur ? Indiquez le récepteur, le build de l’i
 - Menu principal avec la météo du jour et des trois jours suivants, plus l’émission en cours.
 - Tous les menus OpenATV et de nombreux plugins dans le même style.
 - Icônes et touches de couleur propres, un logo de démarrage et la même image au redémarrage et à l’arrêt.
+- Vues avec image de fond : l'image de l'émission derrière la seconde barre d'infos, les détails de l'émission et l'EPG d'une chaîne.
+- Des images aussi pour les magazines, journaux télévisés et divertissements que les bases de données de films ne connaissent pas, prises directement chez les diffuseurs de ton pays.
+- Sur demande, les images des douze prochaines heures sont chargées à l'avance et sont déjà là quand tu fais défiler.
 - Un petit menu de réglages : quatre couleurs, intensité du verre et quelques vues. Peu d’options, exprès. Mille options ne rendent pas un skin meilleur, seulement plus chargé.
 
 ## Écrans
@@ -103,6 +106,15 @@ Si aucune image n’est trouvée, le récepteur dessine une carte avec le titre.
 
 ![Programmes sans image](images/title-card.jpg)
 
+### Vues avec image de fond
+
+Nouveau dans la 1.5, à choisir dans les réglages de Lumen : l'image de l'émission se trouve derrière le texte. La quatrième image montre la progression sous forme de zone teintée dans la barre d'infos.
+
+| | |
+|---|---|
+| ![Seconde barre d'infos](images/second-infobar-backdrop.jpg)<br>Seconde barre d'infos | ![Détails de l'émission](images/programme-details-backdrop.jpg)<br>Détails de l'émission |
+| ![EPG d'une chaîne](images/epg-backdrop.jpg)<br>EPG d'une chaîne | ![Progression dans la barre](images/infobar-progress.jpg)<br>Progression dans la barre |
+
 ### Menus
 
 Le menu principal affiche la météo du jour et des trois jours suivants, et à côté l’émission en cours avec son affiche. Réglages, programmations, menus contextuels et menu rapide de la touche bleue ont le même aspect : on ne retombe jamais dans l’ancien gris.
@@ -142,7 +154,7 @@ Le script vérifie l’image et la résolution et installe les paquets manquants
 La [page des versions](https://github.com/mrmad/lumen-skin/releases) contient aussi un fichier IPK. Copiez-le dans `/tmp` sur le récepteur et lancez :
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.4.1_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.5_all.ipk
 ```
 
 L’IPK construit le skin, mais ne redémarre rien et ne change pas de skin. Choisissez ensuite Lumen dans la sélection des skins, puis mettez « Channel Selection Screen » sur « List and event details » et « Channel Selection List » sur « Picture list with remaining time ». Pour le supprimer, choisissez d’abord un autre skin, puis lancez `opkg remove enigma2-plugin-skins-lumen`.
@@ -156,20 +168,23 @@ Sous **Extensions › Lumen**, vous pouvez choisir :
 | Couleur | Ambre, Bleu, Menthe, Violet |
 | Verre | Léger · Moyen · Opaque (la part d’image visible à travers les barres) |
 | Barre d'infos | Standard · Compacte, une barre · Avec affiche et texte |
-| Seconde barre d'infos | Standard · Avec affiches |
-| Détails de l'émission | Standard · Texte seul |
-| EPG d'une chaîne | Standard · Liste large sans image · Affiche portrait |
-| Liste des chaînes | Standard · Sans affiche · Liste seule (les vues avec TV en direct restent telles quelles) |
+| Progression dans la barre | Barre fine · Zone teintée · Zone et barre |
+| Seconde barre d'infos | Standard · Avec affiches · Avec image de fond |
+| Détails de l'émission | Standard · Texte seul · Avec image de fond |
+| EPG d'une chaîne | Standard · Liste large sans image · Affiche portrait · Avec image de fond |
+| Liste des chaînes | Standard · Sans affiche · Liste seule · Avec TV en direct |
 | Dossier sélectionné | Liste seule · Avec ses chaînes (nom, nombre de chaînes et programme en cours des dix premières) |
 | Picons | Libres · Sur tuile claire (pour les logos sombres) |
 | Symboles image et son | Symboles · Pastilles |
 | Stockage des affiches | Automatique (clé, carte ou SSD, jamais un disque dur) · Mémoire interne · Mémoire seulement · un lecteur au choix |
 | Note et âge au titre | Oui / Non (note issue de la recherche d’affiches, âge fourni par la chaîne) |
 | Chercher les mises à jour | Oui / Non |
+| Utiliser aussi les images de xtraEvent | Oui / Non |
+| Charger les images à l’avance | Désactivé · chaque jour à l'heure de ton choix (seulement avec un disque dur, un SSD ou une clé USB comme stockage des affiches) |
 
 Chaque choix affiche en aperçu une vraie capture du récepteur. Le vert enregistre. Le skin est alors reconstruit sur le récepteur, ce qui prend environ une minute, puis l’interface redémarre. Chaque construction part des fichiers d’origine du skin : on peut toujours revenir à Standard et Amber. Les choix sont conservés dans `/etc/enigma2/lumen.json` et survivent aux mises à jour. La recoloration des images nécessite `python3-pillow` ; sans lui, seuls les textes et les lignes changent de couleur.
 
-Le jaune saisit la clé TMDB (voir plus bas). Le bleu cherche une nouvelle version ou relance la recherche des affiches introuvables.
+Le jaune cherche une nouvelle version. Le bleu ouvre **Plus** : Ce soir à 20h15, l'assistant de configuration, le chargement immédiat des images, le lieu de la météo, les clés TMDB et TheTVDB, une nouvelle recherche des affiches introuvables, ainsi que la sauvegarde et le chargement de tes réglages.
 
 Le bleu ouvre aussi **Ce soir à 20h15** : les émissions de 20h15 de vos premiers favoris TV sous forme de mur d’affiches ; le jaune passe à ce qui est diffusé maintenant, OK change de chaîne. On le trouve aussi dans la liste des plugins et dans le menu de la touche Info.
 
@@ -177,7 +192,7 @@ Le bleu ouvre aussi **Ce soir à 20h15** : les émissions de 20h15 de vos premie
 
 Pour une émission qui n’a pas encore commencé, OK propose trois choses : passer tout de suite sur la chaîne, recevoir un rappel au début ou l’enregistrer. Les trois émissions les mieux notées de la soirée portent une marque, et le bouton bleu place les mieux notées en premier.
 
-**Assistant de configuration.** Après une première installation avec la commande d’installation, un court assistant s’ouvre une seule fois : couleur, barre d’infos et liste des chaînes, chacune avec sa vraie capture, puis une seule reconstruction. Ensuite, il se trouve sous le bouton bleu dans les réglages. Il demande aussi le lieu pour la météo et, si vous le souhaitez, une clé TMDB. Les deux sont facultatifs.
+**Assistant de configuration.** Après une première installation avec la commande d’installation, un court assistant s’ouvre une seule fois : couleur, barre d’infos et liste des chaînes, chacune avec sa vraie capture, puis une seule reconstruction. Ensuite, il se trouve sous le bouton bleu dans les réglages. Il demande aussi le lieu pour la météo et, si tu le souhaites, une clé TMDB. Les deux sont facultatifs. Depuis la 1.5, il couvre aussi la progression dans la barre d'infos, la seconde barre d'infos, les détails de l'émission et l'EPG ; après une première installation, les nouvelles vues avec image de fond sont déjà présélectionnées.
 
 ![Assistant de configuration](images/assistant.jpg)
 
@@ -204,6 +219,8 @@ Sans réglage, les images viennent de TVmaze (séries seulement). Avec une clé 
 ```sh
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
 ```
+
+Depuis la 1.5, deux sources s'ajoutent. Les chaînes elles-mêmes et les guides nationaux fournissent des images pour les magazines, journaux télévisés et divertissements, sans clé : fernsehserien.de (Allemagne, Autriche, Suisse), SRF, RTS et RSI, RaiPlay et Mediaset Infinity, BBC, RTVE. Une clé personnelle de thetvdb.com est facultative : elle se saisit sous Extensions › Lumen › Plus ou de la même façon dans `/etc/enigma2/lumen_tvdb.txt`. Seul le titre exact compte, et une image portant le logo d'une émission n'est jamais recadrée.
 
 Seuls des titres d’émissions sont transmis, jamais la chaîne. Si tu restes environ une seconde sur une chaîne de la liste, les images de sept chaînes voisines au maximum sont aussi chargées, et les titres de leurs émissions en cours sont donc transmis également. Si un disque dur ou une clé USB avec au moins 1 Go libre est branché, les images trouvées y sont enregistrées dans le dossier `lumen-skin` (500 Mo au maximum, pendant 60 jours) et survivent au redémarrage. Le même dossier garde les résultats de recherche : 30 jours pour les images trouvées, 3 jours pour les recherches sans résultat. Sans support, elles restent seulement en mémoire. Pendant la recherche, une image provisoire s’affiche. Pour les chaînes publiques allemandes (Das Erste, les régionales, arte, 3sat, KiKA, phoenix, ZDFneo, ZDFinfo), les images viennent du guide des programmes de l’ARD, chargé une fois par jour. `python3-pillow` est nécessaire.
 
@@ -244,3 +261,5 @@ Le skin suit la langue d’OpenATV : français, anglais, allemand, italien, espa
 Pendant de nombreuses années, j’ai profité de ce que d’autres ont créé pour ces récepteurs. Lumen est une toute petite contribution en retour.
 
 Fichiers propres : licence MIT, voir [LICENSE](../LICENSE). Polices : Sora et Hanken Grotesk, SIL Open Font License. Symboles des menus : Solar Icon Set de 480 Design, CC BY 4.0. Ce dépôt ne contient aucun fichier MetrixHD. Ils sont lus et convertis sur votre récepteur. MetrixHD est de iMaxxx et de l’openATV Team, détails dans [NOTICE.md](../NOTICE.md). Aucun lien avec OpenATV, Vu+ ou les auteurs des plugins. L’écran CPU Control suit une mise en page proposée par dniestre dans le fil du forum.
+
+**Picture sources.** Metadata provided by [TheTVDB](https://thetvdb.com). Please consider adding missing information or subscribing. This product uses the [TMDB](https://www.themoviedb.org) API but is not endorsed or certified by TMDB. Series data by [TVmaze](https://www.tvmaze.com). Pictures of the channels' own shows come from the broadcasters' media libraries and from [fernsehserien.de](https://www.fernsehserien.de). All pictures belong to their owners; Lumen stores them only on your receiver.

@@ -19,12 +19,16 @@ FARBEN = {
 	"violet": ("b296ff", "5a2ca4", "5c2f57", "9e8ace", "4a2a7a"),
 }
 VORGABE = {"colour": "amber", "infobar": "A", "secondinfobar": "A", "eventview": "A", "epg": "A", "channellist": "A", "folders": "list",
-	"glass": "medium", "picons": "free", "badges": "icons", "rating": True, "updates": True, "posters": "auto"}
-WAHL = {"colour": tuple(FARBEN), "infobar": ("A", "B", "C"), "secondinfobar": ("A", "B"), "eventview": ("A", "B"), "epg": ("A", "B", "C"),
-	"channellist": ("A", "B", "C"), "folders": ("content", "list"), "glass": ("light", "medium", "strong"), "picons": ("free", "tile"), "badges": ("icons", "pills")}
-SCHALTER = ("rating", "updates")
+	"glass": "medium", "picons": "free", "badges": "icons", "progress": "bar", "rating": True, "updates": True, "xtra": False, "posters": "auto", "preload": "off"}
+WAHL = {"colour": tuple(FARBEN), "infobar": ("A", "B", "C"), "secondinfobar": ("A", "B", "C"), "eventview": ("A", "B", "C"), "epg": ("A", "B", "C", "D"),
+	"channellist": ("A", "B", "C", "D"), "folders": ("content", "list"), "glass": ("light", "medium", "strong"), "picons": ("free", "tile"), "badges": ("icons", "pills"), "progress": ("bar", "area", "both"),
+	"preload": ("off",) + tuple(str(h) for h in range(24))}
+SCHALTER = ("rating", "updates", "xtra")
+# "xtra": also use the pictures xtraEvent has collected. Off by default: its picture search returns anything for sport and shows
+# "channellist" D: list with live TV, a screen of its own; the plugin sets OpenATV's "Channel Selection Screen" for it
 # "posters": where the poster store lives. "auto" (stick, card or SSD, never a spinning disk), "off" (memory only), "internal" (the box's flash) or a mount point
-OHNE_BAU = ("updates", "posters")  # changing these needs no rebuild of the skin
+# "preload": load the pictures of the coming programmes ahead, every day at this full hour ("off" or "0" to "23")
+OHNE_BAU = ("updates", "posters", "xtra", "preload")  # changing these needs no rebuild of the skin
 # transparency of the glass panels (first byte: 00 opaque, ff invisible)
 GLAS = {"light": ("58", "60"), "medium": ("12", "1a"), "strong": ("00", "00")}
 ORIGINAL = ("skin.xml", "channellist.xml", "graphics", "VERSION")
@@ -272,6 +276,10 @@ def nachziehen(z, wahl):
 		import symbole
 		os.makedirs(z + "icons", exist_ok=True)
 		symbole.schreiben(z + "icons/", FARBEN[wahl["colour"]][0])
+		import flaeche
+		mass = flaeche.masse(open(z + "skin.xml", encoding="utf-8").read())
+		if mass:
+			print("Progress area images:", flaeche.schreiben(z + "fill/", mass[0], mass[1], mass[2], FARBEN[wahl["colour"]][0], mass[3], mass[4]))
 		import tastatur
 		tastatur.auswahl(z + "buttons/", FARBEN[wahl["colour"]][0], FARBEN[wahl["colour"]][1])
 	except ImportError:

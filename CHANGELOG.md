@@ -1,5 +1,46 @@
 # Changelog
 
+## 1.5 (2026-12-23)
+
+### New
+
+- Pictures for the channels' own shows: magazines, news, court and game shows that the film databases do not know now get the picture their own country lists them with. Sources: fernsehserien.de (German, Austrian and Swiss television), SRF, RTS and RSI, RaiPlay and Mediaset Infinity, BBC, RTVE. Only the exact title counts, so a show no longer gets the picture of something that merely sounds alike. A picture with the show's logo is never cut: in a poster it stands whole on top of the title card
+- Optional key for thetvdb.com (Extensions › Lumen › More): it knows more daily shows than TMDB and brings real posters for them. The key stays on the box
+- Progress in the infobar as a tinted area, with or without the thin bar (setting "Progress in the infobar"). The idea comes from the Fluid Next skin
+- More pictures for German programmes: the search of the ARD Mediathek is a further source. It knows the magazines, daily shows and series of ARD, ZDF, arte, 3sat and the regional channels that the film databases miss
+- Channel list with live TV as a choice in the setup assistant and in the Lumen settings ("With live TV"). Lumen sets OpenATV's "Channel Selection Screen" by itself, in both directions
+- CacheFlush has Lumen screens: settings with the memory bar, the memory table and the status note
+
+- Second infobar "With backdrop": the wide image of the running programme fills the right part of the card and fades into it, next is one line
+- Programme details "With backdrop": the image of the programme fills the screen, channel, title and description stand on it
+
+- EPG of one channel "With backdrop": the image of the marked programme fills the screen behind the list
+- Setup assistant: four more pages with a preview picture each, for the progress in the infobar, the second infobar, the programme details and the EPG
+
+- "Load pictures ahead": Lumen fetches the pictures of the coming twelve hours of the current bouquet in the background, every day at a set hour or at once under "More". They land in the poster storage, so they are there when you scroll. Needs a hard disk, SSD or USB stick as poster storage; Lumen refuses it on the flash of the box and says why
+
+### Changed
+
+- Setup assistant after a first installation: the new views are picked in advance (tinted area as progress, backdrop views for the second infobar, the programme details and the EPG of one channel). Leaving the assistant keeps the standard views
+- Compact infobar: channel number under the logo, date under the clock, more room for the next title
+- Running text for long titles starts after one second instead of five and runs faster
+- After a build the interface restarts by itself, without a question in between
+
+### Fixed
+
+- Poster storage: a USB stick that claims to spin was listed as a USB hard disk without its free space
+- Loading pictures ahead is refused for the internal data partition (/data) too, not only for the system flash
+- Package list on receivers other than Vu+: while the list is loaded the running picture stays, with the progress window above it, as on a Vu+
+- Plugin download: the empty list card no longer stands behind the progress window while the list is loaded
+- VPN display without a tunnel on the receiver: the provider of the public address is asked from three services in turn, because a shared VPN address is often over the free limit of one. No answer is shown as unknown, no longer as a red OFF
+- Progress window on receivers other than Vu+: the dark corners are hardly visible any more (smaller radius, tone between page and card)
+- Second infobar: current OpenATV opens the programme details on the second OK, so the view chosen in Lumen was never shown. Choosing a view for the second infobar now sets OpenATV to show it
+- Small windows above other screens (progress, key without function, subservices): Vu+ receivers get the rounded window of 1.4 back, where it was clean. Other receivers keep the solution for the Dreambox One. Lumen picks by the brand of the receiver
+- Wrong pictures for sport and shows: Lumen took whatever xtraEvent had collected, before its own search. Now its own search comes first, xtraEvent pictures are off by default (setting "Use xtraEvent pictures too")
+- Sport broadcasts no longer get a film poster of the same name: only the image of the broadcast itself or the title card of the genre
+- Programme details showed the same picture twice, wide at the top and as a poster on the left. The poster now appears only if it is a picture of its own
+- Compact infobar: the clock was cut with wide digits, "06:00" lost its last zero
+
 ## 1.4.1 (2026-12-22)
 
 ### New

@@ -1,4 +1,5 @@
-# Lumen: setup assistant. Seven pages: welcome, colour, infobar, channel list, weather, posters, overview.
+# Lumen: setup assistant. Eleven pages: welcome, colour, infobar, progress, second infobar, channel list, programme
+# details, EPG, weather, posters, overview. Every page with a choice shows the picture of the marked choice.
 # The look changes only on the last page: "Apply" writes /etc/enigma2/lumen.json and builds the skin once.
 # The weather place and the TMDB key need no build and are saved as soon as they are entered. Both are optional.
 # Everything else stays at its default and is found in the settings. Green or OK goes on, red goes back,
@@ -17,7 +18,7 @@ from Tools.LoadPixmap import LoadPixmap
 
 from Screens.VirtualKeyBoard import VirtualKeyBoard
 
-from .plugin import BILDER, LUMEN, OrtWahl, optionen, ort_gesetzt, schluessel_gesetzt, schluessel_pruefen, schluessel_speichern, t
+from .plugin import BILDER, LUMEN, OrtWahl, optionen, ort_gesetzt, schluessel_gesetzt, schluessel_pruefen, schluessel_speichern, senderliste_ansicht, t, zweite_infobar_zeigen
 
 OHNE_WAHL = {"welcome": "channellist_A.jpg", "weather": "infobar_A.jpg", "poster": "secondinfobar_B.jpg"}
 
@@ -31,8 +32,16 @@ def seiten():
 			[("amber", t("Amber")), ("blue", t("Blue")), ("mint", t("Mint")), ("violet", t("Violet"))]),
 		("infobar", t("Infobar"), t("What appears when you switch channels."),
 			[("A", a), ("B", t("Compact, one bar")), ("C", t("With poster and short text"))]),
+		("progress", t("Progress in the infobar"), t("How the infobar shows how far the programme has run."),
+			[("bar", t("Thin bar")), ("area", t("Tinted area")), ("both", t("Area and bar"))]),
+		("secondinfobar", t("Second infobar"), t("What a second press of OK shows: now and next with the description."),
+			[("A", a), ("B", t("With posters")), ("C", t("With backdrop"))]),
 		("channellist", t("Channel list"), t("What stands to the right of the channels."),
-			[("A", a), ("B", t("Without poster")), ("C", t("Only the list"))]),
+			[("A", a), ("B", t("Without poster")), ("C", t("Only the list")), ("D", t("With live TV"))]),
+		("eventview", t("Programme details"), t("The page of one programme, opened with INFO."),
+			[("A", a), ("B", t("Text only")), ("C", t("With backdrop"))]),
+		("epg", t("EPG of one channel"), t("The programme of one channel as a list."),
+			[("A", a), ("B", t("Wide list without image")), ("C", t("Portrait poster")), ("D", t("With backdrop"))]),
 		("weather", t("Weather"), t("For which place should Lumen show the weather? Without a place the weather stays empty, unless one is set in the OpenATV weather."),
 			[("next", t("Keep %s") % ort_gesetzt()), ("set", t("Enter the place"))] if ort_gesetzt() else [("set", t("Enter the place")), ("next", t("Continue without a place"))]),
 		("poster", t("Posters"), t("Lumen finds posters for series and the public channels by itself. A free key from themoviedb.org adds films and ratings. It is optional."),
@@ -40,6 +49,10 @@ def seiten():
 		("summary", t("Overview"), t("Lumen is now built once with your choice, that takes about a minute. Then the interface restarts."),
 			[("apply", t("Apply and build"))]),
 	]
+
+
+# the first choice the assistant offers after a first installation
+VORSCHLAG = {"progress": "area", "secondinfobar": "C", "eventview": "C", "epg": "D"}
 
 
 class LumenWizard(OrtWahl, Screen):
@@ -58,10 +71,12 @@ class LumenWizard(OrtWahl, Screen):
 		<widget source="key_exit" render="Label" position="40,790" size="700,36" font="Regular;26" />
 	</screen>"""
 
-	def __init__(self, session):
+	def __init__(self, session, erstmals=False):
 		Screen.__init__(self, session)
 		self.setTitle(t("Set up Lumen"))
 		self.wahl = optionen.lesen()
+		if erstmals:  # after a first installation the new views are picked in advance; nothing changes before "Apply"
+			self.wahl.update(VORSCHLAG)
 		self.seiten = seiten()
 		self.nr = 0
 		self.laeuft = False
@@ -115,7 +130,7 @@ class LumenWizard(OrtWahl, Screen):
 			art = self.seiten[self.nr][0]
 			jetzt = self["list"].getCurrent()
 			datei = ""
-			if art in ("colour", "infobar", "channellist") and jetzt:
+			if art in ("colour", "infobar", "progress", "secondinfobar", "channellist", "eventview", "epg") and jetzt:
 				datei = BILDER + "%s_%s.jpg" % (art, jetzt[1])
 			elif art == "summary":
 				datei = BILDER + "colour_%s.jpg" % self.wahl["colour"]
@@ -189,9 +204,13 @@ class LumenWizard(OrtWahl, Screen):
 
 	def anwenden(self):
 		if self.unveraendert():
+			zweite_infobar_zeigen()
 			self.close()  # nothing chosen that differs: no build, no restart (the page says so)
 			return
+		alt = optionen.lesen()
 		optionen.schreiben(self.wahl)
+		senderliste_ansicht(self.wahl["channellist"], alt.get("channellist"))
+		zweite_infobar_zeigen()  # the assistant asked for a view of the second infobar: make OpenATV show it
 		self.laeuft = True
 		self["status"].setText(t("Applying, this takes about a minute ..."))
 		self.ausgabe = []
@@ -207,7 +226,9 @@ class LumenWizard(OrtWahl, Screen):
 			zeilen = "".join(self.ausgabe).strip().splitlines()[-4:]
 			self.session.open(MessageBox, t("The skin could not be built, nothing was changed:") + "\n" + "\n".join(zeilen), MessageBox.TYPE_ERROR)
 			return
-		self.session.openWithCallback(self.neustart, MessageBox, t("Done. Restart the interface now?"), MessageBox.TYPE_YESNO)
+		# No question any more: with a timeout the box stayed hidden until the screen closed, so nothing seemed to happen.
+		# TryQuitMainloop asks by itself if a recording is running.
+		self.session.open(TryQuitMainloop, 3)
 
 	def neustart(self, ja):
 		if ja:

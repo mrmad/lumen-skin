@@ -36,6 +36,7 @@ except ImportError:  # test on a computer
 		return wort
 
 SCHLUESSEL = "/etc/enigma2/lumen_tmdb.txt"
+SCHLUESSEL_TVDB = "/etc/enigma2/lumen_tvdb.txt"
 ORDNER = "/tmp/lumen-posters/"
 SKINS = "/usr/share/enigma2/"
 ARD = "https://programm-api.ard.de/program/api/program?day="
@@ -44,7 +45,7 @@ SPRACHEN = ("de", "en", "it", "fr", "es", "ru", "ar", "da", "sv", "no", "nl")
 KURZ = {"German": "de", "English": "en", "Italian": "it", "French": "fr", "Spanish": "es", "Danish": "da", "Swedish": "sv", "Norwegian": "no", "Dutch": "nl", "Russian": "ru", "Arabic": "ar"}
 PLATZ = 24 * 1024 * 1024  # maximum size of all images in memory
 ABLAGE = "/lumen-skin/images/"  # folder on the hard disk or USB stick
-ABLAGE_PLATZ = 500 * 1024 * 1024  # maximum size of all images there
+ABLAGE_PLATZ = 1500 * 1024 * 1024  # maximum size of all images there; loading ahead fills several hundred MB a day
 ABLAGE_FREI = 1024 * 1024 * 1024  # this much must stay free on the drive
 ABLAGE_INTERN = "/home/root"  # the box's own flash, for boxes without a drive: smaller store, less free space asked
 ABLAGE_PLATZ_INTERN = 100 * 1024 * 1024
@@ -56,7 +57,8 @@ TREFFER_TAGE, FEHL_TAGE = 30, 3  # how long a search with and without result is 
 NACHBARN = (1, -1, 2, -2, 3, -3, 4)  # channels around the selected one whose images are fetched in advance
 ROH_PLATZ = 6 * 1024 * 1024  # downloaded images kept in memory, so that other sizes need no second download
 # wunsch: widget -> job, voraus: jobs for the neighbours, nebenbei: target file of the neighbour being worked on
-stand = {"wunsch": {}, "laeuft": False, "abgelegt": 0, "voraus": [], "nebenbei": "", "pause": 0, "geladen": False, "neu": False, "gesichert": 0}
+stand = {"wunsch": {}, "laeuft": False, "abgelegt": 0, "voraus": [], "nebenbei": "", "pause": 0, "geladen": False, "neu": False, "gesichert": 0,
+	"vorab": [], "vorab_gesamt": 0, "vorab_fertig": 0}
 programm = {}  # day -> [(start, title, title with subtitle, image)]
 gemerkt = {}  # source|language|title -> [(poster, scene image), the same for series whose title starts like it, time]
 roh = {}  # address -> downloaded image
@@ -69,10 +71,10 @@ class Vorrang(BaseException):
 	"""Stops the work for a neighbour as soon as a selected programme is waiting. Not an Exception, so nobody catches it by accident."""
 
 
-def abruf(adresse, kopf=None):
+def abruf(adresse, kopf=None, senden=None):
 	if stand["nebenbei"] and any(w[4] != stand["nebenbei"] for w in list(stand["wunsch"].values())):
 		raise Vorrang
-	with urlopen(Request(adresse, headers={"User-Agent": "LumenSkin/1.0 (Enigma2)", **(kopf or {})}), timeout=8) as antwort:
+	with urlopen(Request(adresse, data=senden, headers={"User-Agent": "LumenSkin/1.0 (Enigma2)", **(kopf or {})}), timeout=8) as antwort:
 		return antwort.read()
 
 
@@ -80,6 +82,7 @@ def bild_laden(adresse):
 	if adresse.startswith("/"):  # picture that xtraEvent already saved
 		with open(adresse, "rb") as datei:
 			return datei.read()
+	adresse = adresse.split("#")[0]
 	daten = roh.pop(adresse, None) or abruf(adresse)
 	if len(daten) <= ROH_PLATZ // 4:
 		roh[adresse] = daten  # the last one used is at the end
@@ -104,10 +107,28 @@ def ablage_wahl():
 	return platte["wahl"]
 
 
+def xtra_erlaubt():
+	"""Lumen settings: also use what xtraEvent collected. Off by default, its picture search takes any image for sport and shows."""
+	if time() - xtra["gefragt"] > 60:
+		xtra["gefragt"] = time()
+		try:
+			with open("/etc/enigma2/lumen.json", encoding="utf-8") as datei:
+				xtra["erlaubt"] = json.load(datei).get("xtra") is True
+		except (OSError, ValueError):
+			xtra["erlaubt"] = False
+	return xtra["erlaubt"]
+
+
 def dreht(geraet):
 	"""True for a drive with spinning platters. Asked from /sys, which does not wake the drive. Unknown counts as spinning."""
 	name = os.path.basename(os.path.realpath(geraet)) if geraet.startswith("/dev/") else ""
 	stamm = re.sub(r"p?\d+$", "", name) if re.match(r"(nvme|mmcblk)", name) else name.rstrip("0123456789")
+	try:
+		with open("/sys/block/%s/removable" % stamm) as datei:
+			if datei.read().strip() == "1":
+				return False  # a stick or card. Many sticks claim to spin; a USB hard disk is not "removable"
+	except OSError:
+		pass
 	try:
 		with open("/sys/block/%s/queue/rotational" % stamm) as datei:
 			return datei.read().strip() != "0"
@@ -392,9 +413,8 @@ def ard(titel, beginn):
 	return next((x[2] for x in programm[tag] if gesucht in x[1][:2]), "")
 
 
-STANDBILD_DECKUNG = 150  # of 255: how solid the blurred lower part of a poster made from a wide image is
 XTRA_ORDNER = {"poster": 0, "backdrop": 1}
-xtra = {"zeit": 0, "bilder": ({}, {})}
+xtra = {"zeit": 0, "bilder": ({}, {}), "gefragt": 0, "erlaubt": False}
 
 
 def xtra_bilder():
@@ -435,11 +455,285 @@ def aus_xtra(titel):
 	return poster, szene
 
 
-def suchen(titel, beginn=0):
+MEDIATHEK = "https://api.ardmediathek.de/page-gateway/widgets/ard/search/grouping?pageSize=8&searchString="
+
+
+def mediathek(t):
+	"""Image of a series or programme from the search of the ARD Mediathek, which also lists ZDF, arte, 3sat and the regional
+	channels. Only a title that is exactly the same counts. The film databases know few German magazines and daily shows."""
+	name = f"ard|{t}"
+	if name not in gemerkt or not frisch(gemerkt[name]):
+		bild = zweite = ""
+		for x in json.loads(abruf(MEDIATHEK + quote(t))).get("teasers") or []:
+			quelle = ((x.get("images") or {}).get("aspect16x9") or {}).get("src")
+			namen = [nur(x.get(n)) for n in ("shortTitle", "mediumTitle", "longTitle")]
+			if quelle and nur(t) in namen:
+				bild = quelle.replace("{width}", "1280")
+				break
+			# "Bares für Rares" is listed as "Bares für Rares - die tägliche Sendung": a long title may be the beginning
+			if quelle and not zweite and len(nur(t)) >= 10 and any(n.startswith(nur(t)) for n in namen):
+				zweite = quelle.replace("{width}", "1280")
+		bild = bild or zweite
+		gemerkt[name] = (("", bild), ("", ""), time())
+		stand["neu"] = True
+	return gemerkt[name][0][1]
+
+
+def aus_mediathek(titel):
+	for t in titel_varianten(titel):
+		if len(nur(t)) < 5:
+			continue  # "Re:" or "nano" would match anything
+		try:
+			bild = mediathek(t)
+		except Exception:
+			continue
+		if bild:
+			return bild
+	return ""
+
+
+# --- pictures of the channels' own shows, country by country ------------------------------------------------------------
+# The film databases know series and films. Magazines, news, court and game shows are productions of one channel and are
+# only listed where that country lists its television: the media libraries of the public broadcasters and, for German
+# television, fernsehserien.de. Every source is asked for exactly this title and nothing else is sent. A source returns
+# (poster, wide image); a wide image marked "#card" carries the logo of the show and is never cut to a poster.
+KARTE = "#card"
+SPRACHWORT = {
+	"de": " der die das und ist mit von für nicht ein eine auf dem den im sich wird auch nach bei ",
+	"it": " il lo gli che di un una per con non del della nel sono alla dei più anche ",
+	"en": " the and of to in is with for on that his her from this their are ",
+	"fr": " le les des et une du est pour dans que qui sur avec au son ses ",
+	"es": " el los las y una por con del se su para como más sus al ",
+}
+
+
+def textsprache(text):
+	"""Language of a description by its commonest words: it says which country's television the programme is from."""
+	woerter = re.findall(r"[^\W\d_]+", (text or "").lower())[:150]
+	punkte = {s: sum(1 for w in woerter if f" {w} " in liste) for s, liste in SPRACHWORT.items()}
+	beste = max(punkte, key=punkte.get)
+	return beste if punkte[beste] >= 4 else sprache()
+
+
+def gleich_genannt(t, *namen):
+	return any(nur(unescape(n)) == nur(t) for n in namen if n)
+
+
+def q_fernsehserien(t):
+	"""German, Austrian and Swiss television: the page of the show by its title, else the search with exactly this title."""
+	def wahl(adressen):
+		for art, marke in (("/sendung/hr2/", KARTE), ("/sendung/hr/", KARTE), ("/gfx/bv/", KARTE)):
+			for a in adressen:
+				if art in a:
+					return a + marke
+		return ""
+	kuerzel = t.lower()
+	for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss"), ("&", "und")):
+		kuerzel = kuerzel.replace(a, b)
+	kuerzel = re.sub(r"[^a-z0-9]+", "-", "".join(z for z in normalize("NFKD", kuerzel) if not combining(z))).strip("-")
+	try:
+		seite = abruf("https://www.fernsehserien.de/" + kuerzel).decode("utf-8", "replace")
+	except Vorrang:
+		raise
+	except Exception as fehler:
+		if getattr(fehler, "code", 0) != 404:
+			raise
+		seite = ""
+	kopf = seite[:seite.find("</head>")]
+	name = re.search(r'property="og:title" content="([^"]+)"', kopf)
+	if name and gleich_genannt(t, name.group(1), re.sub(r"\s*\([^)]*\)$", "", unescape(name.group(1)))):
+		eigene = re.findall(r'(?:itemprop="image" content|rel="image_src" href|property="og:image" content)="(https://bilder\.fernsehserien\.de/[^"]+)"', kopf)
+		eigene += re.findall(r'https://bilder\.fernsehserien\.de/sendung/hr2?/%s_[^"\' )]+' % re.escape(kuerzel), seite)
+		return "", wahl(eigene)
+	seite = abruf("https://www.fernsehserien.de/suche/" + quote(t)).decode("utf-8", "replace")
+	for fund in re.finditer(r'<a [^>]*title="([^"]+)" href="/[a-z0-9-]+">.{0,900}?data-src="(https://bilder\.fernsehserien\.de/sendung/hr2?/[^"]+)".{0,300}?<dl>(.{0,300}?)</dl>', seite, re.S):
+		if gleich_genannt(t, fund.group(1), *re.findall(r"<d[td]>([^<]+)</d[td]>", fund.group(3))[:2]):
+			return "", fund.group(2) + KARTE  # "Zeit im Bild" is listed as "ZIB"
+	return "", ""
+
+
+def q_srg(sender):
+	def frage(t):
+		for x in json.loads(abruf(f"https://il.srgssr.ch/integrationlayer/2.0/{sender}/searchResultShowList?pageSize=6&q=" + quote(t))).get("searchResultShowList") or []:
+			if x.get("imageUrl") and gleich_genannt(t, x.get("title")):
+				return "", x["imageUrl"] + KARTE
+		return "", ""
+	return frage
+
+
+def q_bbc(t):
+	for x in (json.loads(abruf("https://ibl.api.bbci.co.uk/ibl/v1/new-search?rights=web&q=" + quote(t))).get("new_search") or {}).get("results") or []:
+		bild = (x.get("images") or {}).get("promotional_with_logo") or (x.get("images") or {}).get("standard")
+		if bild and gleich_genannt(t, x.get("title")):
+			return "", bild.replace("{recipe}", "1280x720") + KARTE
+	return "", ""
+
+
+def q_rtve(t):
+	for x in (json.loads(abruf("https://www.rtve.es/api/search/programs?size=6&search=" + quote(t))).get("page") or {}).get("items") or []:
+		if gleich_genannt(t, x.get("name"), x.get("title")):
+			return x.get("imgPoster") or "", (x.get("imgPortada") or x.get("imgBackground") or "") and (x.get("imgPortada") or x.get("imgBackground")) + KARTE
+	return "", ""
+
+
+def q_rai(t):
+	kuerzel = re.sub(r"[^a-z0-9]+", "", "".join(z for z in normalize("NFKD", t.lower()) if not combining(z)))
+	try:
+		seite = json.loads(abruf(f"https://www.raiplay.it/programmi/{kuerzel}.json"))
+	except Vorrang:
+		raise
+	except Exception as fehler:
+		if getattr(fehler, "code", 0) in (403, 404):
+			return "", ""
+		raise
+	bilder = (seite.get("program_info") or {}).get("images") or seite.get("images") or {}
+	if not gleich_genannt(t, seite.get("name")) or not isinstance(bilder, dict):
+		return "", ""
+	voll = lambda a: a and ("https://www.raiplay.it" + a if a.startswith("/") else a)
+	return voll(bilder.get("portrait") or bilder.get("portrait_logo") or ""), (voll(bilder.get("landscape") or "") or "") and voll(bilder.get("landscape")) + KARTE
+
+
+def q_mediaset(t):
+	for x in json.loads(abruf("https://feed.entertainment.tv.theplatform.eu/f/PR1GhC/mediaset-prod-all-series-v2?range=1-5&form=json&q=" + quote(t))).get("entries") or []:
+		if gleich_genannt(t, x.get("title"), x.get("plprogram$shortTitle")):
+			bilder = x.get("plprogram$thumbnails") or {}
+			hol = lambda *namen: next(((bilder[n] or {}).get("plprogram$url") or "" for n in namen if n in bilder), "")
+			breit = hol("image_keyframe_poster-1280x720", "img_s_master_16_9-1920x1080", "image_keyframe_poster-652x367", "image_horizontal_cover-704x396")
+			return hol("img_s_master_boxart-1080x1440", "image_vertical-264x396"), breit and breit + KARTE
+	return "", ""
+
+
+LAENDER = {"de": (q_fernsehserien, q_srg("srf")), "it": (q_rai, q_mediaset, q_srg("rsi")), "en": (q_bbc,), "fr": (q_srg("rts"),), "es": (q_rtve,)}
+
+
+def landesquelle(t, land):
+	name = f"land|{land}|{t}"
+	if name not in gemerkt or not frisch(gemerkt[name]):
+		fund, fehler = ("", ""), None
+		for quelle in LAENDER.get(land, ()):
+			try:
+				fund = quelle(t)
+			except Exception as e:  # one source down: the next one may still know the show
+				fehler = e
+				continue
+			if fund[0] or fund[1]:
+				break
+		if not (fund[0] or fund[1]) and fehler:
+			raise fehler  # not remembered: ask again later
+		gemerkt[name] = (tuple(fund), ("", ""), time())
+		stand["neu"] = True
+	return gemerkt[name][0]
+
+
+def aus_land(titel, text):
+	land = textsprache(text)
+	for t in titel_varianten(titel):
+		if len(nur(t)) >= 4:
+			fund = landesquelle(t, land)
+			if fund[0] or fund[1]:
+				return fund
+	return "", ""
+
+
+TVDB = "https://api4.thetvdb.com/v4/"
+tvdb_marke = {"wert": "", "zeit": 0, "schluessel": ""}
+
+
+def tvdb_frage(pfad):
+	"""thetvdb.com with the user's own key: a login gives a token for a month, kept in memory only."""
+	eigen = ""
+	try:
+		with open(SCHLUESSEL_TVDB, encoding="utf-8") as datei:
+			eigen = datei.read().strip()
+	except OSError:
+		pass
+	if not eigen:
+		return None
+	if tvdb_marke["schluessel"] != eigen or time() - tvdb_marke["zeit"] > 20 * 86400:
+		antwort = json.loads(abruf(TVDB + "login", {"Content-Type": "application/json"}, json.dumps({"apikey": eigen}).encode()))
+		tvdb_marke.update(wert=(antwort.get("data") or {}).get("token") or "", zeit=time(), schluessel=eigen)
+	if not tvdb_marke["wert"]:
+		return None
+	return json.loads(abruf(TVDB + pfad, {"Authorization": "Bearer " + tvdb_marke["wert"]})).get("data")
+
+
+def tvdb(t):
+	"""Poster and background of the series with exactly this name, in any of its languages. ("", "") without a key."""
+	name = f"tvdb|{t}"
+	if name not in gemerkt or not frisch(gemerkt[name]):
+		liste = tvdb_frage("search?type=series&limit=8&query=" + quote(t))
+		if liste is None:
+			return "", ""
+		poster = szene = ""
+		for x in liste:
+			namen = [x.get("name")] + list((x.get("translations") or {}).values()) + list(x.get("aliases") or [])
+			if not gleich_genannt(t, *[n for n in namen if isinstance(n, str)]):
+				continue
+			poster = x.get("image_url") or x.get("thumbnail") or ""
+			if "/banners/images/missing/" in poster:
+				poster = ""
+			try:
+				bilder = (tvdb_frage(f"series/{x.get('tvdb_id')}/artworks?type=3") or {}).get("artworks") or []
+				szene = next((b.get("image") for b in bilder if b.get("image")), "")
+			except Vorrang:
+				raise
+			except Exception:
+				pass
+			if szene and not poster:
+				szene += KARTE  # a show without a poster there usually has its logo as background: never cut that
+			if poster or szene:
+				break
+		gemerkt[name] = ((poster, szene), ("", ""), time())
+		stand["neu"] = True
+	return gemerkt[name][0]
+
+
+def aus_tvdb(titel):
+	for t in titel_varianten(titel):
+		if len(nur(t)) >= 4:
+			fund = tvdb(t)
+			if fund[0] or fund[1]:
+				return fund
+	return "", ""
+
+
+def auf_karte(daten, titel, text, breite, hoehe, mit_titel):
+	"""A picture of a show with its logo: whole on top of the title card, never cut. In a wide field an image of about
+	16:9 fills the field by itself."""
+	from io import BytesIO
+	from PIL import Image
+	quelle = Image.open(BytesIO(daten)).convert("RGB")
+	if hoehe <= breite and quelle.width <= quelle.height * 2.4:
+		return quelle
+	if hoehe > breite and quelle.width <= quelle.height * 1.1:
+		return quelle
+	bild = karte(titel, text, breite, hoehe, mit_titel and hoehe > breite)
+	oben = quelle.resize((breite, max(1, breite * quelle.height // quelle.width)), Image.LANCZOS)
+	if quelle.width > quelle.height * 3:  # the banners end in a white fade that belongs to the web page
+		oben = oben.crop((0, 0, oben.width, int(oben.height * 0.84)))
+	ab = int(oben.height * 0.78)
+	saeule = Image.new("L", (1, oben.height))
+	saeule.putdata([255 if y < ab else int(255 * (1 - (y - ab) / (oben.height - ab)) ** 1.3) for y in range(oben.height)])
+	bild.paste(oben, (0, 0), saeule.resize(oben.size))
+	return bild
+
+
+def sport_live(titel, text):
+	"""Sport by its title, unless the description calls it a film or a series ("Champions", "Hockey Girls")."""
+	muster = next(s[1] for s in SPARTEN if s[0] == "Sport")
+	return bool(re.search(muster, titel, re.I)) and not any(re.search(GATTUNG[n], text or "", re.I) for n in ("Film", "Series"))
+
+
+def suchen(titel, beginn=0, text=""):
 	k, fehler = schluessel(), None
 	sender = ard(titel, beginn)
-	vorhanden = aus_xtra(titel)
-	poster, szene, zweite = vorhanden[0], sender or vorhanden[1], []
+	if sport_live(titel, text):
+		# A match or a race has no poster. What the film databases return for "Supercoppa" or "Bundesliga" is a film of
+		# that name at best. Only the image of this very broadcast counts, otherwise the title card of the genre.
+		sender = sender or aus_mediathek(titel)  # "Sportschau" has its own picture there
+		return sender, sender
+	vorhanden = aus_xtra(titel) if xtra_erlaubt() else ("", "")
+	poster, szene, zweite = "", sender, []  # what Lumen finds itself comes first, xtraEvent only fills gaps
 	for nr, t in enumerate(titel_varianten(titel)):
 		if poster and szene:
 			break
@@ -452,8 +746,19 @@ def suchen(titel, beginn=0):
 		poster, szene = poster or gleich[0], szene or gleich[1]
 		if nr == 0:  # the image of this very broadcast comes before the image of the series
 			poster = poster or sender
+	for quelle in (aus_tvdb, lambda x: aus_land(x, text)):  # exact title at thetvdb.com (own key), then the show as its own
+		if poster and szene:                                 # country lists it: both before a title that only starts alike
+			break
+		try:
+			eigen = quelle(titel)
+			poster, szene = poster or eigen[0], szene or eigen[1]
+		except Exception as e:
+			fehler = fehler or e
 	for anfang in zweite:
 		poster, szene = poster or anfang[0], szene or anfang[1]
+	if not poster and not szene:
+		szene = aus_mediathek(titel)
+	poster, szene = poster or vorhanden[0], szene or vorhanden[1]
 	poster, szene = poster or szene, szene or poster
 	if not poster and fehler:
 		raise fehler  # network error: try again later
@@ -462,7 +767,7 @@ def suchen(titel, beginn=0):
 
 SPARTEN = (  # name, words in the title, sky top and bottom, hills, light
 	("News", r"nachricht|tagesschau|tagesthemen|heute\b|aktuell|news(?!ome)|journal|wetter|meteo|telegiornal|\btg\s?\d|\btg[a-z]?\b|notizi|\bpresse|politi|новост", ((16, 32, 72), (70, 128, 190)), (28, 54, 96), (150, 190, 230)),
-	("Sport", r"\bsport(?!ell)|sport\b|fu(ß|ss)ball|football|bundesliga|weltcup|world cup|champions|calcio|\bserie a\b|\bsci\b|\bski\b|\bski(spr|renn|flie)|biathlon|handball|hockey|\b(nhl|nfl|nba|mlb|ufc|wwe|dfb|uefa|fifa)\b|tennis|formel 1|formula 1|\bf1\b|motogp|basket|(?<!t)rennen|\bolymp|\bcoppa|\bboxen\b|спорт", ((10, 48, 44), (92, 176, 122)), (16, 70, 62), (226, 240, 160)),
+	("Sport", r"\bsport(?!ell)|sport\b|\b(super)?coppa\b|\bpokal|pokal\b|\bsupercup\b|\w-cup\b|\bdarts?\b|snooker|rugby|volleyball|leichtathletik|\bla ?liga\b|\bligue 1\b|premier league|\bformel ?[1-3e]\b|\bformula ?[1-3e]\b|motogp|grand prix|gran premio|tour de france|\bgiro d|\bem[- ]quali|\bwm[- ]quali|fu(ß|ss)ball|football|bundesliga|weltcup|world cup|champions|calcio|\bserie a\b|\bsci\b|\bski\b|\bski(spr|renn|flie)|biathlon|handball|hockey|\b(nhl|nfl|nba|mlb|ufc|wwe|dfb|uefa|fifa)\b|tennis|formel 1|formula 1|\bf1\b|motogp|basket|\brennen\b|(auto|ski|rad|pferde|motorrad|stra(ß|ss)en|sprint|wagen)rennen|\bolympi(a|sch|c|ad)|\bcoppa|\bboxen\b|спорт", ((10, 48, 44), (92, 176, 122)), (16, 70, 62), (226, 240, 160)),
 	("Kids", r"\bkinder|zeichentrick|cartoon|cartoni|märchen|bambini|animation|\bkids|мульт", ((58, 44, 120), (250, 150, 150)), (96, 66, 150), (255, 220, 130)),
 	("Music", r"musik|konzert|\blieder|\bmusica|\bmusic\b|\bcharts|\boper\b|\bsongs?\b|\bconcert|музык", ((58, 16, 74), (222, 84, 140)), (92, 30, 98), (255, 170, 190)),
 	("Cooking", r"\bkoch|koch(en|t)?\b|küche|\bcucina|\bkitchen|rezept(?!frei)|\bbaked?\b|\bbaking|\bback(en|t|stube|huhn)\b|bäcker|chef\b|\bricett", ((74, 32, 20), (238, 140, 70)), (112, 48, 30), (255, 210, 140)),
@@ -572,30 +877,23 @@ def karte(titel, text, breite, hoehe, mit_titel):
 
 
 def standbild(daten, titel, breite, hoehe):
-	"""Turns a wide image into a poster: image in full width, the same one blurred behind it, the title below.
-	The blurred part is a little see-through, so the glass panel behind the poster shows."""
+	"""Turns a wide image into a poster: cut to the format so that it fills the whole poster, the title on a dark fade below.
+	The sides are lost. Putting the whole wide image on top with a blurred copy below looked broken."""
 	from io import BytesIO
-	from PIL import Image, ImageChops, ImageEnhance, ImageFilter, ImageOps
+	from PIL import Image, ImageOps
 	quelle = Image.open(BytesIO(daten)).convert("RGB")
 	if quelle.width <= quelle.height * 1.1:
 		return quelle
-	bild = ImageOps.fit(quelle, (breite // 8, hoehe // 8), Image.BICUBIC).filter(ImageFilter.GaussianBlur(6)).resize((breite, hoehe), Image.BICUBIC)
-	bild = ImageEnhance.Brightness(bild).enhance(0.42)
-	hoch = breite * 3 // 5  # almost the whole image, so that lettering is not cut off
-	oben = ImageOps.fit(quelle, (breite, hoch), Image.LANCZOS)
-	saeule = Image.new("L", (1, hoch))
-	saeule.putdata([255 if y < hoch * 3 // 4 else int(255 * (hoch - 1 - y) / (hoch / 4)) for y in range(hoch)])
-	bild.paste(oben, (0, 0), saeule.resize((breite, hoch)))
-	ohne = bild.copy()
+	bild = ImageOps.fit(quelle, (breite, hoehe), Image.LANCZOS, centering=(0.5, 0.4))
+	ab = hoehe // 2
+	saeule = Image.new("L", (1, hoehe))
+	saeule.putdata([0 if y < ab else int(215 * ((y - ab) / (hoehe - ab)) ** 1.2) for y in range(hoehe)])
+	bild.paste(Image.new("RGB", (breite, hoehe), (12, 13, 18)), (0, 0), saeule.resize((breite, hoehe)))
 	beschriften(bild, titel, "")
-	schrift = ImageChops.difference(bild, ohne).convert("L").point(lambda p: 255 if p > 20 else 0)  # the title stays solid
-	durch = Image.new("L", (1, hoehe))
-	durch.putdata([255 if y < hoch * 3 // 4 else max(STANDBILD_DECKUNG, 255 - int((255 - STANDBILD_DECKUNG) * (y - hoch * 3 // 4) / (hoch / 4))) for y in range(hoehe)])
-	bild.putalpha(ImageChops.lighter(durch.resize((breite, hoehe)), schrift))
 	return bild
 
 
-def ablegen(daten, ziel, breite, hoehe, radius, verlauf=0, dunkel=0):
+def ablegen(daten, ziel, breite, hoehe, radius, verlauf=0, dunkel=0, seite=0):
 	from io import BytesIO
 	from PIL import Image, ImageChops, ImageDraw, ImageOps
 	bild = ImageOps.fit((Image.open(BytesIO(daten)).convert("RGB") if isinstance(daten, bytes) else daten), (breite, hoehe), Image.LANCZOS, centering=(0.5, 0.3))  # faces tend to be in the upper part
@@ -610,6 +908,15 @@ def ablegen(daten, ziel, breite, hoehe, radius, verlauf=0, dunkel=0):
 		saeule = Image.new("L", (1, hoehe))
 		saeule.putdata([hell if y < hoehe - verlauf else int(hell * ((hoehe - 1 - y) / verlauf) ** 1.4) for y in range(hoehe)])
 		maske = ImageChops.multiply(maske, saeule.resize((breite, hoehe)))
+	if seite:  # side="…": the image fades out to the left over this many pixels, for a backdrop that runs into its card
+		zeile = Image.new("L", (breite, 1))
+		zeile.putdata([255 if x >= seite else int(255 * (x / seite) ** 1.6) for x in range(breite)])
+		maske = ImageChops.multiply(maske, zeile.resize((breite, hoehe)))
+		if hoehe >= 700:  # a backdrop behind a whole screen: darker at the top too, title and clock stand there
+			rand = hoehe // 7
+			oben = Image.new("L", (1, hoehe))
+			oben.putdata([255 if y >= rand else int(255 * (0.4 + 0.6 * y / rand)) for y in range(hoehe)])
+			maske = ImageChops.multiply(maske, oben.resize((breite, hoehe)))
 	bild.putalpha(maske)
 	os.makedirs(ORDNER, exist_ok=True)
 	alte = sorted((ORDNER + n for n in os.listdir(ORDNER) if n.endswith(".png")), key=os.path.getmtime)
@@ -625,9 +932,16 @@ def erledigen(auftrag):
 	titel, text, beginn, nr, ziel, masse = auftrag
 	if os.path.exists(ziel) or aus_ablage(ziel):
 		return
-	adresse = suchen(titel, beginn)[nr]
+	fund = suchen(titel, beginn, text)
+	if nr == 2:  # art="own": the poster only if it is a picture of its own, not the scene image of the same screen once more.
+		nr = 0   # Otherwise the title card of the genre fills the place
+		if fund[0] == fund[1]:
+			fund = ("", fund[1])
+	adresse = fund[nr]
 	bild = bild_laden(adresse) if adresse else karte(titel, text, masse[0], masse[1], nr == 0)
-	if adresse and masse[1] > masse[0]:
+	if adresse.endswith(KARTE):
+		bild = auf_karte(bild, titel, text, masse[0], masse[1], nr == 0)
+	elif adresse and masse[1] > masse[0]:
 		bild = standbild(bild, titel, masse[0], masse[1])
 	ablegen(bild, ziel, *masse)
 	if adresse and "ard.de" not in adresse and not adresse.startswith("/"):  # ARD images belong to exactly one broadcast, xtraEvent keeps its own
@@ -658,13 +972,105 @@ def nachbar():
 		stand["nebenbei"] = ""
 
 
+FORMATE = "/etc/enigma2/lumen_formats.json"  # the image formats the screens of this box have asked for
+VORAB_FLAECHE = 500000  # larger images (backdrops of a whole screen) are not made ahead: too large for the store
+formate = set()
+
+
+def format_merken(art, nr, masse):
+	"""Remembers which formats the skin as set up here really shows, so that loading ahead makes exactly these."""
+	if not formate:
+		try:
+			with open(FORMATE, encoding="utf-8") as datei:
+				formate.update((a, n, tuple(m)) for a, n, m in json.load(datei))
+		except (OSError, ValueError, TypeError):
+			pass
+	if (art, nr, masse) in formate:
+		return
+	formate.add((art, nr, masse))
+	try:
+		with open(FORMATE + ".new", "w", encoding="utf-8") as datei:
+			json.dump(sorted(formate), datei)
+		os.replace(FORMATE + ".new", FORMATE)
+	except OSError:
+		pass
+
+
+def vorab_moeglich():
+	"""Loading ahead writes hundreds of images. That is only allowed on a hard disk, SSD, stick or card, never on the
+	box's own flash: it is small and wears out."""
+	platte["zeit"] = 0  # the choice of the store may just have changed
+	ordner = ablage()
+	return bool(ordner) and not ordner.startswith(ABLAGE_INTERN) and not ordner.startswith("/data/")  # /data is flash of the box too
+
+
+def vorab_planen(sendungen):
+	"""Loading ahead: sendungen = [(title, description, start)]. Each title is searched once, its small images are made in
+	the formats this box uses and put into the store. A request from the screen always comes first.
+	Returns the number of titles. Without a store nothing is planned: the images would be gone at once."""
+	if not formate:  # nothing shown yet since the start: take what earlier sessions noted
+		try:
+			with open(FORMATE, encoding="utf-8") as datei:
+				formate.update((a, n, tuple(m)) for a, n, m in json.load(datei))
+		except (OSError, ValueError, TypeError):
+			pass
+	klein = [f for f in formate if f[2] and f[2][0] * f[2][1] <= VORAB_FLAECHE]
+	if not vorab_moeglich() or not klein:
+		return 0
+	plan, gesehen = [], set()
+	for titel, text, beginn in sendungen:
+		titel = (titel or "").strip()
+		if not titel or titel in gesehen:
+			continue
+		gesehen.add(titel)
+		for art, nr, masse in klein:
+			plan.append((titel, text or "", beginn, nr, zielname(titel, art, masse), masse))
+	stand["vorab"], stand["vorab_gesamt"], stand["vorab_fertig"] = plan, len(plan), 0
+	anstossen()
+	return len(gesehen)
+
+
+def vorab_schritt():
+	"""One image ahead. It lands in the store only; the memory folder keeps its room for what is on screen."""
+	try:
+		auftrag = stand["vorab"].pop(0)
+	except IndexError:
+		return
+	stand["vorab_fertig"] += 1
+	ziel = auftrag[4]
+	try:
+		ordner = ablage()
+		if not ordner or ordner.startswith(ABLAGE_INTERN):
+			stand["vorab"] = []
+			return
+		if ohne.get(ziel, 0) > time() or os.path.exists(ziel) or os.path.exists(ordner + os.path.basename(ziel)):
+			return
+		stand["nebenbei"] = ziel
+		erledigen(auftrag)
+		if stand["vorab_fertig"] % 40 == 0:
+			gemerkt_sichern()
+		for _ in range(3 if schluessel() else 15):  # TVmaze allows only 20 requests in 10 seconds
+			if stand["wunsch"]:
+				break
+			sleep(0.1)
+	except Vorrang:
+		stand["vorab"].insert(0, auftrag)
+		stand["vorab_fertig"] -= 1
+	except Exception as fehler:
+		ohne[ziel] = time() + NOCHMAL
+		print(f"[LumenPoster] in advance {type(fehler).__name__}")
+		sleep(2)
+	finally:
+		stand["nebenbei"] = ""
+
+
 def arbeiten():
 	# One thread for everything: while scrolling fast only the last selected programme per widget counts
 	try:
 		gemerkt_laden()
-		while stand["wunsch"] or stand["voraus"]:
+		while stand["wunsch"] or stand["voraus"] or stand["vorab"]:
 			if not stand["wunsch"]:
-				nachbar()
+				nachbar() if stand["voraus"] else vorab_schritt()
 				continue
 			sleep(0.4)
 			for feld, auftrag in list(stand["wunsch"].items()):
@@ -677,7 +1083,7 @@ def arbeiten():
 					ohne[ziel] = time() + NOCHMAL
 					print(f"[LumenPoster] {type(fehler).__name__}")  # without the address, it would contain the key
 					try:  # without network the title card remains
-						ablegen(karte(titel, text, masse[0], masse[1], nr == 0), ziel[:-4] + "-card.png", *masse)
+						ablegen(karte(titel, text, masse[0], masse[1], nr != 1), ziel[:-4] + "-card.png", *masse)
 					except Exception:
 						pass
 				if stand["wunsch"].get(feld) is auftrag:
@@ -688,13 +1094,13 @@ def arbeiten():
 
 
 def anstossen():
-	if (stand["wunsch"] or stand["voraus"]) and not stand["laeuft"]:
+	if (stand["wunsch"] or stand["voraus"] or stand["vorab"]) and not stand["laeuft"]:
 		stand["laeuft"] = True
 		Thread(target=arbeiten, daemon=True).start()
 
 
 def zielname(titel, art, masse):
-	return f"{ORDNER}{md5(titel.encode()).hexdigest()}-{art}2-{'x'.join(map(str, masse))}.png" if titel else ""
+	return f"{ORDNER}{md5(titel.encode()).hexdigest()}-{art}5-{'x'.join(map(str, masse))}.png" if titel else ""
 
 
 def beschreibung(ereignis):
@@ -710,7 +1116,7 @@ class LumenPoster(Renderer):
 	def __init__(self):
 		Renderer.__init__(self)
 		self.ziel, self.breite, self.hoehe, self.ersatz, self.warten = "", 0, 0, "", 0
-		self.wahl = {"radius": "24", "art": "poster", "fade": "0", "dim": "0", "files": "0"}
+		self.wahl = {"radius": "24", "art": "poster", "fade": "0", "dim": "0", "files": "0", "side": "0", "half": "0"}
 		self.uhr = eTimer()
 		self.uhr.callback.append(self.nachsehen)
 		self.ruhe = eTimer()
@@ -725,6 +1131,8 @@ class LumenPoster(Renderer):
 				if name == "size":
 					self.breite, self.hoehe = (int(z) for z in wert.split(","))
 				rest.append((name, wert))
+		if self.wahl["half"] == "1":  # half="1": the image is made at half the size and stretched, for a backdrop of a whole screen
+			rest.append(("scale", "1"))
 		self.skinAttributes = rest
 		fertig = Renderer.applySkin(self, desktop, parent)
 		self.changed((self.CHANGED_DEFAULT,))
@@ -737,6 +1145,7 @@ class LumenPoster(Renderer):
 		if titel and self.wahl["files"] == "1" and not self.datei():
 			titel = ""  # a folder in a list of recordings has no poster
 		masse = self.masse()
+		format_merken(self.wahl["art"], self.nummer(), masse)
 		ziel = zielname(titel, self.wahl["art"], masse)
 		self.umgebung()
 		if ziel and ziel == self.ziel:
@@ -749,11 +1158,11 @@ class LumenPoster(Renderer):
 		self.ohne_bild()
 		if ziel and ohne.get(ziel, 0) < time():
 			text, beginn = self.sendung()
-			self.ersatz, self.warten = platzhalter(titel, text, masse), 0
-			stand["wunsch"][id(self)] = (titel, text, beginn, 1 if self.wahl["art"] == "fanart" else 0, ziel, masse)
+			self.ersatz, self.warten = "" if self.eigen() else platzhalter(titel, text, masse), 0
+			stand["wunsch"][id(self)] = (titel, text, beginn, self.nummer(), ziel, masse)
 			anstossen()
 			self.uhr.start(300)
-		elif ziel:
+		elif ziel and not self.eigen():
 			fertig = ziel[:-4] + "-card.png"
 			self.zeigen(fertig if os.path.exists(fertig) else platzhalter(titel, self.sendung()[0], masse))
 
@@ -768,8 +1177,16 @@ class LumenPoster(Renderer):
 			return True
 		return pfad.endswith(FILME)
 
+	def nummer(self):
+		return {"fanart": 1, "own": 2}.get(self.wahl["art"], 0)
+
+	def eigen(self):
+		"""A backdrop that fades into its card (side="…") stays empty while it loads: the ready-made placeholder has no fade."""
+		return self.wahl["side"] != "0"
+
 	def masse(self):
-		return self.breite, self.hoehe, int(self.wahl["radius"]), int(self.wahl["fade"]), int(self.wahl["dim"])
+		teiler = 2 if self.wahl["half"] == "1" else 1
+		return self.breite // teiler, self.hoehe // teiler, int(self.wahl["radius"]) // teiler, int(self.wahl["fade"]) // teiler, int(self.wahl["dim"]), int(self.wahl["side"]) // teiler
 
 	def umgebung(self):
 		"""Starts the wait for a resting selection. What was planned around the previous one is dropped."""
@@ -795,7 +1212,7 @@ class LumenPoster(Renderer):
 			if not schirm or not schirm.shown or not self.instance:
 				return
 			liste, stelle = schirm.servicelist.getList(), schirm.servicelist.getCurrentIndex()
-			masse, nr, plan = self.masse(), 1 if self.wahl["art"] == "fanart" else 0, []
+			masse, nr, plan = self.masse(), self.nummer(), []
 			for schritt in NACHBARN:
 				if not 0 <= stelle + schritt < len(liste):
 					continue
@@ -827,13 +1244,15 @@ class LumenPoster(Renderer):
 			self.zeigen(self.ziel)
 		elif ohne.get(self.ziel, 0) > time():
 			self.uhr.stop()
-			if os.path.exists(self.ziel[:-4] + "-card.png"):
+			if self.eigen():
+				self.ohne_bild()
+			elif os.path.exists(self.ziel[:-4] + "-card.png"):
 				self.zeigen(self.ziel[:-4] + "-card.png")
 			else:
 				self.zeigen(self.ersatz)
 		else:
 			self.warten += 1
-			if self.warten == 3:  # only after almost a second, so that nothing flickers on fast hits
+			if self.warten == 3 and self.ersatz:  # only after almost a second, so that nothing flickers on fast hits
 				self.zeigen(self.ersatz)
 			anstossen()  # in case the search finished at this very moment
 

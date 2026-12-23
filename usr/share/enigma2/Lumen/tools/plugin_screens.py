@@ -322,8 +322,23 @@ def oscam():
 	return s
 
 
+def cacheflush():
+	"""CacheFlush: settings with the memory bar, the table of /proc/meminfo and the small status note."""
+	kn = {f: "key_" + f for f in FARBEN}
+	rechts = text("memory", 1648, 232, 784, 150, 44, grund=B) + balken("slide", 1648, 400, 784, 20) + text("min_free_kb", 1648, 460, 784, 400, 36, "lDim", B)
+	s = [voll("CacheFlushSetupMenu", "CacheFlush", liste("config", 112, 216, 1436, 1056) + rechts + tasten(namen=kn))]
+	zeile = 'noWrap="0"'
+	inhalt = text("lmemtext", 140, 224, 640, 1056, 28, grund=A, extra=zeile) + text("lmemvalue", 790, 224, 300, 1056, 28, "lDim", A, "LNumber", "right", extra=zeile)
+	inhalt += text("pfree", 1100, 300, 130, 44, 32, "lAccent", A, "LNumber", "right") + text("pused", 1100, 1130, 130, 44, 32, "lDim", A, "LNumber", "right")
+	inhalt += '<widget name="slide" position="1262,224" size="36,1040" foregroundColor="lAccent" backgroundColor="lPanel2" borderWidth="0" cornerRadius="18" orientation="orBottomToTop" zPosition="3" />'
+	inhalt += text("rmemtext", 1400, 224, 640, 1056, 28, grund=A, extra=zeile) + text("rmemvalue", 2050, 224, 370, 1056, 28, "lDim", A, "LNumber", "right", extra=zeile)
+	s.append(voll("CacheFlushInfoScreen", "CacheFlush Info", inhalt + tasten("red green blue", {f: "key_" + f for f in ("red", "green", "blue")}), 2400))
+	s.append(fenster("CacheFlushAutoScreen", "CacheFlush Status", 560, 84, text("message_label", 0, 0, 560, 84, 36, hoch="center", quer="center"), y=120))
+	return s
+
+
 def schreiben(ziel):
-	s = alle() + wireguard() + oscam()
+	s = alle() + wireguard() + oscam() + cacheflush()
 	baum = ET.ElementTree(ET.fromstring("<skin>" + "".join(s) + "</skin>"))
 	baum.write(ziel + "/skin_lumen_plugins.xml", encoding="utf-8", xml_declaration=True)
 	return len(s)
