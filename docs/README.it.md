@@ -196,6 +196,8 @@ Per un programma non ancora iniziato, OK propone tre cose: passare subito al can
 
 ![Configurazione guidata](images/assistant.jpg)
 
+![I quattro colori](images/colours.jpg)
+
 Senza impostazioni: l’elenco delle registrazioni mostra immagine di scena, locandina e dettagli, l’EPG grafico ha una locandina accanto alla descrizione, la radio mostra un grande orologio con meteo ed emittente, e l’infobar mostra la temperatura del ricevitore se ha un sensore. Sotto il nome del canale c’è la posizione del satellite, oppure IPTV per uno stream.
 
 ## Aggiornamento

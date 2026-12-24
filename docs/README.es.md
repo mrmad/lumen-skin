@@ -196,6 +196,8 @@ Para un programa que aún no ha empezado, OK ofrece tres cosas: cambiar ahora, r
 
 ![Asistente de configuración](images/assistant.jpg)
 
+![Los cuatro colores](images/colours.jpg)
+
 Sin ajustes: la lista de grabaciones muestra imagen de escena, póster y detalles, la EPG gráfica tiene un póster junto a la descripción, la radio muestra un reloj grande con el tiempo y la emisora, y la infobar muestra la temperatura del receptor si tiene sensor. Bajo el nombre del canal aparece la posición del satélite, o IPTV en un stream.
 
 ## Actualizar

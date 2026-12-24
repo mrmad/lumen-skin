@@ -64,9 +64,16 @@ def spalte(s, alt, logo_feld, pillen_feld, schrift, namens_feld, namens_schrift)
 			s.remove(e)
 		elif "Number" in wandler(e):
 			pille(s, e, pillen_feld, schrift)
+	# The light tile of the option "picons on a tile" lies 10 pixels around the logo: it moves along
+	tafel = next((e for e in s if e.tag == "eLabel" and lage(e) == [alt[0] - 10, alt[1] - 10, alt[2] + 20, alt[3] + 20]), None)
 	setzen(logo, *logo_feld)
 	logo.set("ohneLogo", "hide")  # no placeholder picture: the channel name stands here then
-	s.insert(list(s).index(logo) + 1, ET.fromstring(NAMENSFELD % (namens_feld + (namens_schrift,))))
+	name = ET.fromstring(NAMENSFELD % (namens_feld + (namens_schrift,)))
+	if tafel is not None:
+		setzen(tafel, logo_feld[0] - 10, logo_feld[1] - 10, logo_feld[2] + 20, logo_feld[3] + 20)
+		name.set("foregroundColor", "#00101018")  # the name stands on the light tile then
+		setzen(name, *logo_feld)
+	s.insert(list(s).index(logo) + 1, name)
 	return True
 
 

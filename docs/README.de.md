@@ -196,6 +196,8 @@ Bei einer Sendung, die noch nicht läuft, bietet OK drei Dinge an: jetzt umschal
 
 ![Einrichtungsassistent](images/assistant.jpg)
 
+![Die vier Farben](images/colours.jpg)
+
 Ohne Einstellung: Die Aufnahmeliste zeigt Szenenbild, Poster und Details der Aufnahme, das grafische EPG hat ein Poster an der Beschreibung, Radio zeigt eine große Uhr mit Wetter und Sender, und die Infoleiste zeigt die Temperatur der Box, wenn sie einen Sensor hat. Unter dem Sendernamen steht die Satellitenposition, bei einem Stream IPTV.
 
 ## Aktualisieren

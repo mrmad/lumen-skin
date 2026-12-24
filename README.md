@@ -196,6 +196,8 @@ For a programme that has not started yet, OK offers three things: switch now, be
 
 ![Setup assistant](docs/images/assistant.jpg)
 
+![The four colours](docs/images/colours.jpg)
+
 Without a setting: the recordings list shows a scene image, poster and details of the recording, the graphical EPG has a poster at its description, radio shows a large clock with weather and the station, and the infobar shows the temperature of the receiver if it has a sensor. Under the channel name you see the satellite position, or IPTV for a stream.
 
 ## Update

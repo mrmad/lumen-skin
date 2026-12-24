@@ -196,6 +196,8 @@ Pour une émission qui n’a pas encore commencé, OK propose trois choses : pas
 
 ![Assistant de configuration](images/assistant.jpg)
 
+![Les quatre couleurs](images/colours.jpg)
+
 Sans réglage : la liste des enregistrements affiche image de scène, affiche et détails, l’EPG graphique a une affiche près de la description, la radio affiche une grande horloge avec la météo et la station, et l’infobar indique la température du récepteur s’il a un capteur. Sous le nom de la chaîne figure la position du satellite, ou IPTV pour un flux.
 
 ## Mise à jour
