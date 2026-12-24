@@ -1,4 +1,4 @@
-# Lumen Skin
+# Lumen Skin for OpenATV (WQHD-FHD)
 
 [English](../README.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · **Español** · [Français](README.fr.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
@@ -27,7 +27,7 @@ Receptores en los que está confirmado que Lumen funciona. Todo lo demás no est
 | Dreambox Two | OpenATV 8.1 | 1.3 | informe de un usuario en el hilo del foro |
 | GigaBlue UHD Quad 4K Pro | OpenATV 8.1 | 1.4 | informe de un usuario en el hilo del foro |
 
-¿Te funciona en otro receptor? Escribe el receptor, la compilación de la imagen y la versión de Lumen en el [hilo del foro](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-in-wqhd-and-fhd-with-complete-widget/) y lo añado.
+¿Te funciona en otro receptor? Escribe el receptor, la compilación de la imagen y la versión de Lumen en el [hilo del foro](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-wqhd-fhd/) y lo añado.
 
 ## Qué incluye
 
