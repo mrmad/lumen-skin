@@ -27,7 +27,7 @@
 | Dreambox Two | OpenATV 8.1 | 1.3 | сообщение пользователя в теме форума |
 | GigaBlue UHD Quad 4K Pro | OpenATV 8.1 | 1.4 | сообщение пользователя в теме форума |
 
-Работает на другом ресивере? Напишите модель, сборку образа и версию Lumen в [теме форума](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-8-1-in-2560x1440-with-complete-widget/), и я добавлю его.
+Работает на другом ресивере? Напишите модель, сборку образа и версию Lumen в [теме форума](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-in-wqhd-and-fhd-with-complete-widget/), и я добавлю его.
 
 ## Что внутри
 
@@ -57,6 +57,14 @@
 4. Приём: открытый или кодированный канал, разрешение (HD, FHD, UHD), звук
 5. VPN и сетевой адрес
 6. Время, дата, погода, тюнеры A–H и уровень сигнала (для IPTV: битрейт)
+
+В настройках Lumen есть шесть видов. Три с фоновым изображением появились в 2.0, названия на картинке по-прежнему прокручиваются.
+
+| | |
+|---|---|
+| ![Стандарт](images/infobar.jpg)<br>Стандарт | ![Компактно](images/infobar-compact.jpg)<br>Компактно |
+| ![С постером и текстом](images/infobar-poster.jpg)<br>С постером и текстом | ![Стандарт с фоном](images/infobar-backdrop.jpg)<br>Стандарт с фоном |
+| ![Фон, часы слева](images/infobar-backdrop-clock-left.jpg)<br>Фон, часы слева | ![Компактная с фоном](images/infobar-backdrop-compact.jpg)<br>Компактная с фоном |
 
 ### Второй инфобар
 
@@ -115,13 +123,6 @@
 |---|---|
 | ![Вторая инфопанель](images/second-infobar-backdrop.jpg)<br>Вторая инфопанель | ![О передаче](images/programme-details-backdrop.jpg)<br>О передаче |
 | ![EPG канала](images/epg-backdrop.jpg)<br>EPG канала | ![Компактная инфопанель](images/infobar-compact.jpg)<br>Компактная инфопанель |
-
-С версии 2.0 у инфопанели тоже есть три вида с фоновым изображением. Названия, лежащие на картинке, по-прежнему прокручиваются.
-
-| | |
-|---|---|
-| ![Стандарт с фоном](images/infobar-backdrop.jpg)<br>Стандарт с фоном | ![Фон, часы слева](images/infobar-backdrop-clock-left.jpg)<br>Фон, часы слева |
-| ![Компактная с фоном](images/infobar-backdrop-compact.jpg)<br>Компактная с фоном | |
 
 ### Меню
 
@@ -206,6 +207,17 @@ IPK собирает скин, но ничего не перезапускает
 ![Мастер настройки](images/assistant.jpg)
 
 ![Цвета](images/colours.jpg)
+
+Каждый цвет на весь экран:
+
+| | |
+|---|---|
+| ![Янтарь](images/colour-amber.jpg)<br>Янтарь | ![Синий](images/colour-blue.jpg)<br>Синий |
+| ![Мята](images/colour-mint.jpg)<br>Мята | ![Фиолетовый](images/colour-violet.jpg)<br>Фиолетовый |
+| ![Коралловый](images/colour-coral.jpg)<br>Коралловый | ![Бирюзовый](images/colour-turquoise.jpg)<br>Бирюзовый |
+| ![Ледяной серый](images/colour-ice.jpg)<br>Ледяной серый | ![Розовый](images/colour-rose.jpg)<br>Розовый |
+| ![Лайм](images/colour-lime.jpg)<br>Лайм | ![Lucia](images/colour-lucia.jpg)<br>Lucia |
+| ![Jason](images/colour-jason.jpg)<br>Jason |  |
 
 Без настроек: список записей показывает кадр, постер и сведения о записи, в графическом EPG рядом с описанием есть постер, радио показывает большие часы с погодой и станцией, а инфобар показывает температуру ресивера, если у него есть датчик. Под названием канала стоит позиция спутника, а для потока IPTV.
 

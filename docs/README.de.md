@@ -27,7 +27,7 @@ Receiver, auf denen Lumen nachweislich läuft. Alles andere ist ungetestet, nich
 | Dreambox Two | OpenATV 8.1 | 1.3 | Rückmeldung im Forum-Thread |
 | GigaBlue UHD Quad 4K Pro | OpenATV 8.1 | 1.4 | Rückmeldung im Forum-Thread |
 
-Läuft es bei dir auf einer anderen Box? Schreib Receiver, Image-Build und Lumen-Version in den [Forum-Thread](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-8-1-in-2560x1440-with-complete-widget/), dann trage ich sie ein.
+Läuft es bei dir auf einer anderen Box? Schreib Receiver, Image-Build und Lumen-Version in den [Forum-Thread](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-in-wqhd-and-fhd-with-complete-widget/), dann trage ich sie ein.
 
 ## Was drin ist
 
@@ -57,6 +57,14 @@ Alle Aufnahmen kommen direkt von meiner Vu+ Uno 4K SE. Nur die VPN-Daten sind ge
 4. Empfang: frei oder verschlüsselt, Auflösung (HD, FHD, UHD), Ton
 5. VPN und Netzwerkadresse
 6. Uhrzeit, Datum, Wetter, Tuner A bis H und Signalstärke (bei IPTV: Datenrate)
+
+Sechs Ansichten stehen in den Lumen-Einstellungen zur Wahl. Die drei mit Hintergrundbild sind neu in 2.0, Titel auf dem Bild laufen weiter als Laufschrift.
+
+| | |
+|---|---|
+| ![Standard](images/infobar.jpg)<br>Standard | ![Kompakt, eine Leiste](images/infobar-compact.jpg)<br>Kompakt, eine Leiste |
+| ![Mit Poster und Kurztext](images/infobar-poster.jpg)<br>Mit Poster und Kurztext | ![Standard mit Hintergrundbild](images/infobar-backdrop.jpg)<br>Standard mit Hintergrundbild |
+| ![Hintergrundbild, Uhr links](images/infobar-backdrop-clock-left.jpg)<br>Hintergrundbild, Uhr links | ![Kompakt mit Hintergrundbild](images/infobar-backdrop-compact.jpg)<br>Kompakt mit Hintergrundbild |
 
 ### Zweite Infobar
 
@@ -115,13 +123,6 @@ Neu in 1.5 und in den Lumen-Einstellungen wählbar: Das Bild der Sendung liegt h
 |---|---|
 | ![Zweite Infoleiste](images/second-infobar-backdrop.jpg)<br>Zweite Infoleiste | ![Sendungsinfo](images/programme-details-backdrop.jpg)<br>Sendungsinfo |
 | ![EPG eines Senders](images/epg-backdrop.jpg)<br>EPG eines Senders | ![Kompakte Infoleiste](images/infobar-compact.jpg)<br>Kompakte Infoleiste |
-
-Seit 2.0 hat auch die Infoleiste drei Ansichten mit Hintergrundbild. Titel, die auf dem Bild liegen, laufen weiter als Laufschrift.
-
-| | |
-|---|---|
-| ![Standard mit Hintergrundbild](images/infobar-backdrop.jpg)<br>Standard mit Hintergrundbild | ![Hintergrundbild, Uhr links](images/infobar-backdrop-clock-left.jpg)<br>Hintergrundbild, Uhr links |
-| ![Kompakt mit Hintergrundbild](images/infobar-backdrop-compact.jpg)<br>Kompakt mit Hintergrundbild | |
 
 ### Menüs
 
@@ -206,6 +207,17 @@ Bei einer Sendung, die noch nicht läuft, bietet OK drei Dinge an: jetzt umschal
 ![Einrichtungsassistent](images/assistant.jpg)
 
 ![Die Farben](images/colours.jpg)
+
+Jede Farbe im ganzen Bild:
+
+| | |
+|---|---|
+| ![Amber](images/colour-amber.jpg)<br>Amber | ![Blau](images/colour-blue.jpg)<br>Blau |
+| ![Mint](images/colour-mint.jpg)<br>Mint | ![Violett](images/colour-violet.jpg)<br>Violett |
+| ![Koralle](images/colour-coral.jpg)<br>Koralle | ![Türkis](images/colour-turquoise.jpg)<br>Türkis |
+| ![Eisgrau](images/colour-ice.jpg)<br>Eisgrau | ![Rosé](images/colour-rose.jpg)<br>Rosé |
+| ![Limette](images/colour-lime.jpg)<br>Limette | ![Lucia](images/colour-lucia.jpg)<br>Lucia |
+| ![Jason](images/colour-jason.jpg)<br>Jason |  |
 
 Ohne Einstellung: Die Aufnahmeliste zeigt Szenenbild, Poster und Details der Aufnahme, das grafische EPG hat ein Poster an der Beschreibung, Radio zeigt eine große Uhr mit Wetter und Sender, und die Infoleiste zeigt die Temperatur der Box, wenn sie einen Sensor hat. Unter dem Sendernamen steht die Satellitenposition, bei einem Stream IPTV.
 

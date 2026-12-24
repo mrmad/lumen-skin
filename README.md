@@ -27,7 +27,7 @@ Receivers on which Lumen is confirmed to run. Everything else is untested, not r
 | Dreambox Two | OpenATV 8.1 | 1.3 | user report in the forum thread |
 | GigaBlue UHD Quad 4K Pro | OpenATV 8.1 | 1.4 | user report in the forum thread |
 
-Running it on another box? Post the receiver, the image build and the Lumen version in the [forum thread](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-8-1-in-2560x1440-with-complete-widget/) and I will add it.
+Running it on another box? Post the receiver, the image build and the Lumen version in the [forum thread](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-in-wqhd-and-fhd-with-complete-widget/) and I will add it.
 
 ## What you get
 
@@ -57,6 +57,14 @@ All screenshots come straight from my Vu+ Uno 4K SE. Only the VPN data is blacke
 4. Reception: free or encrypted, resolution (HD, FHD, UHD), sound
 5. VPN and network address
 6. Clock, date, weather, tuners A to H and signal strength (for IPTV: bit rate)
+
+Six views to choose from in the Lumen settings. The three with a backdrop are new in 2.0, titles that lie on the image still scroll.
+
+| | |
+|---|---|
+| ![Standard](docs/images/infobar.jpg)<br>Standard | ![Compact, one bar](docs/images/infobar-compact.jpg)<br>Compact, one bar |
+| ![With poster and short text](docs/images/infobar-poster.jpg)<br>With poster and short text | ![Standard with backdrop](docs/images/infobar-backdrop.jpg)<br>Standard with backdrop |
+| ![Backdrop, clock on the left](docs/images/infobar-backdrop-clock-left.jpg)<br>Backdrop, clock on the left | ![Compact with backdrop](docs/images/infobar-backdrop-compact.jpg)<br>Compact with backdrop |
 
 ### Second infobar
 
@@ -115,13 +123,6 @@ New in 1.5 and chosen in the Lumen settings: the image of the programme lies beh
 |---|---|
 | ![Second infobar](docs/images/second-infobar-backdrop.jpg)<br>Second infobar | ![Programme details](docs/images/programme-details-backdrop.jpg)<br>Programme details |
 | ![EPG of one channel](docs/images/epg-backdrop.jpg)<br>EPG of one channel | ![Compact infobar](docs/images/infobar-compact.jpg)<br>Compact infobar |
-
-Since 2.0 the infobar has three views with the backdrop too. Titles that lie on the image still scroll.
-
-| | |
-|---|---|
-| ![Standard with backdrop](docs/images/infobar-backdrop.jpg)<br>Standard with backdrop | ![Backdrop, clock on the left](docs/images/infobar-backdrop-clock-left.jpg)<br>Backdrop, clock on the left |
-| ![Compact with backdrop](docs/images/infobar-backdrop-compact.jpg)<br>Compact with backdrop | |
 
 ### Menus
 
@@ -206,6 +207,17 @@ For a programme that has not started yet, OK offers three things: switch now, be
 ![Setup assistant](docs/images/assistant.jpg)
 
 ![The colours](docs/images/colours.jpg)
+
+Every colour on the full screen:
+
+| | |
+|---|---|
+| ![Amber](docs/images/colour-amber.jpg)<br>Amber | ![Blue](docs/images/colour-blue.jpg)<br>Blue |
+| ![Mint](docs/images/colour-mint.jpg)<br>Mint | ![Violet](docs/images/colour-violet.jpg)<br>Violet |
+| ![Coral](docs/images/colour-coral.jpg)<br>Coral | ![Turquoise](docs/images/colour-turquoise.jpg)<br>Turquoise |
+| ![Ice grey](docs/images/colour-ice.jpg)<br>Ice grey | ![Rosé](docs/images/colour-rose.jpg)<br>Rosé |
+| ![Lime](docs/images/colour-lime.jpg)<br>Lime | ![Lucia](docs/images/colour-lucia.jpg)<br>Lucia |
+| ![Jason](docs/images/colour-jason.jpg)<br>Jason |  |
 
 Without a setting: the recordings list shows a scene image, poster and details of the recording, the graphical EPG has a poster at its description, radio shows a large clock with weather and the station, and the infobar shows the temperature of the receiver if it has a sensor. Under the channel name you see the satellite position, or IPTV for a stream.
 

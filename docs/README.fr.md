@@ -27,7 +27,7 @@ Récepteurs sur lesquels le fonctionnement de Lumen est confirmé. Tout le reste
 | Dreambox Two | OpenATV 8.1 | 1.3 | retour d’un utilisateur dans le fil du forum |
 | GigaBlue UHD Quad 4K Pro | OpenATV 8.1 | 1.4 | retour d’un utilisateur dans le fil du forum |
 
-Lumen tourne sur un autre récepteur ? Indiquez le récepteur, le build de l’image et la version de Lumen dans le [fil du forum](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-8-1-in-2560x1440-with-complete-widget/) et je l’ajoute.
+Lumen tourne sur un autre récepteur ? Indiquez le récepteur, le build de l’image et la version de Lumen dans le [fil du forum](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-in-wqhd-and-fhd-with-complete-widget/) et je l’ajoute.
 
 ## Contenu
 
@@ -57,6 +57,14 @@ Toutes les captures viennent directement de mon Vu+ Uno 4K SE. Seules les donné
 4. Réception : en clair ou crypté, résolution (HD, FHD, UHD), son
 5. VPN et adresse réseau
 6. Heure, date, météo, tuners A à H et niveau du signal (en IPTV : débit)
+
+Six vues au choix dans les réglages de Lumen. Les trois avec image d’arrière-plan sont nouvelles dans la 2.0, les titres posés sur l’image continuent de défiler.
+
+| | |
+|---|---|
+| ![Standard](images/infobar.jpg)<br>Standard | ![Compacte, une barre](images/infobar-compact.jpg)<br>Compacte, une barre |
+| ![Avec affiche et texte](images/infobar-poster.jpg)<br>Avec affiche et texte | ![Standard avec arrière-plan](images/infobar-backdrop.jpg)<br>Standard avec arrière-plan |
+| ![Arrière-plan, horloge à gauche](images/infobar-backdrop-clock-left.jpg)<br>Arrière-plan, horloge à gauche | ![Compacte avec arrière-plan](images/infobar-backdrop-compact.jpg)<br>Compacte avec arrière-plan |
 
 ### Deuxième infobar
 
@@ -115,13 +123,6 @@ Nouveau dans la 1.5, à choisir dans les réglages de Lumen : l'image de l'émis
 |---|---|
 | ![Seconde barre d'infos](images/second-infobar-backdrop.jpg)<br>Seconde barre d'infos | ![Détails de l'émission](images/programme-details-backdrop.jpg)<br>Détails de l'émission |
 | ![EPG d'une chaîne](images/epg-backdrop.jpg)<br>EPG d'une chaîne | ![Barre d'infos compacte](images/infobar-compact.jpg)<br>Barre d'infos compacte |
-
-Depuis la 2.0, la barre d’infos a elle aussi trois vues avec image d’arrière-plan. Les titres posés sur l’image continuent de défiler.
-
-| | |
-|---|---|
-| ![Standard avec arrière-plan](images/infobar-backdrop.jpg)<br>Standard avec arrière-plan | ![Arrière-plan, horloge à gauche](images/infobar-backdrop-clock-left.jpg)<br>Arrière-plan, horloge à gauche |
-| ![Compacte avec arrière-plan](images/infobar-backdrop-compact.jpg)<br>Compacte avec arrière-plan | |
 
 ### Menus
 
@@ -206,6 +207,17 @@ Pour une émission qui n’a pas encore commencé, OK propose trois choses : pas
 ![Assistant de configuration](images/assistant.jpg)
 
 ![Les couleurs](images/colours.jpg)
+
+Chaque couleur en plein écran :
+
+| | |
+|---|---|
+| ![Ambre](images/colour-amber.jpg)<br>Ambre | ![Bleu](images/colour-blue.jpg)<br>Bleu |
+| ![Menthe](images/colour-mint.jpg)<br>Menthe | ![Violet](images/colour-violet.jpg)<br>Violet |
+| ![Corail](images/colour-coral.jpg)<br>Corail | ![Turquoise](images/colour-turquoise.jpg)<br>Turquoise |
+| ![Gris glacier](images/colour-ice.jpg)<br>Gris glacier | ![Rosé](images/colour-rose.jpg)<br>Rosé |
+| ![Citron vert](images/colour-lime.jpg)<br>Citron vert | ![Lucia](images/colour-lucia.jpg)<br>Lucia |
+| ![Jason](images/colour-jason.jpg)<br>Jason |  |
 
 Sans réglage : la liste des enregistrements affiche image de scène, affiche et détails, l’EPG graphique a une affiche près de la description, la radio affiche une grande horloge avec la météo et la station, et l’infobar indique la température du récepteur s’il a un capteur. Sous le nom de la chaîne figure la position du satellite, ou IPTV pour un flux.
 

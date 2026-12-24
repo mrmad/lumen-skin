@@ -27,7 +27,7 @@ Receptores en los que está confirmado que Lumen funciona. Todo lo demás no est
 | Dreambox Two | OpenATV 8.1 | 1.3 | informe de un usuario en el hilo del foro |
 | GigaBlue UHD Quad 4K Pro | OpenATV 8.1 | 1.4 | informe de un usuario en el hilo del foro |
 
-¿Te funciona en otro receptor? Escribe el receptor, la compilación de la imagen y la versión de Lumen en el [hilo del foro](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-8-1-in-2560x1440-with-complete-widget/) y lo añado.
+¿Te funciona en otro receptor? Escribe el receptor, la compilación de la imagen y la versión de Lumen en el [hilo del foro](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-in-wqhd-and-fhd-with-complete-widget/) y lo añado.
 
 ## Qué incluye
 
@@ -57,6 +57,14 @@ Todas las capturas salen directamente de mi Vu+ Uno 4K SE. Solo los datos VPN es
 4. Recepción: en abierto o codificado, resolución (HD, FHD, UHD), sonido
 5. VPN y dirección de red
 6. Hora, fecha, tiempo, sintonizadores A a H e intensidad de la señal (en IPTV: tasa de bits)
+
+En los ajustes de Lumen hay seis vistas. Las tres con imagen de fondo son nuevas en la 2.0, los títulos sobre la imagen siguen desplazándose.
+
+| | |
+|---|---|
+| ![Estándar](images/infobar.jpg)<br>Estándar | ![Compacta, una barra](images/infobar-compact.jpg)<br>Compacta, una barra |
+| ![Con póster y texto](images/infobar-poster.jpg)<br>Con póster y texto | ![Estándar con fondo](images/infobar-backdrop.jpg)<br>Estándar con fondo |
+| ![Fondo, reloj a la izquierda](images/infobar-backdrop-clock-left.jpg)<br>Fondo, reloj a la izquierda | ![Compacta con fondo](images/infobar-backdrop-compact.jpg)<br>Compacta con fondo |
 
 ### Segunda infobar
 
@@ -115,13 +123,6 @@ Novedad de la 1.5, se elige en los ajustes de Lumen: la imagen del programa qued
 |---|---|
 | ![Segunda barra de info](images/second-infobar-backdrop.jpg)<br>Segunda barra de info | ![Detalles del programa](images/programme-details-backdrop.jpg)<br>Detalles del programa |
 | ![EPG de un canal](images/epg-backdrop.jpg)<br>EPG de un canal | ![Barra de info compacta](images/infobar-compact.jpg)<br>Barra de info compacta |
-
-Desde la 2.0 también la barra de info tiene tres vistas con imagen de fondo. Los títulos que quedan sobre la imagen siguen desplazándose.
-
-| | |
-|---|---|
-| ![Estándar con fondo](images/infobar-backdrop.jpg)<br>Estándar con fondo | ![Fondo, reloj a la izquierda](images/infobar-backdrop-clock-left.jpg)<br>Fondo, reloj a la izquierda |
-| ![Compacta con fondo](images/infobar-backdrop-compact.jpg)<br>Compacta con fondo | |
 
 ### Menús
 
@@ -206,6 +207,17 @@ Para un programa que aún no ha empezado, OK ofrece tres cosas: cambiar ahora, r
 ![Asistente de configuración](images/assistant.jpg)
 
 ![Los colores](images/colours.jpg)
+
+Cada color en pantalla completa:
+
+| | |
+|---|---|
+| ![Ámbar](images/colour-amber.jpg)<br>Ámbar | ![Azul](images/colour-blue.jpg)<br>Azul |
+| ![Menta](images/colour-mint.jpg)<br>Menta | ![Violeta](images/colour-violet.jpg)<br>Violeta |
+| ![Coral](images/colour-coral.jpg)<br>Coral | ![Turquesa](images/colour-turquoise.jpg)<br>Turquesa |
+| ![Gris hielo](images/colour-ice.jpg)<br>Gris hielo | ![Rosa](images/colour-rose.jpg)<br>Rosa |
+| ![Lima](images/colour-lime.jpg)<br>Lima | ![Lucia](images/colour-lucia.jpg)<br>Lucia |
+| ![Jason](images/colour-jason.jpg)<br>Jason |  |
 
 Sin ajustes: la lista de grabaciones muestra imagen de escena, póster y detalles, la EPG gráfica tiene un póster junto a la descripción, la radio muestra un reloj grande con el tiempo y la emisora, y la infobar muestra la temperatura del receptor si tiene sensor. Bajo el nombre del canal aparece la posición del satélite, o IPTV en un stream.
 

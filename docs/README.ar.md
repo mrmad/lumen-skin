@@ -29,7 +29,7 @@
 | Dreambox Two | OpenATV 8.1 | 1.3 | تقرير مستخدم في موضوع المنتدى |
 | GigaBlue UHD Quad 4K Pro | OpenATV 8.1 | 1.4 | تقرير مستخدم في موضوع المنتدى |
 
-هل يعمل على جهاز آخر؟ اكتب نوع الجهاز وبناء الصورة وإصدار Lumen في [موضوع المنتدى](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-8-1-in-2560x1440-with-complete-widget/) وسأضيفه.
+هل يعمل على جهاز آخر؟ اكتب نوع الجهاز وبناء الصورة وإصدار Lumen في [موضوع المنتدى](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-in-wqhd-and-fhd-with-complete-widget/) وسأضيفه.
 
 ## المحتوى
 
@@ -59,6 +59,14 @@
 4. الاستقبال: مجاني أو مشفّر، والدقة (HD وFHD وUHD) والصوت
 5. VPN وعنوان الشبكة
 6. الساعة والتاريخ والطقس والموالفات A إلى H وقوة الإشارة (في IPTV: معدل البت)
+
+في إعدادات Lumen ست طرق عرض. الثلاث ذات صورة الخلفية جديدة في 2.0، والعناوين فوق الصورة تواصل التمرير.
+
+| | |
+|---|---|
+| ![قياسي](images/infobar.jpg)<br>قياسي | ![مضغوط](images/infobar-compact.jpg)<br>مضغوط |
+| ![مع ملصق ونص](images/infobar-poster.jpg)<br>مع ملصق ونص | ![قياسي مع خلفية](images/infobar-backdrop.jpg)<br>قياسي مع خلفية |
+| ![خلفية، الساعة يسارًا](images/infobar-backdrop-clock-left.jpg)<br>خلفية، الساعة يسارًا | ![مضغوط مع خلفية](images/infobar-backdrop-compact.jpg)<br>مضغوط مع خلفية |
 
 ### الشريط الثاني
 
@@ -117,13 +125,6 @@
 |---|---|
 | ![شريط المعلومات الثاني](images/second-infobar-backdrop.jpg)<br>شريط المعلومات الثاني | ![تفاصيل البرنامج](images/programme-details-backdrop.jpg)<br>تفاصيل البرنامج |
 | ![دليل قناة واحدة](images/epg-backdrop.jpg)<br>دليل قناة واحدة | ![شريط المعلومات المدمج](images/infobar-compact.jpg)<br>شريط المعلومات المدمج |
-
-منذ 2.0 صار لشريط المعلومات أيضًا ثلاث طرق عرض مع صورة خلفية. العناوين الواقعة فوق الصورة تواصل التمرير.
-
-| | |
-|---|---|
-| ![قياسي مع خلفية](images/infobar-backdrop.jpg)<br>قياسي مع خلفية | ![خلفية، الساعة يسارًا](images/infobar-backdrop-clock-left.jpg)<br>خلفية، الساعة يسارًا |
-| ![مضغوط مع خلفية](images/infobar-backdrop-compact.jpg)<br>مضغوط مع خلفية | |
 
 ### القوائم
 
@@ -208,6 +209,17 @@ opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.0_all.ipk
 ![مساعد الإعداد](images/assistant.jpg)
 
 ![الألوان](images/colours.jpg)
+
+كل لون على الشاشة كاملة:
+
+| | |
+|---|---|
+| ![كهرماني](images/colour-amber.jpg)<br>كهرماني | ![أزرق](images/colour-blue.jpg)<br>أزرق |
+| ![نعناعي](images/colour-mint.jpg)<br>نعناعي | ![بنفسجي](images/colour-violet.jpg)<br>بنفسجي |
+| ![مرجاني](images/colour-coral.jpg)<br>مرجاني | ![فيروزي](images/colour-turquoise.jpg)<br>فيروزي |
+| ![رمادي ثلجي](images/colour-ice.jpg)<br>رمادي ثلجي | ![وردي](images/colour-rose.jpg)<br>وردي |
+| ![ليموني](images/colour-lime.jpg)<br>ليموني | ![Lucia](images/colour-lucia.jpg)<br>Lucia |
+| ![Jason](images/colour-jason.jpg)<br>Jason |  |
 
 بدون إعداد: قائمة التسجيلات تعرض صورة من المشهد والملصق وتفاصيل التسجيل، والدليل الرسومي فيه ملصق بجانب الوصف، والراديو يعرض ساعة كبيرة مع الطقس والمحطة، وشريط المعلومات يعرض حرارة الجهاز إن كان فيه مستشعر. تحت اسم القناة يظهر موقع القمر الصناعي، أو IPTV عند البث عبر الإنترنت.
 
