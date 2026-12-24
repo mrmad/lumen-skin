@@ -20,7 +20,7 @@ from Screens.VirtualKeyBoard import VirtualKeyBoard
 
 from .plugin import BILDER, LUMEN, OrtWahl, optionen, ort_gesetzt, schluessel_gesetzt, schluessel_pruefen, schluessel_speichern, senderliste_ansicht, t, zweite_infobar_zeigen
 
-OHNE_WAHL = {"welcome": "channellist_A.jpg", "weather": "infobar_A.jpg", "poster": "secondinfobar_B.jpg"}
+OHNE_WAHL = {"resolution": "infobar_A.jpg", "welcome": "channellist_A.jpg", "weather": "infobar_A.jpg", "poster": "secondinfobar_B.jpg"}
 
 
 def seiten():
@@ -28,10 +28,14 @@ def seiten():
 	return [
 		("welcome", t("Welcome"), t("Lumen is installed and runs with its defaults. In a few steps you choose how it should look. Everything can be changed later under Extensions › Lumen."),
 			[("start", t("Let's go")), ("skip", t("Continue with the defaults"))]),
+		("resolution", t("Resolution"), t("Lumen is drawn in 2560x1440. Boxes that are slow with it can use 1920x1080."),
+			[("1440", t("2560x1440, as drawn")), ("1080", t("1920x1080, scaled down"))]) if optionen.darf_1440() else
+		("resolution", t("Resolution"), t("This image is %s. 2560x1440 needs OpenATV 8.1 or newer, so Lumen runs in 1920x1080 here.") % (" ".join(x for x in optionen.image()[:2] if x) or t("unknown")),
+			[("1080", t("1920x1080, scaled down"))]),
 		("colour", t("Colour"), t("The accent colour of the selection, the symbols and the bars."),
-			[("amber", t("Amber")), ("blue", t("Blue")), ("mint", t("Mint")), ("violet", t("Violet"))]),
+			[("amber", t("Amber")), ("blue", t("Blue")), ("mint", t("Mint")), ("violet", t("Violet")), ("coral", t("Coral")), ("turquoise", t("Turquoise")), ("ice", t("Ice grey")), ("rose", t("Rosé")), ("lime", t("Lime")), ("lucia", "Lucia"), ("jason", "Jason")]),
 		("infobar", t("Infobar"), t("What appears when you switch channels."),
-			[("A", a), ("B", t("Compact, one bar")), ("C", t("With poster and short text"))]),
+			[("A", a), ("B", t("Compact, one bar")), ("C", t("With poster and short text")), ("D", t("Standard with backdrop")), ("E", t("Backdrop, clock on the left")), ("F", t("Compact with backdrop"))]),
 		("progress", t("Progress in the infobar"), t("How the infobar shows how far the programme has run."),
 			[("bar", t("Thin bar")), ("area", t("Tinted area")), ("both", t("Area and bar"))]),
 		("secondinfobar", t("Second infobar"), t("What a second press of OK shows: now and next with the description."),

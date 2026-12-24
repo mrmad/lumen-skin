@@ -135,6 +135,91 @@ def infobar_c(s):
 	neu(s, '<widget source="session.Event_Now" render="Label" position="504,1152" size="1556,76" font="LText;32" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="top" transparent="1"><convert type="EventName">ShortDescription</convert></widget>')
 
 
+BILD = '<widget source="session.Event_Now" render="LumenPoster" art="fanart" side="%d" dim="%d" position="%d,%d" size="%d,%d" radius="%d" alphatest="blend" transparent="1" zPosition="-1"><convert type="EventName">Name</convert></widget>'
+
+
+def karte(s):
+	"""The glass card of an infobar: position, size and corner radius."""
+	e = next(e for e in s if e.tag == "eLabel" and e.get("backgroundColor") == "lGlass" and lage(e) and lage(e)[2] > 2000)
+	return list(lage(e)) + [int(e.get("cornerRadius") or 0)]
+
+
+def ohne_trenner(s, ab):
+	"""Divider lines that would cross the image go."""
+	weg(s, lambda e: e.tag == "eLabel" and lage(e) and lage(e)[2] <= 2 and lage(e)[0] >= ab)
+
+
+def infobar_d(s):
+	"""Standard infobar with backdrop: the wide image of the programme lies behind clock and weather and fades to the left."""
+	x, y, b, h, r = karte(s)
+	ohne_trenner(s, x + b - 1240 + 300)
+	neu(s, BILD % (620, 58, x + b - 1240, y, 1240, h, r))
+
+
+def infobar_e(s):
+	"""Backdrop kept free: the image stands at the right end of the card in its own 16:9, the clock moves under the logo.
+	Weather and tuners are left out. Title and next run across the image to the end of the card, so long titles rarely have to scroll;
+	the image is dimmed a little for that."""
+	x, y, b, h, r = karte(s)
+	ende = x + b - 56  # right edge of the texts: the end of the card, across the image
+	weg(s, lambda e: e.tag == "eLabel" and lage(e) and lage(e)[2] == 2 and lage(e)[0] > 2000)  # the divider before the clock
+	for e in list(s):
+		l = lage(e)
+		if not l:
+			continue
+		l = list(l)
+		art = wandler(e)
+		if e.get("render") == "Picon":
+			setzen(e, 162, 1066, 200, 120)  # extras.py knows this place and builds the column around it
+		elif e.tag == "eLabel" and l == [152, 1064, 220, 140]:
+			setzen(e, y=1056)  # the light tile of the picons
+		elif e.get("source") == "global.CurrentTime" and "Default" in art and l[0] > 2000:
+			setzen(e, 102, 1244, 316, 76)
+			e.set("font", "LTitle;62")
+		elif e.get("source") == "global.CurrentTime" and any(a.startswith("Format:") for a in art) and l[0] > 2000:
+			setzen(e, 102, 1320, 316, 36)
+			e.set("font", "LText;26")
+		elif l[0] >= 2140 and l[1] >= 1210:
+			s.remove(e)  # weather and tuners: nothing stands on the image
+		elif "Remaining" in art:
+			setzen(e, ende - 190, 1088, 190, 44)
+		elif "Rating" in art:
+			setzen(e, x=ende - 240, y=1284)  # rating and age rating stand at the end of the line for next: the title gets the whole width
+		elif "Age" in art:
+			setzen(e, x=ende - 108, y=1284)
+		elif e.get("source") == "session.RecordState":
+			setzen(e, x=910)  # the recording mark moves before the badges, they move up a little
+		elif l[1] == 1088 and 1000 <= l[0] <= 1430 and e.get("render") == "Pixmap":
+			setzen(e, x=l[0] + 22)
+		elif l[0] == 504 and l[2] > 1200:  # title and both layers of the bar
+			setzen(e, b=ende - 504)
+		elif e.get("source") == "session.Event_Next" and "Name" in art:
+			setzen(e, b=ende - 264 - l[0])
+	neu(s, BILD % (460, 35, x + b - 936, y, 936, h, r))
+
+
+def ohne_laufschrift(s):
+	"""A running text over the image: drawn the plain way it leaves a hole in the image and the live picture shows through.
+	OpenATV has a second way for exactly this, the text is drawn once and laid over what is under it (mode=cached)."""
+	bilder = [lage(e) for e in s if e.get("render") == "LumenPoster" and lage(e)]
+	for e in s:
+		l = lage(e)
+		if l and e.get("scrollText") and "mode=" not in e.get("scrollText") and any(l[0] < x + b and x < l[0] + l[2] and l[1] < y + h and y < l[1] + l[3] for x, y, b, h in bilder):
+			e.set("scrollText", e.get("scrollText") + ",mode=cached")
+
+
+def bild_oben(s):
+	for e in [e for e in s if e.get("render") == "LumenPoster"]:
+		s.remove(e)
+		s.append(e)
+
+
+def infobar_f(s):
+	"""Compact bar with backdrop: the image fills the right part of the bar behind next and the clock."""
+	x, y, b, h, r = karte(s)
+	neu(s, BILD % (560, 45, x + b - 1100, y, 1100, h, r))
+
+
 def fortschritt_nur_flaeche(s):
 	"""The area without the thin bar: the whole card is the scale."""
 	fortschritt_flaeche(s)
@@ -503,12 +588,18 @@ def anwenden(skin, wahl):
 	if wahl.get("picons") == "tile":
 		for name in ("InfoBar", "SecondInfoBar", "EventView", "LumenChannelListDetails", "LumenChannelListLiveTv"):
 			skin = bearbeiten(skin, name, kachel)
-	if wahl["infobar"] == "B":
+	if wahl["infobar"] in "DEF":  # trial views with the backdrop of the programme
+		if wahl["infobar"] == "F":
+			skin = bearbeiten(skin, "InfoBar", infobar_b)
+		skin = bearbeiten(skin, "InfoBar", {"D": infobar_d, "E": infobar_e, "F": infobar_f}[wahl["infobar"]])
+	elif wahl["infobar"] == "B":
 		skin = bearbeiten(skin, "InfoBar", infobar_b)
 	elif wahl["infobar"] == "C":
 		skin = bearbeiten(skin, "InfoBar", infobar_c)
 	if wahl.get("progress") in ("area", "both") and pillow():  # the area needs prepared images; without Pillow the bar stays
 		skin = bearbeiten(skin, "InfoBar", fortschritt_flaeche if wahl["progress"] == "both" else fortschritt_nur_flaeche)
+	if wahl["infobar"] == "E":  # the free image lies above the tinted area, not under it
+		skin = bearbeiten(skin, "InfoBar", bild_oben)
 	if wahl.get("secondinfobar") == "C":
 		skin = bearbeiten(skin, "SecondInfoBar", secondinfobar_c)
 	if wahl.get("secondinfobar") == "B":
@@ -529,4 +620,7 @@ def anwenden(skin, wahl):
 		skin = channellist_b(skin)
 	elif wahl["channellist"] == "C":
 		skin = channellist_c(skin)
-	return reihen(laufschrift(skin))
+	skin = laufschrift(skin)
+	if wahl["infobar"] in "DEF":  # after laufschrift(): it gives every title a running text
+		skin = bearbeiten(skin, "InfoBar", ohne_laufschrift)
+	return reihen(skin)

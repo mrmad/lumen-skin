@@ -2,15 +2,15 @@
 
 [English](../README.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Español](README.es.md) · **Français** · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-Dans beaucoup de skins, la liste des chaînes est un tableau de mauvaise humeur. Dans Lumen, vous voyez les logos, le temps restant et l’affiche, et le programme de la soirée est juste à côté. Un skin chaud et sombre pour récepteurs OpenATV en 2560x1440, construit petit à petit jusqu’à ce qu’il me plaise.
+Dans beaucoup de skins, la liste des chaînes est un tableau de mauvaise humeur. Dans Lumen, vous voyez les logos, le temps restant et l’affiche, et le programme de la soirée est juste à côté. Un skin chaud et sombre pour récepteurs OpenATV en 2560x1440 ou 1920x1080, construit petit à petit jusqu’à ce qu’il me plaise.
 
 ![Lumen](images/cover.jpg)
 
 ## Important
 
-- Conçu uniquement pour **OpenATV 8.1** et **2560x1440**. Développé sur un Vu+ Uno 4K SE et, depuis la 1.5, testé aussi sur une Dreambox One. Les retours d’autres récepteurs figurent sous [Récepteurs confirmés](#récepteurs-confirmés).
+- Conçu pour **OpenATV 8.1** en **2560x1440**. Depuis la 2.0, Lumen fonctionne aussi en **1920x1080**, donc aussi sur OpenATV 8.0 et sur les récepteurs qui ne proposent pas de skins en 2560x1440. L’installateur choisit ce que le récepteur peut afficher. Développé sur un Vu+ Uno 4K SE et, depuis la 1.5, testé aussi sur une Dreambox One. Les retours d’autres récepteurs figurent sous [Récepteurs confirmés](#récepteurs-confirmés).
 - Non testé sur d’autres images. MetrixHD, sur lequel repose ce skin, ne peut être utilisé qu’avec OpenATV.
-- Les résolutions inférieures (1280x720, 1920x1080) ne sont ni prises en charge ni testées. Il n’y aura pas de version pour elles.
+- Le 1920x1080 est nouveau dans la 2.0 et n’a été testé pour l’instant que sur un récepteur, un Vu+ Uno 4K SE avec OpenATV 8.0. Le 1280x720 n’est pas pris en charge.
 - OpenATV 8.1 était encore en bêta pendant le développement. Sauvegardez d’abord vos réglages.
 
 ## Récepteurs confirmés
@@ -19,7 +19,8 @@ Récepteurs sur lesquels le fonctionnement de Lumen est confirmé. Tout le reste
 
 | Récepteur | Image | Lumen | Confirmé par |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (bêta) | 1.5.1 | mon propre récepteur, utilisé tous les jours |
+| Vu+ Uno 4K SE | OpenATV 8.1 (bêta) | 2.0 | mon propre récepteur, utilisé tous les jours |
+| Vu+ Uno 4K SE | OpenATV 8.0 | 2.0, 1920x1080 | mon propre récepteur, deuxième image |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | retour d’un utilisateur dans le fil du forum |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | retour d’un utilisateur dans le fil du forum |
 | Dreambox One | OpenATV 8.1.0 bêta, build du 18 décembre 2026 | 1.2 | retour d’un utilisateur dans le fil du forum |
@@ -40,7 +41,7 @@ Lumen tourne sur un autre récepteur ? Indiquez le récepteur, le build de l’i
 - Vues avec image de fond : l'image de l'émission derrière la seconde barre d'infos, les détails de l'émission et l'EPG d'une chaîne.
 - Des images aussi pour les magazines, journaux télévisés et divertissements que les bases de données de films ne connaissent pas, prises directement chez les diffuseurs de ton pays.
 - Sur demande, les images des douze prochaines heures sont chargées à l'avance et sont déjà là quand tu fais défiler.
-- Un petit menu de réglages : quatre couleurs, intensité du verre et quelques vues. Peu d’options, exprès. Mille options ne rendent pas un skin meilleur, seulement plus chargé.
+- Un petit menu de réglages : onze couleurs, intensité du verre, la résolution et quelques vues. Peu d’options, exprès. Mille options ne rendent pas un skin meilleur, seulement plus chargé.
 
 ## Écrans
 
@@ -50,7 +51,7 @@ Toutes les captures viennent directement de mon Vu+ Uno 4K SE. Seules les donné
 
 ![Infobar](images/infobar-numbered.jpg)
 
-1. Logo et numéro de la chaîne. Une chaîne sans logo affiche ici son nom
+1. Logo et numéro de la chaîne. Une chaîne sans logo affiche ici son nom. Une chaîne IPTV sans logo propre emprunte celui de la chaîne satellite du même nom
 2. Programme en cours avec début, fin et temps restant. La progression est la zone teintée en arrière-plan (un réglage ; l'autre choix est une barre fine)
 3. Programme suivant
 4. Réception : en clair ou crypté, résolution (HD, FHD, UHD), son
@@ -115,6 +116,13 @@ Nouveau dans la 1.5, à choisir dans les réglages de Lumen : l'image de l'émis
 | ![Seconde barre d'infos](images/second-infobar-backdrop.jpg)<br>Seconde barre d'infos | ![Détails de l'émission](images/programme-details-backdrop.jpg)<br>Détails de l'émission |
 | ![EPG d'une chaîne](images/epg-backdrop.jpg)<br>EPG d'une chaîne | ![Barre d'infos compacte](images/infobar-compact.jpg)<br>Barre d'infos compacte |
 
+Depuis la 2.0, la barre d’infos a elle aussi trois vues avec image d’arrière-plan. Les titres posés sur l’image continuent de défiler.
+
+| | |
+|---|---|
+| ![Standard avec arrière-plan](images/infobar-backdrop.jpg)<br>Standard avec arrière-plan | ![Arrière-plan, horloge à gauche](images/infobar-backdrop-clock-left.jpg)<br>Arrière-plan, horloge à gauche |
+| ![Compacte avec arrière-plan](images/infobar-backdrop-compact.jpg)<br>Compacte avec arrière-plan | |
+
 ### Menus
 
 Le menu principal affiche la météo du jour et des trois jours suivants, et à côté l’émission en cours avec son affiche. Réglages, programmations, menus contextuels et menu rapide de la touche bleue ont le même aspect : on ne retombe jamais dans l’ancien gris.
@@ -154,7 +162,7 @@ Le script vérifie l’image et la résolution et installe les paquets manquants
 La [page des versions](https://github.com/mrmad/lumen-skin/releases) contient aussi un fichier IPK. Copiez-le dans `/tmp` sur le récepteur et lancez :
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.5_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.0_all.ipk
 ```
 
 L’IPK construit le skin, mais ne redémarre rien et ne change pas de skin. Choisissez ensuite Lumen dans la sélection des skins, puis mettez « Channel Selection Screen » sur « List and event details » et « Channel Selection List » sur « Picture list with remaining time ». Pour le supprimer, choisissez d’abord un autre skin, puis lancez `opkg remove enigma2-plugin-skins-lumen`.
@@ -165,9 +173,10 @@ Sous **Extensions › Lumen**, vous pouvez choisir :
 
 | Réglage | Choix |
 |---|---|
-| Couleur | Ambre, Bleu, Menthe, Violet |
+| Couleur | Ambre, Bleu, Menthe, Violet, Corail, Turquoise, Gris glacier, Rosé, Citron vert, Lucia, Jason ; Lucia et Jason ont une seconde couleur d’accent |
+| Résolution | 2560x1440, comme dessiné · 1920x1080, réduit (2560x1440 seulement à partir d’OpenATV 8.1 et sur les récepteurs qui la proposent) |
 | Verre | Léger · Moyen · Opaque (la part d’image visible à travers les barres) |
-| Barre d'infos | Standard · Compacte, une barre · Avec affiche et texte |
+| Barre d'infos | Standard · Compacte, une barre · Avec affiche et texte · Standard avec arrière-plan · Arrière-plan, horloge à gauche · Compacte avec arrière-plan |
 | Progression dans la barre | Barre fine · Zone teintée · Zone et barre |
 | Seconde barre d'infos | Standard · Avec affiches · Avec image de fond |
 | Détails de l'émission | Standard · Texte seul · Avec image de fond |
@@ -196,7 +205,7 @@ Pour une émission qui n’a pas encore commencé, OK propose trois choses : pas
 
 ![Assistant de configuration](images/assistant.jpg)
 
-![Les quatre couleurs](images/colours.jpg)
+![Les couleurs](images/colours.jpg)
 
 Sans réglage : la liste des enregistrements affiche image de scène, affiche et détails, l’EPG graphique a une affiche près de la description, la radio affiche une grande horloge avec la météo et la station, et l’infobar indique la température du récepteur s’il a un capteur. Sous le nom de la chaîne figure la position du satellite, ou IPTV pour un flux.
 

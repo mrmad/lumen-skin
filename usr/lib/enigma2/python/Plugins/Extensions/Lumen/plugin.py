@@ -42,12 +42,20 @@ WORTE = {
 	"Blue": ("Blau", "Blu", "Azul", "Bleu", "Синий", "أزرق"),
 	"Mint": ("Mint", "Menta", "Menta", "Menthe", "Мята", "نعناعي"),
 	"Violet": ("Violett", "Viola", "Violeta", "Violet", "Фиолетовый", "بنفسجي"),
+	"Coral": ("Koralle", "Corallo", "Coral", "Corail", "Коралловый", "مرجاني"),
+	"Turquoise": ("Türkis", "Turchese", "Turquesa", "Turquoise", "Бирюзовый", "فيروزي"),
+	"Ice grey": ("Eisgrau", "Grigio ghiaccio", "Gris hielo", "Gris glacier", "Ледяной серый", "رمادي ثلجي"),
+	"Rosé": ("Rosé", "Rosa", "Rosa", "Rosé", "Розовый", "وردي"),
+	"Lime": ("Limette", "Lime", "Lima", "Citron vert", "Лайм", "ليموني"),
 	"Infobar": ("Infoleiste", "Barra info", "Barra de info", "Barre d'infos", "Инфопанель", "شريط المعلومات"),
 	"Programme details": ("Sendungsinfo", "Dettagli programma", "Detalles del programa", "Détails de l'émission", "О передаче", "تفاصيل البرنامج"),
 	"EPG of one channel": ("EPG eines Senders", "EPG di un canale", "EPG de un canal", "EPG d'une chaîne", "EPG канала", "دليل قناة واحدة"),
 	"Channel list": ("Senderliste", "Lista canali", "Lista de canales", "Liste des chaînes", "Список каналов", "قائمة القنوات"),
 	"Standard": ("Standard", "Standard", "Estándar", "Standard", "Стандарт", "قياسي"),
 	"Compact, one bar": ("Kompakt, eine Leiste", "Compatta, una barra", "Compacta, una barra", "Compacte, une barre", "Компактно", "مضغوط"),
+	"Standard with backdrop": ("Standard mit Hintergrundbild", "Standard con sfondo", "Estándar con fondo", "Standard avec arrière-plan", "Стандарт с фоном", "قياسي مع خلفية"),
+	"Backdrop, clock on the left": ("Hintergrundbild, Uhr links", "Sfondo, orologio a sinistra", "Fondo, reloj a la izquierda", "Arrière-plan, horloge à gauche", "Фон, часы слева", "خلفية، الساعة يسارًا"),
+	"Compact with backdrop": ("Kompakt mit Hintergrundbild", "Compatta con sfondo", "Compacta con fondo", "Compacte avec arrière-plan", "Компактная с фоном", "مضغوط مع خلفية"),
 	"With poster and short text": ("Mit Poster und Kurztext", "Con locandina e testo", "Con póster y texto", "Avec affiche et texte", "С постером и текстом", "مع ملصق ونص"),
 	"Text only": ("Nur Text", "Solo testo", "Solo texto", "Texte seul", "Только текст", "نص فقط"),
 	"Wide list without image": ("Breite Liste ohne Bild", "Lista larga senza immagine", "Lista ancha sin imagen", "Liste large sans image", "Широкий список", "قائمة عريضة"),
@@ -125,6 +133,12 @@ WORTE = {
 	"Loading pictures ahead needs a hard disk, SSD or USB stick as poster storage. The memory of the box is too small for several hundred pictures and would wear out. Connect a drive and choose it under Poster storage.": ("Bilder vorab laden braucht eine Festplatte, SSD oder einen USB-Stick als Poster-Ablage. Der Speicher der Box ist für mehrere hundert Bilder zu klein und würde sich abnutzen. Schließe ein Laufwerk an und wähle es unter Poster-Ablage.", "Il caricamento anticipato richiede un disco rigido, un SSD o una chiavetta USB come archivio locandine. La memoria del box è troppo piccola per centinaia di immagini e si usurerebbe. Collega un’unità e sceglila in Archivio locandine.", "La carga anticipada necesita un disco duro, un SSD o una memoria USB como almacén de carteles. La memoria del receptor es demasiado pequeña para cientos de imágenes y se desgastaría. Conecta una unidad y elígela en Almacén de carteles.", "Le chargement à l’avance nécessite un disque dur, un SSD ou une clé USB comme stockage d’affiches. La mémoire du récepteur est trop petite pour des centaines d’images et s’userait. Branchez un support et choisissez-le sous Stockage des affiches.", "Для предварительной загрузки нужен жёсткий диск, SSD или USB-накопитель как хранилище постеров. Память ресивера слишком мала для сотен картинок и изнашивалась бы. Подключите накопитель и выберите его в пункте хранилища постеров.", "التحميل المسبق يحتاج إلى قرص صلب أو SSD أو ذاكرة USB كمخزن للملصقات. ذاكرة الجهاز صغيرة جدًا لمئات الصور وستتآكل. صِل وحدة تخزين واخترها ضمن مخزن الملصقات."),
 	"Off": ("Aus", "Spento", "Apagado", "Désactivé", "Выкл.", "إيقاف"),
 	"Progress in the infobar": ("Fortschritt in der Infoleiste", "Avanzamento nella barra", "Progreso en la barra", "Progression dans la barre", "Прогресс в инфопанели", "التقدم في الشريط"),
+	"Resolution": ("Auflösung", "Risoluzione", "Resolución", "Résolution", "Разрешение", "الدقة"),
+	"2560x1440, as drawn": ("2560x1440, wie gezeichnet", "2560x1440, come disegnato", "2560x1440, como dibujado", "2560x1440, comme dessiné", "2560x1440, как нарисовано", "2560x1440، كما رُسم"),
+	"1920x1080, scaled down": ("1920x1080, verkleinert", "1920x1080, ridotto", "1920x1080, reducido", "1920x1080, réduit", "1920x1080, уменьшено", "1920x1080، مصغّر"),
+	"Lumen is drawn in 2560x1440. Boxes that are slow with it can use 1920x1080.": ("Lumen ist in 2560x1440 gezeichnet. Boxen, die damit träge sind, können 1920x1080 nehmen.", "Lumen è disegnato in 2560x1440. I box lenti possono usare 1920x1080.", "Lumen está dibujado en 2560x1440. Los receptores lentos pueden usar 1920x1080.", "Lumen est dessiné en 2560x1440. Les récepteurs lents peuvent utiliser 1920x1080.", "Lumen нарисован в 2560x1440. Медленные ресиверы могут использовать 1920x1080.", "Lumen مرسوم بدقة 2560x1440. الأجهزة البطيئة يمكنها استخدام 1920x1080."),
+	"This image is %s. 2560x1440 needs OpenATV 8.1 or newer, so Lumen runs in 1920x1080 here.": ("Dieses Image ist %s. 2560x1440 braucht OpenATV 8.1 oder neuer, deshalb läuft Lumen hier in 1920x1080.", "Questa immagine è %s. 2560x1440 richiede OpenATV 8.1 o più recente, quindi qui Lumen funziona in 1920x1080.", "Esta imagen es %s. 2560x1440 necesita OpenATV 8.1 o posterior, por eso Lumen funciona aquí en 1920x1080.", "Cette image est %s. 2560x1440 demande OpenATV 8.1 ou plus récent, Lumen tourne donc ici en 1920x1080.", "Этот образ: %s. Для 2560x1440 нужен OpenATV 8.1 или новее, поэтому здесь Lumen работает в 1920x1080.", "هذه الصورة هي %s. دقة 2560x1440 تحتاج OpenATV 8.1 أو أحدث، لذلك يعمل Lumen هنا بدقة 1920x1080."),
+	"unknown": ("unbekannt", "sconosciuta", "desconocida", "inconnue", "неизвестен", "غير معروفة"),
 	"Thin bar": ("Dünner Balken", "Barra sottile", "Barra fina", "Barre fine", "Тонкая полоса", "شريط رفيع"),
 	"Area and bar": ("Fläche und Balken", "Area e barra", "Área y barra", "Zone et barre", "Область и полоса", "منطقة وشريط"),
 	"Tinted area": ("Getönte Fläche", "Area colorata", "Área teñida", "Zone teintée", "Цветная область", "منطقة ملونة"),
@@ -434,9 +448,10 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 		A = t("Standard")
 		ablagen, self.ablage_text = laufwerke(wahl.get("posters", "auto"))
 		self.felder = [
-			("colour", t("Colour"), ConfigSelection(default=wahl["colour"], choices=[("amber", t("Amber")), ("blue", t("Blue")), ("mint", t("Mint")), ("violet", t("Violet"))])),
+			("colour", t("Colour"), ConfigSelection(default=wahl["colour"], choices=[("amber", t("Amber")), ("blue", t("Blue")), ("mint", t("Mint")), ("violet", t("Violet")), ("coral", t("Coral")), ("turquoise", t("Turquoise")), ("ice", t("Ice grey")), ("rose", t("Rosé")), ("lime", t("Lime")), ("lucia", "Lucia"), ("jason", "Jason")])),
+			("resolution", t("Resolution"), ConfigSelection(default=wahl.get("resolution", "1440"), choices=([("1440", t("2560x1440, as drawn"))] if optionen.darf_1440() else []) + [("1080", t("1920x1080, scaled down"))])),
 			("glass", t("Glass"), ConfigSelection(default=wahl["glass"], choices=[("light", t("Light")), ("medium", t("Medium")), ("strong", t("Opaque"))])),
-			("infobar", t("Infobar"), ConfigSelection(default=wahl["infobar"], choices=[("A", A), ("B", t("Compact, one bar")), ("C", t("With poster and short text"))])),
+			("infobar", t("Infobar"), ConfigSelection(default=wahl["infobar"], choices=[("A", A), ("B", t("Compact, one bar")), ("C", t("With poster and short text"))] + [("D", t("Standard with backdrop")), ("E", t("Backdrop, clock on the left")), ("F", t("Compact with backdrop"))])),
 			("progress", t("Progress in the infobar"), ConfigSelection(default=wahl.get("progress", "bar"), choices=[("bar", t("Thin bar")), ("area", t("Tinted area")), ("both", t("Area and bar"))])),
 			("secondinfobar", t("Second infobar"), ConfigSelection(default=wahl["secondinfobar"], choices=[("A", A), ("B", t("With posters")), ("C", t("With backdrop"))])),
 			("eventview", t("Programme details"), ConfigSelection(default=wahl["eventview"], choices=[("A", A), ("B", t("Text only")), ("C", t("With backdrop"))])),
@@ -836,6 +851,34 @@ def vorab_uhr():
 			vorab_laden()
 	except Exception as fehler:
 		print("[Lumen] loading ahead", type(fehler).__name__)
+
+
+def logos_in_listen():
+	"""Channel list: a stream without a picon borrows the picon of the DVB channel with the same name
+	(Components/Renderer/LumenPicon.py). The list asks this module function for every row, so it is wrapped here once."""
+	try:
+		from Components.config import config
+		if "Lumen" not in config.skin.primary_skin.value:
+			return
+		import Components.ServiceList as liste
+		from Components.Renderer.LumenPicon import logo
+		bisher = liste.getChannelSelectionPiconName
+		if getattr(bisher, "lumen", False):
+			return
+
+		def suche(ref):
+			try:
+				return logo(ref, "channelselection")
+			except Exception:
+				return bisher(ref)
+
+		suche.lumen = True
+		liste.getChannelSelectionPiconName = suche
+	except Exception as fehler:
+		print("[Lumen] logos:", type(fehler).__name__)
+
+
+logos_in_listen()
 
 
 def autostart(reason, session=None, **kwargs):

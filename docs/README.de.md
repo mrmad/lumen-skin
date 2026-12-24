@@ -2,15 +2,15 @@
 
 [English](../README.md) · **Deutsch** · [Italiano](README.it.md) · [Español](README.es.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-In vielen Skins ist die Senderliste eine Tabelle mit schlechter Laune. Bei Lumen siehst du Logos, Restzeit und das Poster zur Sendung, und was heute Abend läuft, steht gleich daneben. Ein warmer, dunkler Skin für OpenATV-Receiver in 2560x1440, nach und nach gebaut, bis er mir gefiel.
+In vielen Skins ist die Senderliste eine Tabelle mit schlechter Laune. Bei Lumen siehst du Logos, Restzeit und das Poster zur Sendung, und was heute Abend läuft, steht gleich daneben. Ein warmer, dunkler Skin für OpenATV-Receiver in 2560x1440 oder 1920x1080, nach und nach gebaut, bis er mir gefiel.
 
 ![Lumen](images/openatv-skin-lumen.jpg)
 
 ## Wichtig
 
-- Gebaut nur für **OpenATV 8.1** und **2560x1440**. Entwickelt auf einer Vu+ Uno 4K SE und seit 1.5 zusätzlich auf einer Dreambox One getestet. Rückmeldungen von anderen Boxen stehen unter [Bestätigte Receiver](#bestätigte-receiver).
+- Gebaut für **OpenATV 8.1** in **2560x1440**. Seit 2.0 läuft Lumen auch in **1920x1080** und damit auf OpenATV 8.0 und auf Receivern, die keine Skins in 2560x1440 anbieten. Der Installer nimmt, was die Box darstellen kann. Entwickelt auf einer Vu+ Uno 4K SE und seit 1.5 zusätzlich auf einer Dreambox One getestet. Rückmeldungen von anderen Boxen stehen unter [Bestätigte Receiver](#bestätigte-receiver).
 - Auf anderen Images nicht getestet. MetrixHD, auf dem dieser Skin aufbaut, darf nur mit OpenATV benutzt werden.
-- Niedrigere Auflösungen (1280x720, 1920x1080) werden nicht unterstützt und sind nicht getestet. Eine Version dafür wird es auch nicht geben.
+- 1920x1080 ist neu in 2.0 und bisher auf einer Box getestet, einer Vu+ Uno 4K SE mit OpenATV 8.0. 1280x720 wird nicht unterstützt.
 - OpenATV 8.1 war zum Zeitpunkt der Entwicklung noch Beta. Sichere vorher deine Einstellungen.
 
 ## Bestätigte Receiver
@@ -19,7 +19,8 @@ Receiver, auf denen Lumen nachweislich läuft. Alles andere ist ungetestet, nich
 
 | Receiver | Image | Lumen | Bestätigt durch |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (Beta) | 1.5.1 | meine eigene Box, täglich in Benutzung |
+| Vu+ Uno 4K SE | OpenATV 8.1 (Beta) | 2.0 | meine eigene Box, täglich in Benutzung |
+| Vu+ Uno 4K SE | OpenATV 8.0 | 2.0, 1920x1080 | meine eigene Box, zweites Image |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | Rückmeldung im Forum-Thread |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | Rückmeldung im Forum-Thread |
 | Dreambox One | OpenATV 8.1.0 Beta, Build vom 18. Dezember 2026 | 1.2 | Rückmeldung im Forum-Thread |
@@ -40,7 +41,7 @@ Läuft es bei dir auf einer anderen Box? Schreib Receiver, Image-Build und Lumen
 - Ansichten mit Hintergrundbild: das Bild der Sendung hinter der zweiten Infoleiste, der Sendungsinfo und dem EPG eines Senders.
 - Bilder auch für Magazine, Nachrichten und Shows, die Filmdatenbanken nicht kennen, direkt von den Sendern deines Landes.
 - Auf Wunsch lädt Lumen die Bilder der nächsten zwölf Stunden vorab, dann sind sie beim Blättern schon da.
-- Ein kleines Einstellungsmenü: vier Farben, Glasstärke und ein paar Ansichten. Mit Absicht wenige Optionen. Tausend davon machen einen Skin nicht besser, nur voller.
+- Ein kleines Einstellungsmenü: elf Farben, Glasstärke, die Auflösung und ein paar Ansichten. Mit Absicht wenige Optionen. Tausend davon machen einen Skin nicht besser, nur voller.
 
 ## Ansichten
 
@@ -50,7 +51,7 @@ Alle Aufnahmen kommen direkt von meiner Vu+ Uno 4K SE. Nur die VPN-Daten sind ge
 
 ![Infobar](images/infobar-numbered.jpg)
 
-1. Senderlogo und Programmplatz. Ein Sender ohne Logo zeigt hier seinen Namen
+1. Senderlogo und Programmplatz. Ein Sender ohne Logo zeigt hier seinen Namen. Ein IPTV-Sender ohne eigenes Logo leiht sich das des gleichnamigen Sat-Senders
 2. Laufende Sendung mit Beginn, Ende und Restzeit. Der Fortschritt ist die getönte Fläche dahinter (eine Einstellung; die andere Wahl ist ein dünner Balken)
 3. Nächste Sendung
 4. Empfang: frei oder verschlüsselt, Auflösung (HD, FHD, UHD), Ton
@@ -115,6 +116,13 @@ Neu in 1.5 und in den Lumen-Einstellungen wählbar: Das Bild der Sendung liegt h
 | ![Zweite Infoleiste](images/second-infobar-backdrop.jpg)<br>Zweite Infoleiste | ![Sendungsinfo](images/programme-details-backdrop.jpg)<br>Sendungsinfo |
 | ![EPG eines Senders](images/epg-backdrop.jpg)<br>EPG eines Senders | ![Kompakte Infoleiste](images/infobar-compact.jpg)<br>Kompakte Infoleiste |
 
+Seit 2.0 hat auch die Infoleiste drei Ansichten mit Hintergrundbild. Titel, die auf dem Bild liegen, laufen weiter als Laufschrift.
+
+| | |
+|---|---|
+| ![Standard mit Hintergrundbild](images/infobar-backdrop.jpg)<br>Standard mit Hintergrundbild | ![Hintergrundbild, Uhr links](images/infobar-backdrop-clock-left.jpg)<br>Hintergrundbild, Uhr links |
+| ![Kompakt mit Hintergrundbild](images/infobar-backdrop-compact.jpg)<br>Kompakt mit Hintergrundbild | |
+
 ### Menüs
 
 Das Hauptmenü zeigt das Wetter für heute und die nächsten drei Tage, daneben das laufende Programm mit Poster. Einstellungen, Timer, Kontextmenüs und das Schnellmenü hinter der blauen Taste sehen genauso aus, du landest also nie wieder im alten Grau.
@@ -154,7 +162,7 @@ Das Skript prüft Image und Auflösung und installiert fehlende Pakete aus dem O
 Auf der [Release-Seite](https://github.com/mrmad/lumen-skin/releases) liegt auch eine IPK-Datei. Nach `/tmp` auf den Receiver kopieren und ausführen:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.5_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.0_all.ipk
 ```
 
 Das IPK baut den Skin, startet aber nichts neu und schaltet den Skin nicht um. Wähle Lumen danach in der Skin-Auswahl und stelle „Senderliste / Bildschirm“ auf „List and event details“ und „Senderliste / Liste“ auf „Picture list with remaining time“. Zum Entfernen erst einen anderen Skin wählen, dann `opkg remove enigma2-plugin-skins-lumen` ausführen.
@@ -165,9 +173,10 @@ Unter **Erweiterungen › Lumen** lässt sich einstellen:
 
 | Einstellung | Auswahl |
 |---|---|
-| Farbe | Amber, Blau, Mint, Violett |
+| Farbe | Amber, Blau, Mint, Violett, Koralle, Türkis, Eisgrau, Rosé, Limette, Lucia, Jason; Lucia und Jason haben eine zweite Akzentfarbe |
+| Auflösung | 2560x1440, wie gezeichnet · 1920x1080, verkleinert (2560x1440 nur ab OpenATV 8.1 und auf Receivern, die es anbieten) |
 | Glas | Leicht · Mittel · Deckend (wie viel Bild durch die Leisten scheint) |
-| Infoleiste | Standard · Kompakt, eine Leiste · Mit Poster und Kurztext |
+| Infoleiste | Standard · Kompakt, eine Leiste · Mit Poster und Kurztext · Standard mit Hintergrundbild · Hintergrundbild, Uhr links · Kompakt mit Hintergrundbild |
 | Fortschritt in der Infoleiste | Dünner Balken · Getönte Fläche · Fläche und Balken |
 | Zweite Infoleiste | Standard · Mit Postern für Jetzt und Danach · Mit Hintergrundbild |
 | Sendungsinfo | Standard · Nur Text · Mit Hintergrundbild |
@@ -196,7 +205,7 @@ Bei einer Sendung, die noch nicht läuft, bietet OK drei Dinge an: jetzt umschal
 
 ![Einrichtungsassistent](images/assistant.jpg)
 
-![Die vier Farben](images/colours.jpg)
+![Die Farben](images/colours.jpg)
 
 Ohne Einstellung: Die Aufnahmeliste zeigt Szenenbild, Poster und Details der Aufnahme, das grafische EPG hat ein Poster an der Beschreibung, Radio zeigt eine große Uhr mit Wetter und Sender, und die Infoleiste zeigt die Temperatur der Box, wenn sie einen Sensor hat. Unter dem Sendernamen steht die Satellitenposition, bei einem Stream IPTV.
 

@@ -17,12 +17,20 @@ FARBEN = {
 	"blue": ("6bb3ff", "2c5ea4", "2f325c", "70a4ce", "2a467a"),
 	"mint": ("5ee0b2", "2ca47a", "2f4d5c", "70cead", "2a7a5c"),
 	"violet": ("b296ff", "5a2ca4", "5c2f57", "9e8ace", "4a2a7a"),
+	"coral": ("ff7a6b", "a4382c", "5c2f4a", "ce7a71", "7a2f2a"),
+	"turquoise": ("4fd6e8", "2c93a4", "2f465c", "70c2ce", "2a6f7a"),
+	"ice": ("dfe6f2", "5f6f8c", "3a3f52", "c4cbd8", "4a5468"),
+	"rose": ("ff86b8", "a42c68", "5c2f5a", "ce709a", "7a2a4f"),
+	"lime": ("b9e45c", "6f9a2a", "2f5c3d", "b2ce70", "587a2a"),
+	# Two colours: the sixth value is a second accent for the right part of the infobars, the progress area runs from one to the other
+	"lucia": ("ff6ec7", "b0307c", "b8612a", "f5a56b", "6a2a7a", "ff9a4d"),  # neon pink into orange
+	"jason": ("ff6ec7", "b0307c", "2c7f96", "7fd0e0", "6a2a7a", "4fd6e8"),  # neon pink into turquoise
 }
 VORGABE = {"colour": "amber", "infobar": "A", "secondinfobar": "A", "eventview": "A", "epg": "A", "channellist": "A", "folders": "list",
-	"glass": "medium", "picons": "free", "badges": "icons", "progress": "bar", "rating": True, "updates": True, "xtra": False, "posters": "auto", "preload": "off"}
-WAHL = {"colour": tuple(FARBEN), "infobar": ("A", "B", "C"), "secondinfobar": ("A", "B", "C"), "eventview": ("A", "B", "C"), "epg": ("A", "B", "C", "D"),
+	"glass": "medium", "picons": "free", "badges": "icons", "progress": "bar", "rating": True, "updates": True, "xtra": False, "posters": "auto", "preload": "off", "resolution": "1440"}
+WAHL = {"colour": tuple(FARBEN), "infobar": ("A", "B", "C", "D", "E", "F"), "secondinfobar": ("A", "B", "C"), "eventview": ("A", "B", "C"), "epg": ("A", "B", "C", "D"),
 	"channellist": ("A", "B", "C", "D"), "folders": ("content", "list"), "glass": ("light", "medium", "strong"), "picons": ("free", "tile"), "badges": ("icons", "pills"), "progress": ("bar", "area", "both"),
-	"preload": ("off",) + tuple(str(h) for h in range(24))}
+	"preload": ("off",) + tuple(str(h) for h in range(24)), "resolution": ("1440", "1080")}
 SCHALTER = ("rating", "updates", "xtra")
 # "xtra": also use the pictures xtraEvent has collected. Off by default: its picture search returns anything for sport and shows
 # "channellist" D: list with live TV, a screen of its own; the plugin sets OpenATV's "Channel Selection Screen" for it
@@ -43,6 +51,34 @@ FESTE_BILDER = ("graphics/lists/remove.png", "graphics/lists/installed.png", "gr
 	"graphics/lists/aoff.png", "graphics/lists/ared.png", "graphics/lists/ayellow.png", "graphics/lists/agreen.png")  # quick launch menu: light like the menu symbols
 
 
+# "resolution": Lumen is drawn for 2560x1440. "1080" lets the image scale every screen down to 1920x1080 (tools/aufloesung.py).
+# 2560x1440 is only offered on OpenATV 8.1 or newer; every other image gets 1080, whatever the settings file says.
+INFO = os.environ.get("LUMEN_INFO", "/usr/lib/enigma.info")
+
+
+def image():
+	"""(distro, version, wqhdskin) of the image from enigma.info, e.g. ("openatv", "8.1.0~beta", "True"); empty strings if it cannot be read."""
+	werte = {}
+	try:
+		with open(INFO, encoding="utf-8", errors="replace") as datei:
+			for zeile in datei:
+				name, gleich, wert = zeile.partition("=")
+				if gleich:
+					werte[name.strip()] = wert.strip().strip("'\"")
+	except OSError:
+		pass
+	return werte.get("distro", "").lower(), werte.get("imageversion", ""), werte.get("wqhdskin", "")
+
+
+def darf_1440():
+	"""2560x1440 only where it is tested: OpenATV from 8.1 on. The test builds on the Mac (LUMEN_ETC set, no enigma.info) count as 8.1."""
+	if "LUMEN_ETC" in os.environ and "LUMEN_INFO" not in os.environ:
+		return True
+	distro, stand, wqhd = image()
+	zahl = re.match(r"(\d+)\.(\d+)", stand)
+	return distro == "openatv" and wqhd == "True" and bool(zahl) and (int(zahl.group(1)), int(zahl.group(2))) >= (8, 1)
+
+
 def lesen():
 	wahl = dict(VORGABE)
 	try:
@@ -55,6 +91,8 @@ def lesen():
 				wahl[k] = v
 	except (OSError, ValueError):
 		pass
+	if not darf_1440():
+		wahl["resolution"] = "1080"
 	return wahl
 
 
@@ -270,8 +308,41 @@ def anwenden(z):
 	return wahl
 
 
+def zweite_farbe(z, farbe):
+	"""A colour with a second accent: in the infobars everything from the middle to the right takes it."""
+	zweite = (FARBEN[farbe] + (None,))[5]
+	if not zweite:
+		return
+	skin = open(z + "skin.xml", encoding="utf-8").read()
+	skin, n = re.subn(r'(<color name="lAccent" value="[^"]*" />)', r'\1\n\t\t<color name="lAccent2" value="#00%s" />' % zweite, skin, count=1)
+
+	def rechts(m):
+		ort = re.search(r'position="(\d+),', m.group(0))
+		return m.group(0).replace('"lAccent"', '"lAccent2"') if ort and int(ort.group(1)) >= 1500 else m.group(0)
+
+	# These themes set titles, clock and channel number in a poster face. Fonts of your own win: put them on the box as
+	# /etc/enigma2/lumen-fonts/title.ttf (titles, clock, numbers on pills) and text.ttf (everything else); they are not part of the skin.
+	eigene = ETC + "/lumen-fonts/"
+	if not os.path.exists(ETC + "/lumen-lab"):  # own faces are an optional extra behind a switch file; the themes keep the fonts of the skin
+		pass
+	elif os.path.exists(eigene + "title.ttf"):
+		skin = re.sub(r'filename="[^"]*" name="LTitle"', 'filename="%stitle.ttf" name="LTitle"' % eigene, skin)
+	elif os.path.exists(z + "fonts/passion_one.ttf"):
+		skin = skin.replace('fonts/sora.ttf" name="LTitle"', 'fonts/passion_one.ttf" name="LTitle"')
+	if os.path.exists(ETC + "/lumen-lab") and os.path.exists(eigene + "text.ttf"):
+		skin = re.sub(r'filename="[^"]*" name="(LText|LNumber)"', lambda m: 'filename="%stext.ttf" name="%s"' % (eigene, m.group(1)), skin)
+	for name in ("InfoBar", "SecondInfoBar"):
+		block = re.search(r'<screen name="%s"[ >].*?</screen>' % name, skin, re.S)
+		if block and n:
+			skin = skin[:block.start()] + re.sub(r"<(?:widget|eLabel)\b[^>]*>", rechts, block.group(0)) + skin[block.end():]
+	with open(z + "skin.xml.neu", "w", encoding="utf-8") as datei:
+		datei.write(skin)
+	os.replace(z + "skin.xml.neu", z + "skin.xml")
+
+
 def nachziehen(z, wahl):
 	"""After the build: the generated files get the colour too."""
+	zweite_farbe(z, wahl["colour"])
 	try:
 		import symbole
 		os.makedirs(z + "icons", exist_ok=True)
@@ -279,7 +350,7 @@ def nachziehen(z, wahl):
 		import flaeche
 		mass = flaeche.masse(open(z + "skin.xml", encoding="utf-8").read())
 		if mass:
-			print("Progress area images:", flaeche.schreiben(z + "fill/", mass[0], mass[1], mass[2], FARBEN[wahl["colour"]][0], mass[3], mass[4]))
+			print("Progress area images:", flaeche.schreiben(z + "fill/", mass[0], mass[1], mass[2], FARBEN[wahl["colour"]][0], mass[3], mass[4], (FARBEN[wahl["colour"]] + (None,))[5]))
 		import tastatur
 		tastatur.auswahl(z + "buttons/", FARBEN[wahl["colour"]][0], FARBEN[wahl["colour"]][1])
 	except ImportError:

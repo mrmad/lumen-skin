@@ -45,11 +45,12 @@ info() { sed -n "s/^$1=//p" "$INFO" 2>/dev/null | head -n 1 | tr -d "'\""; }
 main() {
 	[ "$(id -u)" = 0 ] || [ -n "$ROOT" ] || stop "please run as root on the receiver"
 	[ "$(info distro)" = openatv ] || stop "this skin is made for OpenATV only"
+	# 2560x1440 only on OpenATV 8.1 or newer and on receivers that offer it; everywhere else the skin is built in 1920x1080 (tools/optionen.py decides)
 	case "$(info imageversion)" in
-		8.1*) ;;
-		*) [ -n "$FORCE" ] || stop "built and tested for OpenATV 8.1, found $(info imageversion). To try it anyway: wget -qO- ... | FORCE=1 sh" ;;
+		8.[1-9]*|9.*|[1-9][0-9].*) [ "$(info wqhdskin)" = True ] || say "This receiver does not offer 2560x1440 skins: Lumen is built in 1920x1080." ;;
+		8.0*) say "Found OpenATV $(info imageversion). 2560x1440 needs OpenATV 8.1 or newer: Lumen is built in 1920x1080 here." ;;
+		*) stop "needs OpenATV 8.0 or newer, found $(info imageversion)" ;;
 	esac
-	[ "$(info wqhdskin)" = True ] || stop "this receiver does not offer 2560x1440 skins, and no other resolution is supported"
 	command -v python3 >/dev/null || stop "python3 is missing"
 
 	TMP="$(mktemp -d /tmp/lumen.XXXXXX)"

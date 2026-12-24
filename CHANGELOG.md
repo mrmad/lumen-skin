@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.0 (2026-12-24)
+
+### New
+
+- **1920x1080:** Lumen also runs in 1920x1080 now, and with that on OpenATV 8.0 and on receivers that offer no 2560x1440 skins. The installer and the IPK no longer stop there, the skin is built in the resolution the receiver can show. On OpenATV 8.1 with a receiver that offers 2560x1440 you choose it in the setup assistant and under "Resolution" in the settings. Tested on a Vu+ Uno 4K SE with OpenATV 8.0, reports from other boxes are welcome
+- Three infobars with the backdrop of the running programme: "Standard with backdrop", "Backdrop, clock on the left" and "Compact with backdrop". Titles that lie on the image still scroll
+- Seven more colours: Coral, Turquoise, Ice grey, Rosé and Lime, and with Lucia and Jason two that have a second accent colour. There the tinted progress area runs from pink into orange or turquoise, and the channel number takes the second colour
+- IPTV channels without a picon of their own show the picon of the satellite channel with the same name, in the infobars and in the channel list
+- Setup assistant: a page for the resolution, and preview pictures for the new infobars and colours
+
+### Changed
+
+- Menu symbols: restarting the interface, flashing online and the update source have symbols of their own instead of sharing one with their neighbours
+- Installer and IPK: OpenATV 8.0 is accepted, older images are refused with a clear message
+
+### Fixed
+
+- Menu entries whose symbol number fell on a control character of Enigma2 had no symbol
+
 ## 1.5.1 (2026-12-24)
 
 ### Changed

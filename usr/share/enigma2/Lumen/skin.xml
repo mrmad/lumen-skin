@@ -21,191 +21,191 @@
 	</fonts>
 	<!-- Menu symbols from lumen_icons.ttf, written by symbolschrift_bauen.py -->
 	<menus>
-		<menu key="AutomaticVolumeAdjustment" image="&#xE080;" />
-		<menu key="CPU Control" image="&#xE068;" />
-		<menu key="Chromium Plugin" image="&#xE086;" />
+		<menu key="AutomaticVolumeAdjustment" image="&#xE0A3;" />
+		<menu key="CPU Control" image="&#xE06B;" />
+		<menu key="Chromium Plugin" image="&#xE0A9;" />
 		<menu key="Dazn" image="&#xE010;" />
 		<menu key="Disney Plugin" image="&#xE010;" />
-		<menu key="FCCSetup" image="&#xE01D;" />
-		<menu key="Hardreset" image="&#xE055;" />
-		<menu key="IPTV Bouquet Maker" image="&#xE048;" />
-		<menu key="Inadyn_setup" image="&#xE036;" />
-		<menu key="Infopanel" image="&#xE083;" />
-		<menu key="LED_Giga" image="&#xE034;" />
+		<menu key="FCCSetup" image="&#xE01F;" />
+		<menu key="Hardreset" image="&#xE057;" />
+		<menu key="IPTV Bouquet Maker" image="&#xE04A;" />
+		<menu key="Inadyn_setup" image="&#xE038;" />
+		<menu key="Infopanel" image="&#xE0A6;" />
+		<menu key="LED_Giga" image="&#xE036;" />
 		<menu key="Netflix Plugin" image="&#xE010;" />
-		<menu key="OpenStore" image="&#xE061;" />
+		<menu key="OpenStore" image="&#xE064;" />
 		<menu key="PrimeVideo" image="&#xE010;" />
-		<menu key="RCU Select" image="&#xE053;" />
-		<menu key="SecParameterSettings" image="&#xE076;" />
-		<menu key="Stalker Plugin" image="&#xE048;" />
-		<menu key="VFD_INI" image="&#xE025;" />
-		<menu key="Weather_MSN" image="&#xE014;" />
-		<menu key="XCplugin" image="&#xE048;" />
-		<menu key="XStreamity" image="&#xE048;" />
-		<menu key="advanced_restore" image="&#xE02D;" />
+		<menu key="RCU Select" image="&#xE055;" />
+		<menu key="SecParameterSettings" image="&#xE079;" />
+		<menu key="Stalker Plugin" image="&#xE04A;" />
+		<menu key="VFD_INI" image="&#xE027;" />
+		<menu key="Weather_MSN" image="&#xE015;" />
+		<menu key="XCplugin" image="&#xE04A;" />
+		<menu key="XStreamity" image="&#xE04A;" />
+		<menu key="advanced_restore" image="&#xE02F;" />
 		<menu key="advanced_software" image="&#xE005;" />
-		<menu key="animation_setup" image="&#xE06C;" />
-		<menu key="atilehd_setup" image="&#xE035;" />
-		<menu key="audio_menu" image="&#xE066;" />
-		<menu key="audio_setup" image="&#xE080;" />
-		<menu key="auto_scan" image="&#xE03C;" />
-		<menu key="autobouquetsmakermaker" image="&#xE038;" />
-		<menu key="autocam_settings" image="&#xE031;" />
-		<menu key="autolanguage_setup" image="&#xE074;" />
-		<menu key="autores_setup" image="&#xE027;" />
-		<menu key="autotimer_setup" image="&#xE03B;" />
-		<menu key="av_setup" image="&#xE078;" />
-		<menu key="backup_additional" image="&#xE01A;" />
-		<menu key="backup_default" image="&#xE01A;" />
-		<menu key="backup_excluded" image="&#xE023;" />
-		<menu key="backup_image" image="&#xE018;" />
-		<menu key="backup_image_dbackup" image="&#xE018;" />
-		<menu key="backup_image_dflash" image="&#xE018;" />
-		<menu key="backup_location" image="&#xE026;" />
-		<menu key="backup_system" image="&#xE01A;" />
+		<menu key="animation_setup" image="&#xE06F;" />
+		<menu key="atilehd_setup" image="&#xE037;" />
+		<menu key="audio_menu" image="&#xE069;" />
+		<menu key="audio_setup" image="&#xE0A3;" />
+		<menu key="auto_scan" image="&#xE03E;" />
+		<menu key="autobouquetsmakermaker" image="&#xE03A;" />
+		<menu key="autocam_settings" image="&#xE033;" />
+		<menu key="autolanguage_setup" image="&#xE077;" />
+		<menu key="autores_setup" image="&#xE029;" />
+		<menu key="autotimer_setup" image="&#xE03D;" />
+		<menu key="av_setup" image="&#xE07B;" />
+		<menu key="backup_additional" image="&#xE01C;" />
+		<menu key="backup_default" image="&#xE01C;" />
+		<menu key="backup_excluded" image="&#xE025;" />
+		<menu key="backup_image" image="&#xE01A;" />
+		<menu key="backup_image_dbackup" image="&#xE01A;" />
+		<menu key="backup_image_dflash" image="&#xE01A;" />
+		<menu key="backup_location" image="&#xE028;" />
+		<menu key="backup_system" image="&#xE01C;" />
 		<menu key="benchmark_info_screen" image="&#xE00F;" />
-		<menu key="blindscan" image="&#xE022;" />
+		<menu key="blindscan" image="&#xE024;" />
 		<menu key="bluetooth_setup" image="&#xE002;" />
-		<menu key="build_info_screen" image="&#xE04C;" />
-		<menu key="buttonsetup_setup" image="&#xE054;" />
-		<menu key="cablescan" image="&#xE049;" />
-		<menu key="cam" image="&#xE060;" />
+		<menu key="build_info_screen" image="&#xE04E;" />
+		<menu key="buttonsetup_setup" image="&#xE056;" />
+		<menu key="cablescan" image="&#xE04B;" />
+		<menu key="cam" image="&#xE063;" />
 		<menu key="cardserver_settings" image="&#xE00E;" />
-		<menu key="cccam_info" image="&#xE031;" />
-		<menu key="channelselection_setup" image="&#xE037;" />
-		<menu key="chkroot_multiboot" image="&#xE057;" />
-		<menu key="ci_assign" image="&#xE062;" />
-		<menu key="ci_selection" image="&#xE062;" />
-		<menu key="ci_settings" image="&#xE062;" />
-		<menu key="ci_setup" image="&#xE062;" />
-		<menu key="commit_info_screen" image="&#xE015;" />
+		<menu key="cccam_info" image="&#xE033;" />
+		<menu key="channelselection_setup" image="&#xE039;" />
+		<menu key="chkroot_multiboot" image="&#xE05A;" />
+		<menu key="ci_assign" image="&#xE065;" />
+		<menu key="ci_selection" image="&#xE065;" />
+		<menu key="ci_settings" image="&#xE065;" />
+		<menu key="ci_setup" image="&#xE065;" />
+		<menu key="commit_info_screen" image="&#xE016;" />
 		<menu key="crontimer_edit" image="&#xE00C;" />
-		<menu key="dab_scan" image="&#xE04F;" />
-		<menu key="dab_usb_setup" image="&#xE050;" />
+		<menu key="dab_scan" image="&#xE051;" />
+		<menu key="dab_usb_setup" image="&#xE052;" />
 		<menu key="datetime_setup" image="&#xE012;" />
 		<menu key="debug_info_screen" image="&#xE007;" />
-		<menu key="deep_standby" image="&#xE03F;" />
-		<menu key="default" image="&#xE025;" />
-		<menu key="deleteepgcache" image="&#xE075;" />
-		<menu key="device_manager" image="&#xE05B;" />
-		<menu key="device_screen" image="&#xE019;" />
-		<menu key="device_setup" image="&#xE081;" />
-		<menu key="display" image="&#xE03E;" />
-		<menu key="display_setup" image="&#xE03E;" />
-		<menu key="distribution_info_screen" image="&#xE030;" />
+		<menu key="deep_standby" image="&#xE041;" />
+		<menu key="default" image="&#xE027;" />
+		<menu key="deleteepgcache" image="&#xE078;" />
+		<menu key="device_manager" image="&#xE05E;" />
+		<menu key="device_screen" image="&#xE01B;" />
+		<menu key="device_setup" image="&#xE0A4;" />
+		<menu key="display" image="&#xE040;" />
+		<menu key="display_setup" image="&#xE040;" />
+		<menu key="distribution_info_screen" image="&#xE032;" />
 		<menu key="dmbluetooth_setup" image="&#xE002;" />
-		<menu key="dmc_mainmenu" image="&#xE07C;" />
-		<menu key="dns_setup" image="&#xE058;" />
-		<menu key="dreamplex" image="&#xE07C;" />
-		<menu key="dual_mode" image="&#xE073;" />
-		<menu key="dvd_player" image="&#xE07F;" />
-		<menu key="dvdplayer_setup" image="&#xE07F;" />
-		<menu key="e2mdb" image="&#xE018;" />
-		<menu key="emc" image="&#xE07C;" />
+		<menu key="dmc_mainmenu" image="&#xE07F;" />
+		<menu key="dns_setup" image="&#xE05B;" />
+		<menu key="dreamplex" image="&#xE07F;" />
+		<menu key="dual_mode" image="&#xE076;" />
+		<menu key="dvd_player" image="&#xE0A2;" />
+		<menu key="dvdplayer_setup" image="&#xE0A2;" />
+		<menu key="e2mdb" image="&#xE01A;" />
+		<menu key="emc" image="&#xE07F;" />
 		<menu key="epg" image="&#xE008;" />
 		<menu key="epg_setup" image="&#xE008;" />
-		<menu key="epgimporter" image="&#xE02F;" />
-		<menu key="epgloadsave_menu" image="&#xE01A;" />
-		<menu key="epgrefresh" image="&#xE051;" />
-		<menu key="extended" image="&#xE033;" />
-		<menu key="factory_reset" image="&#xE056;" />
-		<menu key="fallbacktuner_settings" image="&#xE059;" />
-		<menu key="fansetup_config" image="&#xE085;" />
+		<menu key="epgimporter" image="&#xE031;" />
+		<menu key="epgloadsave_menu" image="&#xE01C;" />
+		<menu key="epgrefresh" image="&#xE053;" />
+		<menu key="extended" image="&#xE035;" />
+		<menu key="factory_reset" image="&#xE058;" />
+		<menu key="fallbacktuner_settings" image="&#xE05C;" />
+		<menu key="fansetup_config" image="&#xE0A8;" />
 		<menu key="fastscan" image="&#xE003;" />
-		<menu key="filecommand" image="&#xE01C;" />
-		<menu key="flash_expander" image="&#xE05A;" />
-		<menu key="flash_online" image="&#xE013;" />
-		<menu key="geolocation_info_screen" image="&#xE03D;" />
-		<menu key="googlemaps" image="&#xE03D;" />
-		<menu key="harddisk" image="&#xE06A;" />
-		<menu key="harddisk_check" image="&#xE02B;" />
-		<menu key="harddisk_convert" image="&#xE052;" />
-		<menu key="harddisk_init" image="&#xE021;" />
-		<menu key="harddisk_setup" image="&#xE06A;" />
-		<menu key="hdmicec" image="&#xE065;" />
-		<menu key="hdmirecord_setup" image="&#xE07D;" />
-		<menu key="images_info_screen" image="&#xE028;" />
-		<menu key="information" image="&#xE030;" />
-		<menu key="input_device_setup" image="&#xE041;" />
-		<menu key="install_local" image="&#xE01E;" />
-		<menu key="ipbox_client_Start" image="&#xE019;" />
-		<menu key="iptv_config" image="&#xE048;" />
-		<menu key="iptv_main" image="&#xE048;" />
-		<menu key="kexec_multiboot" image="&#xE057;" />
-		<menu key="keyboard" image="&#xE032;" />
-		<menu key="keymap" image="&#xE032;" />
-		<menu key="lcd4linux" image="&#xE04B;" />
-		<menu key="lcd_skin_setup" image="&#xE044;" />
-		<menu key="ledManager" image="&#xE034;" />
-		<menu key="led_setup" image="&#xE034;" />
-		<menu key="loadepgcache" image="&#xE079;" />
-		<menu key="locale_setup" image="&#xE020;" />
-		<menu key="logs_setup" image="&#xE01B;" />
-		<menu key="lumen_temp" image="&#xE071;" />
-		<menu key="mainmenu" image="&#xE082;" />
-		<menu key="maintenance_mode" image="&#xE063;" />
-		<menu key="manage_extensions" image="&#xE084;" />
-		<menu key="manage_plugins" image="&#xE084;" />
-		<menu key="manual_scan" image="&#xE070;" />
-		<menu key="media_player" image="&#xE047;" />
-		<menu key="memory_info_screen" image="&#xE06A;" />
-		<menu key="minidlna_setup" image="&#xE05F;" />
-		<menu key="mount_manager" image="&#xE05B;" />
-		<menu key="mount_setup" image="&#xE05B;" />
+		<menu key="filecommand" image="&#xE01E;" />
+		<menu key="flash_expander" image="&#xE05D;" />
+		<menu key="flash_online" image="&#xE019;" />
+		<menu key="geolocation_info_screen" image="&#xE03F;" />
+		<menu key="googlemaps" image="&#xE03F;" />
+		<menu key="harddisk" image="&#xE06D;" />
+		<menu key="harddisk_check" image="&#xE02D;" />
+		<menu key="harddisk_convert" image="&#xE054;" />
+		<menu key="harddisk_init" image="&#xE023;" />
+		<menu key="harddisk_setup" image="&#xE06D;" />
+		<menu key="hdmicec" image="&#xE068;" />
+		<menu key="hdmirecord_setup" image="&#xE0A0;" />
+		<menu key="images_info_screen" image="&#xE02A;" />
+		<menu key="information" image="&#xE032;" />
+		<menu key="input_device_setup" image="&#xE043;" />
+		<menu key="install_local" image="&#xE020;" />
+		<menu key="ipbox_client_Start" image="&#xE01B;" />
+		<menu key="iptv_config" image="&#xE04A;" />
+		<menu key="iptv_main" image="&#xE04A;" />
+		<menu key="kexec_multiboot" image="&#xE05A;" />
+		<menu key="keyboard" image="&#xE034;" />
+		<menu key="keymap" image="&#xE034;" />
+		<menu key="lcd4linux" image="&#xE04D;" />
+		<menu key="lcd_skin_setup" image="&#xE046;" />
+		<menu key="ledManager" image="&#xE036;" />
+		<menu key="led_setup" image="&#xE036;" />
+		<menu key="loadepgcache" image="&#xE07C;" />
+		<menu key="locale_setup" image="&#xE022;" />
+		<menu key="logs_setup" image="&#xE01D;" />
+		<menu key="lumen_temp" image="&#xE074;" />
+		<menu key="mainmenu" image="&#xE0A5;" />
+		<menu key="maintenance_mode" image="&#xE066;" />
+		<menu key="manage_extensions" image="&#xE0A7;" />
+		<menu key="manage_plugins" image="&#xE0A7;" />
+		<menu key="manual_scan" image="&#xE073;" />
+		<menu key="media_player" image="&#xE049;" />
+		<menu key="memory_info_screen" image="&#xE06D;" />
+		<menu key="minidlna_setup" image="&#xE062;" />
+		<menu key="mount_manager" image="&#xE05E;" />
+		<menu key="mount_setup" image="&#xE05E;" />
 		<menu key="movie_selection" image="&#xE011;" />
 		<menu key="moviebrowser" image="&#xE011;" />
 		<menu key="multi_quick" image="&#xE003;" />
-		<menu key="multiboot" image="&#xE057;" />
-		<menu key="multiboot_info_screen" image="&#xE030;" />
-		<menu key="netmounts_browser" image="&#xE05F;" />
-		<menu key="netmounts_manager" image="&#xE05F;" />
-		<menu key="netmounts_setup" image="&#xE05F;" />
-		<menu key="netnfs_setup" image="&#xE026;" />
-		<menu key="netsamba_setup" image="&#xE026;" />
-		<menu key="netushare_setup" image="&#xE05F;" />
-		<menu key="network" image="&#xE029;" />
-		<menu key="network_info_screen" image="&#xE029;" />
-		<menu key="networkservices_setup" image="&#xE05F;" />
-		<menu key="numzapext_setup" image="&#xE02A;" />
-		<menu key="openwebif" image="&#xE086;" />
-		<menu key="oscam_info" image="&#xE031;" />
-		<menu key="osd_menu" image="&#xE043;" />
-		<menu key="osdsetup" image="&#xE043;" />
+		<menu key="multiboot" image="&#xE05A;" />
+		<menu key="multiboot_info_screen" image="&#xE032;" />
+		<menu key="netmounts_browser" image="&#xE062;" />
+		<menu key="netmounts_manager" image="&#xE062;" />
+		<menu key="netmounts_setup" image="&#xE062;" />
+		<menu key="netnfs_setup" image="&#xE028;" />
+		<menu key="netsamba_setup" image="&#xE028;" />
+		<menu key="netushare_setup" image="&#xE062;" />
+		<menu key="network" image="&#xE02B;" />
+		<menu key="network_info_screen" image="&#xE02B;" />
+		<menu key="networkservices_setup" image="&#xE062;" />
+		<menu key="numzapext_setup" image="&#xE02C;" />
+		<menu key="openwebif" image="&#xE0A9;" />
+		<menu key="oscam_info" image="&#xE033;" />
+		<menu key="osd_menu" image="&#xE045;" />
+		<menu key="osdsetup" image="&#xE045;" />
 		<menu key="package_manager" image="&#xE005;" />
-		<menu key="parental_setup" image="&#xE039;" />
-		<menu key="password_setup" image="&#xE03A;" />
+		<menu key="parental_setup" image="&#xE03B;" />
+		<menu key="password_setup" image="&#xE03C;" />
 		<menu key="permanent_clock" image="&#xE012;" />
-		<menu key="picon_setup" image="&#xE028;" />
-		<menu key="picture_info_screen" image="&#xE028;" />
-		<menu key="pip_setup" image="&#xE045;" />
-		<menu key="play_cd" image="&#xE07E;" />
-		<menu key="playback_setup" image="&#xE046;" />
-		<menu key="plugin_selection" image="&#xE084;" />
-		<menu key="positioner_setup" image="&#xE017;" />
-		<menu key="powertimer_edit" image="&#xE02E;" />
-		<menu key="pvmc_mainmenu" image="&#xE07C;" />
-		<menu key="rec" image="&#xE07D;" />
-		<menu key="receiver_info_screen" image="&#xE05C;" />
-		<menu key="recording_setup" image="&#xE07D;" />
-		<menu key="remote_setup" image="&#xE053;" />
-		<menu key="remotecode" image="&#xE053;" />
-		<menu key="remotecontrolcode" image="&#xE053;" />
+		<menu key="picon_setup" image="&#xE02A;" />
+		<menu key="picture_info_screen" image="&#xE02A;" />
+		<menu key="pip_setup" image="&#xE047;" />
+		<menu key="play_cd" image="&#xE0A1;" />
+		<menu key="playback_setup" image="&#xE048;" />
+		<menu key="plugin_selection" image="&#xE0A7;" />
+		<menu key="positioner_setup" image="&#xE018;" />
+		<menu key="powertimer_edit" image="&#xE030;" />
+		<menu key="pvmc_mainmenu" image="&#xE07F;" />
+		<menu key="rec" image="&#xE0A0;" />
+		<menu key="receiver_info_screen" image="&#xE05F;" />
+		<menu key="recording_setup" image="&#xE0A0;" />
+		<menu key="remote_setup" image="&#xE055;" />
+		<menu key="remotecode" image="&#xE055;" />
+		<menu key="remotecontrolcode" image="&#xE055;" />
 		<menu key="remotetimer" image="&#xE000;" />
-		<menu key="restart" image="&#xE055;" />
-		<menu key="restart_enigma" image="&#xE055;" />
-		<menu key="restore_system" image="&#xE02D;" />
-		<menu key="rfmod_setup" image="&#xE067;" />
-		<menu key="run_kodi" image="&#xE046;" />
-		<menu key="sat_ip_client" image="&#xE081;" />
-		<menu key="satellite_equipment_setup" image="&#xE059;" />
-		<menu key="satfinder" image="&#xE04E;" />
-		<menu key="saveepgcache" image="&#xE01A;" />
-		<menu key="scan" image="&#xE059;" />
-		<menu key="scart_switch" image="&#xE065;" />
-		<menu key="script_manager" image="&#xE015;" />
-		<menu key="service_info_screen" image="&#xE078;" />
-		<menu key="serviceapp_setup" image="&#xE05E;" />
-		<menu key="setup" image="&#xE05D;" />
+		<menu key="restart" image="&#xE057;" />
+		<menu key="restart_enigma" image="&#xE059;" />
+		<menu key="restore_system" image="&#xE02F;" />
+		<menu key="rfmod_setup" image="&#xE06A;" />
+		<menu key="run_kodi" image="&#xE048;" />
+		<menu key="sat_ip_client" image="&#xE0A4;" />
+		<menu key="satellite_equipment_setup" image="&#xE05C;" />
+		<menu key="satfinder" image="&#xE050;" />
+		<menu key="saveepgcache" image="&#xE01C;" />
+		<menu key="scan" image="&#xE05C;" />
+		<menu key="scart_switch" image="&#xE068;" />
+		<menu key="script_manager" image="&#xE016;" />
+		<menu key="service_info_screen" image="&#xE07B;" />
+		<menu key="serviceapp_setup" image="&#xE061;" />
+		<menu key="setup" image="&#xE060;" />
 		<menu key="setup_epgenhanced" image="&#xE00B;" />
 		<menu key="setup_epggraphical" image="&#xE00A;" />
 		<menu key="setup_epginfobar" image="&#xE009;" />
@@ -213,60 +213,60 @@
 		<menu key="setup_epgmulti" image="&#xE00D;" />
 		<menu key="setup_epgvertical" image="&#xE00D;" />
 		<menu key="setup_osd3d" image="&#xE006;" />
-		<menu key="shutdown" image="&#xE04A;" />
-		<menu key="skin_setup" image="&#xE042;" />
-		<menu key="sleep" image="&#xE040;" />
-		<menu key="softcam_settings" image="&#xE031;" />
-		<menu key="softcsa_settings" image="&#xE031;" />
+		<menu key="shutdown" image="&#xE04C;" />
+		<menu key="skin_setup" image="&#xE044;" />
+		<menu key="sleep" image="&#xE042;" />
+		<menu key="softcam_settings" image="&#xE033;" />
+		<menu key="softcsa_settings" image="&#xE033;" />
 		<menu key="software_manager" image="&#xE005;" />
-		<menu key="software_restore" image="&#xE02D;" />
+		<menu key="software_restore" image="&#xE02F;" />
 		<menu key="software_update" image="&#xE013;" />
-		<menu key="specialfeatures_menu" image="&#xE06B;" />
-		<menu key="standby" image="&#xE04A;" />
-		<menu key="start_kodi" image="&#xE046;" />
-		<menu key="startimport" image="&#xE01F;" />
-		<menu key="startsetup" image="&#xE024;" />
-		<menu key="storage_info_screen" image="&#xE069;" />
-		<menu key="streamconvert" image="&#xE06E;" />
-		<menu key="streaming_info_screen" image="&#xE06E;" />
-		<menu key="streamrelay_settings" image="&#xE06E;" />
-		<menu key="subtitle_selection" image="&#xE06F;" />
-		<menu key="subtitle_setup" image="&#xE06F;" />
-		<menu key="sundtek_control_enter" image="&#xE07A;" />
-		<menu key="support" image="&#xE04D;" />
-		<menu key="supportchannel_YTChannel" image="&#xE04D;" />
-		<menu key="swap_manager" image="&#xE072;" />
-		<menu key="system" image="&#xE077;" />
-		<menu key="system_info_screen" image="&#xE030;" />
-		<menu key="tempfancontrol" image="&#xE071;" />
-		<menu key="time_setup" image="&#xE025;" />
+		<menu key="specialfeatures_menu" image="&#xE06E;" />
+		<menu key="standby" image="&#xE04C;" />
+		<menu key="start_kodi" image="&#xE048;" />
+		<menu key="startimport" image="&#xE021;" />
+		<menu key="startsetup" image="&#xE026;" />
+		<menu key="storage_info_screen" image="&#xE06C;" />
+		<menu key="streamconvert" image="&#xE071;" />
+		<menu key="streaming_info_screen" image="&#xE071;" />
+		<menu key="streamrelay_settings" image="&#xE071;" />
+		<menu key="subtitle_selection" image="&#xE072;" />
+		<menu key="subtitle_setup" image="&#xE072;" />
+		<menu key="sundtek_control_enter" image="&#xE07D;" />
+		<menu key="support" image="&#xE04F;" />
+		<menu key="supportchannel_YTChannel" image="&#xE04F;" />
+		<menu key="swap_manager" image="&#xE075;" />
+		<menu key="system" image="&#xE07A;" />
+		<menu key="system_info_screen" image="&#xE032;" />
+		<menu key="tempfancontrol" image="&#xE074;" />
+		<menu key="time_setup" image="&#xE027;" />
 		<menu key="timer_edit" image="&#xE001;" />
 		<menu key="timermenu" image="&#xE000;" />
-		<menu key="timshift_setup" image="&#xE02C;" />
-		<menu key="translation_info_screen" image="&#xE074;" />
-		<menu key="tuner_basic_settings" image="&#xE059;" />
-		<menu key="tuner_info_screen" image="&#xE059;" />
-		<menu key="tuner_screen" image="&#xE059;" />
-		<menu key="tuner_setup" image="&#xE059;" />
-		<menu key="upgrade_settings" image="&#xE05E;" />
-		<menu key="upgrade_source" image="&#xE013;" />
-		<menu key="usage_setup" image="&#xE05E;" />
-		<menu key="user_interface" image="&#xE064;" />
+		<menu key="timshift_setup" image="&#xE02E;" />
+		<menu key="translation_info_screen" image="&#xE077;" />
+		<menu key="tuner_basic_settings" image="&#xE05C;" />
+		<menu key="tuner_info_screen" image="&#xE05C;" />
+		<menu key="tuner_screen" image="&#xE05C;" />
+		<menu key="tuner_setup" image="&#xE05C;" />
+		<menu key="upgrade_settings" image="&#xE061;" />
+		<menu key="upgrade_source" image="&#xE014;" />
+		<menu key="usage_setup" image="&#xE061;" />
+		<menu key="user_interface" image="&#xE067;" />
 		<menu key="user_manual" image="&#xE004;" />
-		<menu key="vfd_ew" image="&#xE025;" />
-		<menu key="video_clipping" image="&#xE025;" />
-		<menu key="video_finetune" image="&#xE016;" />
-		<menu key="video_menu" image="&#xE078;" />
-		<menu key="video_setup" image="&#xE03E;" />
-		<menu key="videoenhancement_setup" image="&#xE016;" />
-		<menu key="vmc_init_setup" image="&#xE07C;" />
-		<menu key="vmc_init_startvmc" image="&#xE07C;" />
-		<menu key="volume_adjust" image="&#xE080;" />
-		<menu key="vps" image="&#xE06D;" />
-		<menu key="webradioFS" image="&#xE04F;" />
-		<menu key="wol_standby" image="&#xE04A;" />
-		<menu key="youtubetv" image="&#xE07B;" />
-		<menu key="zerotier_setup" image="&#xE036;" />
+		<menu key="vfd_ew" image="&#xE027;" />
+		<menu key="video_clipping" image="&#xE027;" />
+		<menu key="video_finetune" image="&#xE017;" />
+		<menu key="video_menu" image="&#xE07B;" />
+		<menu key="video_setup" image="&#xE040;" />
+		<menu key="videoenhancement_setup" image="&#xE017;" />
+		<menu key="vmc_init_setup" image="&#xE07F;" />
+		<menu key="vmc_init_startvmc" image="&#xE07F;" />
+		<menu key="volume_adjust" image="&#xE0A3;" />
+		<menu key="vps" image="&#xE070;" />
+		<menu key="webradioFS" image="&#xE051;" />
+		<menu key="wol_standby" image="&#xE04C;" />
+		<menu key="youtubetv" image="&#xE07E;" />
+		<menu key="zerotier_setup" image="&#xE038;" />
 	</menus>
 	<parameters>
 		<!-- Multi EPG: channel, time, remaining, gap. MetrixHD has 320 for the channel, too narrow for "Sky Cinema Premiere" -->

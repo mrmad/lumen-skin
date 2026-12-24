@@ -2,15 +2,15 @@
 
 [English](../README.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · **Español** · [Français](README.fr.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-En muchos skins la lista de canales es una tabla de mal humor. En Lumen ves logos, tiempo restante y el póster del programa, y al lado lo que hay esta noche. Un skin cálido y oscuro para receptores OpenATV en 2560x1440, hecho poco a poco hasta que me gustó.
+En muchos skins la lista de canales es una tabla de mal humor. En Lumen ves logos, tiempo restante y el póster del programa, y al lado lo que hay esta noche. Un skin cálido y oscuro para receptores OpenATV en 2560x1440 o 1920x1080, hecho poco a poco hasta que me gustó.
 
 ![Lumen](images/cover.jpg)
 
 ## Importante
 
-- Hecho solo para **OpenATV 8.1** y **2560x1440**. Desarrollado en un Vu+ Uno 4K SE y, desde la 1.5, probado también en una Dreambox One. Los informes de otros receptores están en [Receptores confirmados](#receptores-confirmados).
+- Hecho para **OpenATV 8.1** en **2560x1440**. Desde la 2.0 Lumen funciona también en **1920x1080**, y con ello en OpenATV 8.0 y en receptores que no ofrecen skins en 2560x1440. El instalador elige lo que el receptor puede mostrar. Desarrollado en un Vu+ Uno 4K SE y, desde la 1.5, probado también en una Dreambox One. Los informes de otros receptores están en [Receptores confirmados](#receptores-confirmados).
 - No probado en otras imágenes. MetrixHD, en el que se basa este skin, solo puede usarse con OpenATV.
-- Las resoluciones inferiores (1280x720, 1920x1080) no son compatibles ni se han probado. No habrá una versión para ellas.
+- 1920x1080 es una novedad de la 2.0 y hasta ahora se ha probado en un solo receptor, un Vu+ Uno 4K SE con OpenATV 8.0. 1280x720 no es compatible.
 - Durante el desarrollo OpenATV 8.1 aún era beta. Haz antes una copia de tus ajustes.
 
 ## Receptores confirmados
@@ -19,7 +19,8 @@ Receptores en los que está confirmado que Lumen funciona. Todo lo demás no est
 
 | Receptor | Imagen | Lumen | Confirmado por |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.5.1 | mi propio receptor, en uso diario |
+| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 2.0 | mi propio receptor, en uso diario |
+| Vu+ Uno 4K SE | OpenATV 8.0 | 2.0, 1920x1080 | mi propio receptor, segunda imagen |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | informe de un usuario en el hilo del foro |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | informe de un usuario en el hilo del foro |
 | Dreambox One | OpenATV 8.1.0 beta, compilación del 18 de diciembre de 2026 | 1.2 | informe de un usuario en el hilo del foro |
@@ -40,7 +41,7 @@ Receptores en los que está confirmado que Lumen funciona. Todo lo demás no est
 - Vistas con imagen de fondo: la imagen del programa detrás de la segunda barra de info, de los detalles del programa y del EPG de un canal.
 - Imágenes también para magacines, informativos y programas de entretenimiento que las bases de datos de cine no conocen, tomadas directamente de las cadenas de tu país.
 - Si quieres, las imágenes de las próximas doce horas se cargan por adelantado y ya están ahí al desplazarte.
-- Un pequeño menú de ajustes: cuatro colores, intensidad del cristal y algunas vistas. Pocas opciones, a propósito. Mil opciones no hacen mejor una skin, solo más llena.
+- Un pequeño menú de ajustes: once colores, intensidad del cristal, la resolución y algunas vistas. Pocas opciones, a propósito. Mil opciones no hacen mejor una skin, solo más llena.
 
 ## Pantallas
 
@@ -50,7 +51,7 @@ Todas las capturas salen directamente de mi Vu+ Uno 4K SE. Solo los datos VPN es
 
 ![Infobar](images/infobar-numbered.jpg)
 
-1. Logo y número del canal. Un canal sin logo muestra aquí su nombre
+1. Logo y número del canal. Un canal sin logo muestra aquí su nombre. Un canal IPTV sin logo propio toma el del canal de satélite con el mismo nombre
 2. Programa actual con inicio, fin y tiempo restante. El progreso es el área teñida del fondo (un ajuste; la otra opción es una barra fina)
 3. Programa siguiente
 4. Recepción: en abierto o codificado, resolución (HD, FHD, UHD), sonido
@@ -115,6 +116,13 @@ Novedad de la 1.5, se elige en los ajustes de Lumen: la imagen del programa qued
 | ![Segunda barra de info](images/second-infobar-backdrop.jpg)<br>Segunda barra de info | ![Detalles del programa](images/programme-details-backdrop.jpg)<br>Detalles del programa |
 | ![EPG de un canal](images/epg-backdrop.jpg)<br>EPG de un canal | ![Barra de info compacta](images/infobar-compact.jpg)<br>Barra de info compacta |
 
+Desde la 2.0 también la barra de info tiene tres vistas con imagen de fondo. Los títulos que quedan sobre la imagen siguen desplazándose.
+
+| | |
+|---|---|
+| ![Estándar con fondo](images/infobar-backdrop.jpg)<br>Estándar con fondo | ![Fondo, reloj a la izquierda](images/infobar-backdrop-clock-left.jpg)<br>Fondo, reloj a la izquierda |
+| ![Compacta con fondo](images/infobar-backdrop-compact.jpg)<br>Compacta con fondo | |
+
 ### Menús
 
 El menú principal muestra el tiempo de hoy y de los tres días siguientes, y al lado el programa en emisión con su póster. Ajustes, temporizadores, menús contextuales y el menú rápido del botón azul tienen el mismo aspecto, así que nunca vuelves al viejo gris.
@@ -154,7 +162,7 @@ El script comprueba la imagen y la resolución e instala los paquetes que faltan
 En la [página de versiones](https://github.com/mrmad/lumen-skin/releases) hay también un archivo IPK. Cópialo en `/tmp` en el receptor y ejecuta:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.5_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.0_all.ipk
 ```
 
 El IPK construye el skin, pero no reinicia nada ni cambia de skin. Después elige Lumen en la selección de skins y pon «Channel Selection Screen» en «List and event details» y «Channel Selection List» en «Picture list with remaining time». Para quitarlo, elige antes otro skin y ejecuta `opkg remove enigma2-plugin-skins-lumen`.
@@ -165,9 +173,10 @@ En **Extensiones › Lumen** puedes elegir:
 
 | Ajuste | Opciones |
 |---|---|
-| Color | Ámbar, Azul, Menta, Violeta |
+| Color | Ámbar, Azul, Menta, Violeta, Coral, Turquesa, Gris hielo, Rosa, Lima, Lucia, Jason; Lucia y Jason tienen un segundo color de acento |
+| Resolución | 2560x1440, como dibujado · 1920x1080, reducido (2560x1440 solo desde OpenATV 8.1 y en receptores que la ofrecen) |
 | Cristal | Ligero · Medio · Opaco (cuánta imagen se ve a través de las barras) |
-| Barra de info | Estándar · Compacta, una barra · Con póster y texto |
+| Barra de info | Estándar · Compacta, una barra · Con póster y texto · Estándar con fondo · Fondo, reloj a la izquierda · Compacta con fondo |
 | Progreso en la barra | Barra fina · Área teñida · Área y barra |
 | Segunda barra de info | Estándar · Con pósteres · Con imagen de fondo |
 | Detalles del programa | Estándar · Solo texto · Con imagen de fondo |
@@ -196,7 +205,7 @@ Para un programa que aún no ha empezado, OK ofrece tres cosas: cambiar ahora, r
 
 ![Asistente de configuración](images/assistant.jpg)
 
-![Los cuatro colores](images/colours.jpg)
+![Los colores](images/colours.jpg)
 
 Sin ajustes: la lista de grabaciones muestra imagen de escena, póster y detalles, la EPG gráfica tiene un póster junto a la descripción, la radio muestra un reloj grande con el tiempo y la emisora, y la infobar muestra la temperatura del receptor si tiene sensor. Bajo el nombre del canal aparece la posición del satélite, o IPTV en un stream.
 

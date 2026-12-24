@@ -1,7 +1,7 @@
 # Third-party work
 
 **MetrixHD** by iMaxxx, optimized for openATV and continued by the openATV Team. No MetrixHD file is part of this repository.
-During installation the MetrixHD files already present on the receiver are read, converted to 2560x1440, recoloured and stored
+During installation the MetrixHD files already present on the receiver are read, converted to the resolution of the skin, recoloured and stored
 in `/usr/share/enigma2/Lumen`. The installed result is therefore a modification of MetrixHD and its terms apply to it:
 keep the licence note and the original author, and do not use it with images of other teams. The installer enforces OpenATV.
 

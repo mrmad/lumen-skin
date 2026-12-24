@@ -1,7 +1,7 @@
 # Channel name in the place of the logo, only for a channel without a picon (see tools/extras.py, lumen-biglogo)
 from enigma import eLabel
 
-from Components.Renderer.Picon import getPiconName
+from Components.Renderer.LumenPicon import logo
 from Components.Renderer.Renderer import Renderer
 from ServiceReference import ServiceReference
 
@@ -15,7 +15,7 @@ class LumenNoPicon(Renderer):
 		text = ""
 		try:
 			ref = self.source.text if what[0] in (1, 3) else ""
-			if ref and not getPiconName(ref):
+			if ref and not logo(ref):
 				text = ServiceReference(ref).getServiceName().replace("\x86", "").replace("\x87", "")
 		except Exception as fehler:
 			print("[LumenNoPicon]", fehler)

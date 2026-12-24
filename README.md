@@ -2,15 +2,15 @@
 
 **English** · [Deutsch](docs/README.de.md) · [Italiano](docs/README.it.md) · [Español](docs/README.es.md) · [Français](docs/README.fr.md) · [Русский](docs/README.ru.md) · [العربية](docs/README.ar.md)
 
-In many skins the channel list is a spreadsheet in a bad mood. In Lumen it shows logos, time left and the poster, and tells you what is on tonight. A warm, dark skin for OpenATV receivers in 2560x1440, built bit by bit until I liked it.
+In many skins the channel list is a spreadsheet in a bad mood. In Lumen it shows logos, time left and the poster, and tells you what is on tonight. A warm, dark skin for OpenATV receivers in 2560x1440 or 1920x1080, built bit by bit until I liked it.
 
 ![Lumen](docs/images/cover.jpg)
 
 ## Important
 
-- Built for **OpenATV 8.1** and **2560x1440** only. Developed on a Vu+ Uno 4K SE and, since 1.5, also tested on a Dreambox One. Reports from other boxes are listed under [Confirmed receivers](#confirmed-receivers).
+- Built for **OpenATV 8.1** in **2560x1440**. Since 2.0 Lumen also runs in **1920x1080**, and with that on OpenATV 8.0 and on receivers that offer no 2560x1440 skins. The installer picks what the receiver can show. Developed on a Vu+ Uno 4K SE and, since 1.5, also tested on a Dreambox One. Reports from other boxes are listed under [Confirmed receivers](#confirmed-receivers).
 - Not tested on any other image. MetrixHD, which this skin builds on, may only be used with OpenATV.
-- Lower resolutions (1280x720, 1920x1080) are neither supported nor tested. There will be no version for them.
+- 1920x1080 is new in 2.0 and so far tested on one box, a Vu+ Uno 4K SE with OpenATV 8.0. 1280x720 is not supported.
 - OpenATV 8.1 was still a beta when this was made. Make a backup of your settings first.
 
 ## Confirmed receivers
@@ -19,7 +19,8 @@ Receivers on which Lumen is confirmed to run. Everything else is untested, not r
 
 | Receiver | Image | Lumen | Confirmed by |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.5.1 | my own box, used daily |
+| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 2.0 | my own box, used daily |
+| Vu+ Uno 4K SE | OpenATV 8.0 | 2.0, 1920x1080 | my own box, second image |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | user report in the forum thread |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | user report in the forum thread |
 | Dreambox One | OpenATV 8.1.0 beta, build of 18 December 2026 | 1.2 | user report in the forum thread |
@@ -40,7 +41,7 @@ Running it on another box? Post the receiver, the image build and the Lumen vers
 - Views with backdrop: the image of the programme behind the second infobar, the programme details and the EPG of one channel.
 - Pictures also for magazines, news and shows the film databases do not know, taken from the broadcasters of your country.
 - On request the pictures for the next twelve hours are loaded ahead, so they are there when you scroll.
-- A small settings menu: four colours, glass strength and a few views. Few options on purpose. A thousand of them do not make a skin better, only fuller.
+- A small settings menu: eleven colours, glass strength, the resolution and a few views. Few options on purpose. A thousand of them do not make a skin better, only fuller.
 
 ## Screens
 
@@ -50,7 +51,7 @@ All screenshots come straight from my Vu+ Uno 4K SE. Only the VPN data is blacke
 
 ![Infobar](docs/images/infobar-numbered.jpg)
 
-1. Channel logo and number. A channel without a logo shows its name here
+1. Channel logo and number. A channel without a logo shows its name here. An IPTV channel without its own logo borrows the one of the satellite channel with the same name
 2. Current programme with start, end and time left. The progress is the tinted area behind it (a setting; a thin bar is the other choice)
 3. Next programme
 4. Reception: free or encrypted, resolution (HD, FHD, UHD), sound
@@ -115,6 +116,13 @@ New in 1.5 and chosen in the Lumen settings: the image of the programme lies beh
 | ![Second infobar](docs/images/second-infobar-backdrop.jpg)<br>Second infobar | ![Programme details](docs/images/programme-details-backdrop.jpg)<br>Programme details |
 | ![EPG of one channel](docs/images/epg-backdrop.jpg)<br>EPG of one channel | ![Compact infobar](docs/images/infobar-compact.jpg)<br>Compact infobar |
 
+Since 2.0 the infobar has three views with the backdrop too. Titles that lie on the image still scroll.
+
+| | |
+|---|---|
+| ![Standard with backdrop](docs/images/infobar-backdrop.jpg)<br>Standard with backdrop | ![Backdrop, clock on the left](docs/images/infobar-backdrop-clock-left.jpg)<br>Backdrop, clock on the left |
+| ![Compact with backdrop](docs/images/infobar-backdrop-compact.jpg)<br>Compact with backdrop | |
+
 ### Menus
 
 The main menu shows the weather for today and the next three days, and next to it the running programme with its poster. Settings, timers, context menus and the quick menu behind the blue button look the same, so you never end up back in the old grey.
@@ -154,7 +162,7 @@ The script checks image and resolution and installs missing packages from the Op
 The [releases page](https://github.com/mrmad/lumen-skin/releases) also has an IPK file. Copy it to `/tmp` on the receiver and run:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_1.5_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.0_all.ipk
 ```
 
 The IPK builds the skin, but does not restart anything and does not switch the skin. Choose Lumen in the skin selection afterwards, then set “Channel Selection Screen” to “List and event details” and “Channel Selection List” to “Picture list with remaining time”. To remove it, choose another skin first and run `opkg remove enigma2-plugin-skins-lumen`.
@@ -165,9 +173,10 @@ Under **Extensions › Lumen** you can choose:
 
 | Setting | Choices |
 |---|---|
-| Colour | Amber, Blue, Mint, Violet |
+| Colour | Amber, Blue, Mint, Violet, Coral, Turquoise, Ice grey, Rosé, Lime, Lucia, Jason; Lucia and Jason have a second accent colour |
+| Resolution | 2560x1440, as drawn · 1920x1080, scaled down (2560x1440 only on OpenATV 8.1 or newer and on receivers that offer it) |
 | Glass | Light · Medium · Opaque (how much of the picture shows through the bars) |
-| Infobar | Standard · Compact, one bar · With poster and short text |
+| Infobar | Standard · Compact, one bar · With poster and short text · Standard with backdrop · Backdrop, clock on the left · Compact with backdrop |
 | Progress in the infobar | Thin bar · Tinted area · Area and bar |
 | Second infobar | Standard · With posters for now and next · With backdrop |
 | Programme details | Standard · Text only · With backdrop |
@@ -196,7 +205,7 @@ For a programme that has not started yet, OK offers three things: switch now, be
 
 ![Setup assistant](docs/images/assistant.jpg)
 
-![The four colours](docs/images/colours.jpg)
+![The colours](docs/images/colours.jpg)
 
 Without a setting: the recordings list shows a scene image, poster and details of the recording, the graphical EPG has a poster at its description, radio shows a large clock with weather and the station, and the infobar shows the temperature of the receiver if it has a sensor. Under the channel name you see the satellite position, or IPTV for a stream.
 
