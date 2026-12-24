@@ -97,10 +97,6 @@ Il lato destro segue la selezione. Scorrendo la lista cambiano locandina, descri
 
 ![Lista canali con TV dal vivo](images/channellist-live-tv.jpg)
 
-*Lista classica, qui con MiniTV attivo:*
-
-![Lista classica, qui con MiniTV attivo](images/channellist-classic.jpg)
-
 ### EPG
 
 L’EPG di un canale mostra un’immagine di scena sopra la descrizione. Nei dettagli si aggiungono la locandina e simboli come HD o 5.1. Con sinistra e destra si passa al programma precedente e successivo.

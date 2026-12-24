@@ -97,10 +97,6 @@ El lado derecho sigue la selección. Al recorrer la lista cambian el póster, la
 
 ![Lista de canales con TV en directo](images/channellist-live-tv.jpg)
 
-*Lista clásica, aquí con MiniTV activado:*
-
-![Lista clásica, aquí con MiniTV activado](images/channellist-classic.jpg)
-
 ### EPG
 
 La EPG de un canal muestra una imagen de escena sobre la descripción. Los detalles añaden el póster y distintivos como HD o 5.1. Con izquierda y derecha se pasa al programa anterior y al siguiente.

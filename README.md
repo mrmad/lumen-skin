@@ -97,10 +97,6 @@ The right side follows the selection. Scroll through the list and poster, descri
 
 ![Channel list with live TV](docs/images/channellist-live-tv.jpg)
 
-*Classic list, here with the MiniTV option switched on:*
-
-![Classic list, here with the MiniTV option switched on](docs/images/channellist-classic.jpg)
-
 ### EPG
 
 The EPG of a channel shows a scene image above the description. The programme details add the poster and format badges such as HD or 5.1. Left and right jump to the previous and next programme.

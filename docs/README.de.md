@@ -97,10 +97,6 @@ Die rechte Seite folgt der Markierung. Beim Blättern wechseln Poster, Beschreib
 
 ![Senderliste mit Live-TV](images/channellist-live-tv.jpg)
 
-*Klassische Liste, hier mit eingeschaltetem MiniTV:*
-
-![Klassische Liste, hier mit eingeschaltetem MiniTV](images/channellist-classic.jpg)
-
 ### EPG
 
 Das EPG eines Senders zeigt über der Beschreibung ein Szenenbild. In den Sendungsdetails kommen das Poster und Abzeichen wie HD oder 5.1 dazu. Mit links und rechts springst du zur vorigen und nächsten Sendung.

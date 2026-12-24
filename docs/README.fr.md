@@ -97,10 +97,6 @@ La partie droite suit la sélection. En parcourant la liste, l’affiche, la des
 
 ![Liste des chaînes avec TV en direct](images/channellist-live-tv.jpg)
 
-*Liste classique, ici avec MiniTV activé:*
-
-![Liste classique, ici avec MiniTV activé](images/channellist-classic.jpg)
-
 ### EPG
 
 L’EPG d’une chaîne montre une image de scène au-dessus de la description. Les détails ajoutent l’affiche et des badges comme HD ou 5.1. Gauche et droite mènent au programme précédent et au suivant.
