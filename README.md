@@ -19,7 +19,7 @@ Receivers on which Lumen is confirmed to run. Everything else is untested, not r
 
 | Receiver | Image | Lumen | Confirmed by |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.5 | my own box, used daily |
+| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.5.1 | my own box, used daily |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | user report in the forum thread |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | user report in the forum thread |
 | Dreambox One | OpenATV 8.1.0 beta, build of 18 December 2026 | 1.2 | user report in the forum thread |
@@ -50,12 +50,12 @@ All screenshots come straight from my Vu+ Uno 4K SE. Only the VPN data is blacke
 
 ![Infobar](docs/images/infobar-numbered.jpg)
 
-1. Channel logo, number, name and satellite position (IPTV for streams)
-2. Current programme with start, end, time left and progress
+1. Channel logo and number. A channel without a logo shows its name here
+2. Current programme with start, end and time left. The progress is the tinted area behind it (a setting; a thin bar is the other choice)
 3. Next programme
 4. Reception: free or encrypted, resolution (HD, FHD, UHD), sound
 5. VPN and network address
-6. Clock, date, weather, tuners A to H and signal strength
+6. Clock, date, weather, tuners A to H and signal strength (for IPTV: bit rate)
 
 ### Second infobar
 
@@ -108,12 +108,12 @@ If no picture is found, the receiver draws a title card. The colour depends on t
 
 ### Views with backdrop
 
-New in 1.5 and chosen in the Lumen settings: the image of the programme lies behind the text. The fourth picture shows the progress as a tinted area in the infobar.
+New in 1.5 and chosen in the Lumen settings: the image of the programme lies behind the text. The fourth picture shows the compact infobar.
 
 | | |
 |---|---|
 | ![Second infobar](docs/images/second-infobar-backdrop.jpg)<br>Second infobar | ![Programme details](docs/images/programme-details-backdrop.jpg)<br>Programme details |
-| ![EPG of one channel](docs/images/epg-backdrop.jpg)<br>EPG of one channel | ![Progress in the infobar](docs/images/infobar-progress.jpg)<br>Progress in the infobar |
+| ![EPG of one channel](docs/images/epg-backdrop.jpg)<br>EPG of one channel | ![Compact infobar](docs/images/infobar-compact.jpg)<br>Compact infobar |
 
 ### Menus
 

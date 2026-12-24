@@ -28,7 +28,7 @@ main() {
 	rm -f "$PY"/Converter/Lumen*.py* "$PY"/Renderer/Lumen*.py*
 	rm -rf "$PY/../Plugins/Extensions/Lumen"
 	if [ -z "$ROOT" ]; then
-		rm -rf /tmp/lumen-posters
+		rm -rf /tmp/lumen-posters /tmp/lumen-picons
 		# saved pictures on a hard disk or USB stick
 		sed -n 's#^/dev/[^ ]* \(/media/[^ ]*\) .*#\1#p' /proc/mounts | while read -r d; do rm -rf "$(printf '%b' "$d")/lumen-skin"; done
 	fi

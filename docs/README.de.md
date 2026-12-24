@@ -19,7 +19,7 @@ Receiver, auf denen Lumen nachweislich läuft. Alles andere ist ungetestet, nich
 
 | Receiver | Image | Lumen | Bestätigt durch |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (Beta) | 1.5 | meine eigene Box, täglich in Benutzung |
+| Vu+ Uno 4K SE | OpenATV 8.1 (Beta) | 1.5.1 | meine eigene Box, täglich in Benutzung |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | Rückmeldung im Forum-Thread |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | Rückmeldung im Forum-Thread |
 | Dreambox One | OpenATV 8.1.0 Beta, Build vom 18. Dezember 2026 | 1.2 | Rückmeldung im Forum-Thread |
@@ -50,12 +50,12 @@ Alle Aufnahmen kommen direkt von meiner Vu+ Uno 4K SE. Nur die VPN-Daten sind ge
 
 ![Infobar](images/infobar-numbered.jpg)
 
-1. Senderlogo, Programmplatz, Name und Satellitenposition (bei Streams IPTV)
-2. Laufende Sendung mit Beginn, Ende, Restzeit und Fortschritt
+1. Senderlogo und Programmplatz. Ein Sender ohne Logo zeigt hier seinen Namen
+2. Laufende Sendung mit Beginn, Ende und Restzeit. Der Fortschritt ist die getönte Fläche dahinter (eine Einstellung; die andere Wahl ist ein dünner Balken)
 3. Nächste Sendung
 4. Empfang: frei oder verschlüsselt, Auflösung (HD, FHD, UHD), Ton
 5. VPN und Netzwerkadresse
-6. Uhrzeit, Datum, Wetter, Tuner A bis H und Signalstärke
+6. Uhrzeit, Datum, Wetter, Tuner A bis H und Signalstärke (bei IPTV: Datenrate)
 
 ### Zweite Infobar
 
@@ -108,12 +108,12 @@ Findet sich kein Bild, zeichnet der Receiver eine Titelkarte. Die Farbe richtet 
 
 ### Ansichten mit Hintergrundbild
 
-Neu in 1.5 und in den Lumen-Einstellungen wählbar: Das Bild der Sendung liegt hinter dem Text. Das vierte Bild zeigt den Fortschritt als getönte Fläche in der Infoleiste.
+Neu in 1.5 und in den Lumen-Einstellungen wählbar: Das Bild der Sendung liegt hinter dem Text. Das vierte Bild zeigt die kompakte Infoleiste.
 
 | | |
 |---|---|
 | ![Zweite Infoleiste](images/second-infobar-backdrop.jpg)<br>Zweite Infoleiste | ![Sendungsinfo](images/programme-details-backdrop.jpg)<br>Sendungsinfo |
-| ![EPG eines Senders](images/epg-backdrop.jpg)<br>EPG eines Senders | ![Fortschritt in der Infoleiste](images/infobar-progress.jpg)<br>Fortschritt in der Infoleiste |
+| ![EPG eines Senders](images/epg-backdrop.jpg)<br>EPG eines Senders | ![Kompakte Infoleiste](images/infobar-compact.jpg)<br>Kompakte Infoleiste |
 
 ### Menüs
 

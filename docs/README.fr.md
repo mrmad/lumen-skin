@@ -19,7 +19,7 @@ Récepteurs sur lesquels le fonctionnement de Lumen est confirmé. Tout le reste
 
 | Récepteur | Image | Lumen | Confirmé par |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (bêta) | 1.5 | mon propre récepteur, utilisé tous les jours |
+| Vu+ Uno 4K SE | OpenATV 8.1 (bêta) | 1.5.1 | mon propre récepteur, utilisé tous les jours |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | retour d’un utilisateur dans le fil du forum |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | retour d’un utilisateur dans le fil du forum |
 | Dreambox One | OpenATV 8.1.0 bêta, build du 18 décembre 2026 | 1.2 | retour d’un utilisateur dans le fil du forum |
@@ -50,12 +50,12 @@ Toutes les captures viennent directement de mon Vu+ Uno 4K SE. Seules les donné
 
 ![Infobar](images/infobar-numbered.jpg)
 
-1. Logo, numéro et nom de la chaîne, position du satellite (IPTV pour les flux)
-2. Programme en cours avec début, fin, temps restant et progression
+1. Logo et numéro de la chaîne. Une chaîne sans logo affiche ici son nom
+2. Programme en cours avec début, fin et temps restant. La progression est la zone teintée en arrière-plan (un réglage ; l'autre choix est une barre fine)
 3. Programme suivant
 4. Réception : en clair ou crypté, résolution (HD, FHD, UHD), son
 5. VPN et adresse réseau
-6. Heure, date, météo, tuners A à H et niveau du signal
+6. Heure, date, météo, tuners A à H et niveau du signal (en IPTV : débit)
 
 ### Deuxième infobar
 
@@ -108,12 +108,12 @@ Si aucune image n’est trouvée, le récepteur dessine une carte avec le titre.
 
 ### Vues avec image de fond
 
-Nouveau dans la 1.5, à choisir dans les réglages de Lumen : l'image de l'émission se trouve derrière le texte. La quatrième image montre la progression sous forme de zone teintée dans la barre d'infos.
+Nouveau dans la 1.5, à choisir dans les réglages de Lumen : l'image de l'émission se trouve derrière le texte. La quatrième image montre la barre d'infos compacte.
 
 | | |
 |---|---|
 | ![Seconde barre d'infos](images/second-infobar-backdrop.jpg)<br>Seconde barre d'infos | ![Détails de l'émission](images/programme-details-backdrop.jpg)<br>Détails de l'émission |
-| ![EPG d'une chaîne](images/epg-backdrop.jpg)<br>EPG d'une chaîne | ![Progression dans la barre](images/infobar-progress.jpg)<br>Progression dans la barre |
+| ![EPG d'une chaîne](images/epg-backdrop.jpg)<br>EPG d'une chaîne | ![Barre d'infos compacte](images/infobar-compact.jpg)<br>Barre d'infos compacte |
 
 ### Menus
 

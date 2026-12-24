@@ -458,7 +458,10 @@
 			<convert type="LumenWeather">Text</convert>
 		</widget>
 		<!-- Tuners A-H: faint when free, light when in use, ember tag for the one you watch. Signal of that tuner on the right -->
-		<eLabel text="A" position="2140,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.CurrentService" render="FixedLabel" text="A" position="2140,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2">
+			<convert type="LumenEcm">Tuner</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
 		<widget source="session.TunerInfo" render="FixedLabel" text="A" position="2140,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
 			<convert type="TunerInfo">TunerUseMask</convert>
 			<convert type="ValueBitTest">1</convert>
@@ -469,7 +472,10 @@
 			<convert type="ValueRange">0,0</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<eLabel text="B" position="2168,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.CurrentService" render="FixedLabel" text="B" position="2168,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2">
+			<convert type="LumenEcm">Tuner</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
 		<widget source="session.TunerInfo" render="FixedLabel" text="B" position="2168,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
 			<convert type="TunerInfo">TunerUseMask</convert>
 			<convert type="ValueBitTest">2</convert>
@@ -480,7 +486,10 @@
 			<convert type="ValueRange">1,1</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<eLabel text="C" position="2196,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.CurrentService" render="FixedLabel" text="C" position="2196,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2">
+			<convert type="LumenEcm">Tuner</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
 		<widget source="session.TunerInfo" render="FixedLabel" text="C" position="2196,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
 			<convert type="TunerInfo">TunerUseMask</convert>
 			<convert type="ValueBitTest">4</convert>
@@ -491,7 +500,10 @@
 			<convert type="ValueRange">2,2</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<eLabel text="D" position="2224,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.CurrentService" render="FixedLabel" text="D" position="2224,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2">
+			<convert type="LumenEcm">Tuner</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
 		<widget source="session.TunerInfo" render="FixedLabel" text="D" position="2224,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
 			<convert type="TunerInfo">TunerUseMask</convert>
 			<convert type="ValueBitTest">8</convert>
@@ -502,7 +514,10 @@
 			<convert type="ValueRange">3,3</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<eLabel text="E" position="2252,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.CurrentService" render="FixedLabel" text="E" position="2252,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2">
+			<convert type="LumenEcm">Tuner</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
 		<widget source="session.TunerInfo" render="FixedLabel" text="E" position="2252,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
 			<convert type="TunerInfo">TunerUseMask</convert>
 			<convert type="ValueBitTest">16</convert>
@@ -513,7 +528,10 @@
 			<convert type="ValueRange">4,4</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<eLabel text="F" position="2280,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.CurrentService" render="FixedLabel" text="F" position="2280,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2">
+			<convert type="LumenEcm">Tuner</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
 		<widget source="session.TunerInfo" render="FixedLabel" text="F" position="2280,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
 			<convert type="TunerInfo">TunerUseMask</convert>
 			<convert type="ValueBitTest">32</convert>
@@ -524,7 +542,10 @@
 			<convert type="ValueRange">5,5</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<eLabel text="G" position="2308,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.CurrentService" render="FixedLabel" text="G" position="2308,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2">
+			<convert type="LumenEcm">Tuner</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
 		<widget source="session.TunerInfo" render="FixedLabel" text="G" position="2308,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
 			<convert type="TunerInfo">TunerUseMask</convert>
 			<convert type="ValueBitTest">64</convert>
@@ -535,7 +556,10 @@
 			<convert type="ValueRange">6,6</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<eLabel text="H" position="2336,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2" />
+		<widget source="session.CurrentService" render="FixedLabel" text="H" position="2336,1284" size="26,36" font="LTitle;24" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="2">
+			<convert type="LumenEcm">Tuner</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
 		<widget source="session.TunerInfo" render="FixedLabel" text="H" position="2336,1284" size="26,36" font="LTitle;24" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3">
 			<convert type="TunerInfo">TunerUseMask</convert>
 			<convert type="ValueBitTest">128</convert>
@@ -548,8 +572,16 @@
 		</widget>
 		<widget source="session.FrontendStatus" render="Label" position="2376,1284" size="80,36" font="LNumber;28" foregroundColor="lText" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1">
 			<convert type="FrontendInfo">SNR</convert>
+			<convert type="LumenSignal">IPTV</convert>
 		</widget>
-		<eLabel position="2140,1328" size="316,8" backgroundColor="lPanel2" cornerRadius="4" />
+		<widget source="session.CurrentService" render="FixedLabel" text="" position="2140,1328" size="316,8" backgroundColor="lPanel2" cornerRadius="4">
+			<convert type="LumenEcm">Tuner</convert>
+			<convert type="ConditionalShowHide" />
+		</widget>
+		<!-- A stream has no tuner: its bit rate stands in the place of the tuner letters, "IPTV" in the place of the signal -->
+		<widget source="session.CurrentService" render="Label" position="2140,1284" size="230,36" font="LNumber;28" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3">
+			<convert type="LumenEcm">Rate</convert>
+		</widget>
 		<widget source="session.FrontendStatus" render="Progress" position="2140,1328" size="316,8" foregroundColor="lAccent" backgroundColor="lPanel2" cornerRadius="4" transparent="1" zPosition="2">
 			<convert type="FrontendInfo">SNR</convert>
 		</widget>

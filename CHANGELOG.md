@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.1 (2026-12-24)
+
+### Changed
+- Infobar and second infobar: the channel logo is larger and scaled smoothly, the channel number stands under it as a pill. A channel without a picon shows its name in the place of the logo
+- Infobar on an IPTV channel: the bit rate stands in the place of the tuner letters and "IPTV" in the place of the signal value
+
+### Fixed
+- Compact infobar: the channel logo was stretched
+- Infobar: provider and place of the VPN no longer run into the address when they are long
+
 ## 1.5 (2026-12-23)
 
 ### New

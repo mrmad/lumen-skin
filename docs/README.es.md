@@ -19,7 +19,7 @@ Receptores en los que está confirmado que Lumen funciona. Todo lo demás no est
 
 | Receptor | Imagen | Lumen | Confirmado por |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.5 | mi propio receptor, en uso diario |
+| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 1.5.1 | mi propio receptor, en uso diario |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | informe de un usuario en el hilo del foro |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | informe de un usuario en el hilo del foro |
 | Dreambox One | OpenATV 8.1.0 beta, compilación del 18 de diciembre de 2026 | 1.2 | informe de un usuario en el hilo del foro |
@@ -50,12 +50,12 @@ Todas las capturas salen directamente de mi Vu+ Uno 4K SE. Solo los datos VPN es
 
 ![Infobar](images/infobar-numbered.jpg)
 
-1. Logo, número y nombre del canal, posición del satélite (IPTV en los streams)
-2. Programa actual con inicio, fin, tiempo restante y progreso
+1. Logo y número del canal. Un canal sin logo muestra aquí su nombre
+2. Programa actual con inicio, fin y tiempo restante. El progreso es el área teñida del fondo (un ajuste; la otra opción es una barra fina)
 3. Programa siguiente
 4. Recepción: en abierto o codificado, resolución (HD, FHD, UHD), sonido
 5. VPN y dirección de red
-6. Hora, fecha, tiempo, sintonizadores A a H e intensidad de la señal
+6. Hora, fecha, tiempo, sintonizadores A a H e intensidad de la señal (en IPTV: tasa de bits)
 
 ### Segunda infobar
 
@@ -108,12 +108,12 @@ Si no se encuentra ninguna imagen, el receptor dibuja una tarjeta con el título
 
 ### Vistas con imagen de fondo
 
-Novedad de la 1.5, se elige en los ajustes de Lumen: la imagen del programa queda detrás del texto. La cuarta imagen muestra el progreso como área teñida en la barra de info.
+Novedad de la 1.5, se elige en los ajustes de Lumen: la imagen del programa queda detrás del texto. La cuarta imagen muestra la barra de info compacta.
 
 | | |
 |---|---|
 | ![Segunda barra de info](images/second-infobar-backdrop.jpg)<br>Segunda barra de info | ![Detalles del programa](images/programme-details-backdrop.jpg)<br>Detalles del programa |
-| ![EPG de un canal](images/epg-backdrop.jpg)<br>EPG de un canal | ![Progreso en la barra](images/infobar-progress.jpg)<br>Progreso en la barra |
+| ![EPG de un canal](images/epg-backdrop.jpg)<br>EPG de un canal | ![Barra de info compacta](images/infobar-compact.jpg)<br>Barra de info compacta |
 
 ### Menús
 

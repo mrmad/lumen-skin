@@ -1,5 +1,5 @@
 # Lumen: reads /tmp/ecm.info (OSCam in all its ecminfo types, CCcam, mgcamd and similar) and returns single values or one line.
-# Types: Line, System, Provider, Reader, Source, Protocol, Hops, Time, Transponder, Orbit (satellite position or IPTV)
+# Types: Tuner (yes/no: from a tuner, not a stream), Rate (bit rate of a stream), Line, System, Provider, Reader, Source, Protocol, Hops, Time, Transponder, Orbit (satellite position or IPTV)
 # On free channels Notice, Video, Audio and Icon1 to Icon7 replace the ECM values with resolution and sound.
 # Short1 to Short3 are the same values for the narrow tiles of the channel list.
 import os
@@ -111,6 +111,27 @@ def verschluesselt(info):
 
 def ist_stream(ref):
 	return "//" in ref or "%3a//" in ref.lower()
+
+
+VERKEHR = {"zeit": 0, "bytes": 0, "rate": None}
+
+
+def datenrate():
+	"""What the box receives over the network, in Mbit/s, measured over two seconds. For a stream that is its bit rate."""
+	jetzt = monotonic()
+	if jetzt - VERKEHR["zeit"] >= 2:
+		try:
+			summe = 0
+			with open("/proc/net/dev") as datei:
+				for zeile in datei.readlines()[2:]:
+					name, _, rest = zeile.partition(":")
+					if not name.strip().startswith(("lo", "tun", "wg", "tap", "ppp", "sit", "ip6")):  # a tunnel would count twice
+						summe += int(rest.split()[0])
+			VERKEHR["rate"] = (summe - VERKEHR["bytes"]) * 8 / (jetzt - VERKEHR["zeit"]) / 1e6 if VERKEHR["zeit"] and jetzt - VERKEHR["zeit"] < 10 else None
+			VERKEHR.update(zeit=jetzt, bytes=summe)
+		except (OSError, ValueError, IndexError):
+			VERKEHR["rate"] = None
+	return VERKEHR["rate"]
 
 
 def bildformat(info):
@@ -272,6 +293,16 @@ class LumenEcm(Poll, Converter):
 		self.changed((self.CHANGED_DEFAULT,))
 
 	@cached
+	def getBoolean(self):
+		# "Tuner": the channel comes from a tuner, not from a stream
+		service = self.source.service
+		info = service and service.info()
+		stream = bool(info) and ist_stream(info.getInfoString(iServiceInformation.sServiceref) or "")
+		return not stream if self.type == "Tuner" else stream
+
+	boolean = property(getBoolean)
+
+	@cached
 	def getText(self):
 		service = self.source.service
 		info = service and service.info()
@@ -282,6 +313,9 @@ class LumenEcm(Poll, Converter):
 		ref = info.getInfoString(iServiceInformation.sServiceref) or ""
 		if self.type == "Orbit":
 			return "IPTV" if ist_stream(ref) else orbit(info.getInfoObject(iServiceInformation.sTransponderData))
+		if self.type == "Rate":  # a stream has no tuner: its bit rate stands in the place of the tuner letters
+			rate = datenrate() if ist_stream(ref) else None
+			return ("%.1f" % rate).replace(".", "." if _t("OFF") == "OFF" else ",") + " Mbit/s" if rate and rate >= 0.1 else ""
 		abgleichen(ref)
 		stream = ist_stream(ref)
 		frei = stream or not verschluesselt(info)

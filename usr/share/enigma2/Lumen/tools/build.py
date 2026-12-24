@@ -9,6 +9,7 @@ from restyle import grunddatei, umbauen
 import optionen
 import plugin_screens
 import upscale
+import extras
 ORT = "/usr/share/enigma2"
 S = os.environ.get("LUMEN_SKINS", ORT)  # another folder, only for tests
 # Converted to 2560x1440 from the MetrixHD on the box (upscale.py), the skin contains no file of MetrixHD
@@ -134,5 +135,6 @@ def menuesymbole(ordner):
 
 menuesymbole(Z)
 optionen.nachziehen(Z, WAHL)
+extras.anwenden(Z)
 tot = [w + "/" + d for w, ds, fs in os.walk(S + "/Lumen") for d in ds + fs if not os.path.exists(w + "/" + d)]
 print("Broken links:", len(tot), *tot[:5])
