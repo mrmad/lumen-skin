@@ -337,8 +337,51 @@ def cacheflush():
 	return s
 
 
+def weitere():
+	"""Plugins from the feed that bring a small window of their own: AutoBouquets, EPGBackup, LogoManager, KeyboardHistory,
+	fstabEditor and the default service scan. The widget names are theirs, the layout is ours."""
+	kn = {f: "key_" + f for f in FARBEN}
+	s = []
+	# AutoBouquets: five values at the top, below them eight switches in two columns
+	inhalt = ""
+	for i, (feld, wert) in enumerate((("area", "areavalue"), ("fta", "ftavalue"), ("sort", "sortvalue"), ("status", "status2"), ("picons", "piconstyle"))):
+		inhalt += text(feld, 140, 232 + i * 76, 900, 60, 40, "lDim", hoch="center") + text(wert, 1060, 232 + i * 76, 1360, 60, 40, hoch="center")
+	inhalt += '<eLabel position="140,636" size="2280,2" backgroundColor="lLine" />'
+	paare = (("orderingcheck", "ordering"), ("numcheck", "num"), ("otherextra", "otherx"), ("parentalcheck", "parental"), ("nitcheck", "nit"), ("scriptcheck", "scriptc"), ("placehcheck", "placeh"), ("defcheck", "def"))
+	for i, (haken, feld) in enumerate(paare):
+		x, y = 140 + (i % 2) * 1160, 684 + (i // 2) * 84
+		inhalt += pixel(haken, x, y + 6, 48, 48) + text(feld, x + 76, y, 1000, 60, 40, hoch="center")
+	s.append(voll("AutoBouquets", "AutoBouquets", inhalt + tasten(namen=kn), 2400))
+	s.append(voll("AutoBouquetsMenu", "AutoBouquets Setup", liste("config", 112, 216, 1436, 1056) + text("description", 1648, 232, 784, 1024, 36, "lDim", B, quelle=True) + tasten(namen=kn)))
+	s.append(voll("AutoBouquetsLogView", "Update Database Log", text("list", 140, 232, 2280, 1040, 32, extra='scrollbarMode="showOnDemand" scrollbarWidth="8"'), 2400))
+	s.append(fenster("AutoBouquetsAbout", "AutoBouquets", 1400, 900, kopf(1400) + text("about", 56, 130, 1288, 640, 34, "lDim") + tasten("red", {"red": "key_red"}, y=800, x=56)))
+	for name in ("AutoBouquetsDownloader", "AutoBouquetsIptvEPG"):
+		s.append(fenster(name, "AutoBouquets", 1100, 220, text("action", 48, 36, 1004, 60, 40, hoch="center", extra='noWrap="1"') + text("status", 48, 112, 1004, 60, 36, "lDim", hoch="center", extra='noWrap="1"')))
+	# EPGBackup
+	s.append(voll("EPGBackupSetup", "EPG Backup", liste("config", 112, 216, 1436, 1056) + text("help", 1648, 232, 784, 1024, 36, "lDim", B, quelle=True) + tasten("red green", {"red": "key_red", "green": "key_green"}, quelle=True)))
+	# LogoManager
+	s.append(voll("LogoManagerScreen", "Logo Manager", liste("filelist", 112, 216, 2336, 1056), 2400))
+	s.append(voll("LogoManagerConfigScreen", "LogoManager Setup", liste("config", 112, 216, 2336, 1056) + tasten("red green", {"red": "buttonred", "green": "buttongreen"}), 2400))
+	# KeyboardHistory: the list of earlier inputs above the keyboard
+	punkte = "".join(f'<eLabel position="{56 + (i % 2) * 540},{838 + (i // 2) * 64}" size="20,20" backgroundColor="{FARBEN[f]}" cornerRadius="10" zPosition="2" />' + text(f + "1", 92 + (i % 2) * 540, 822 + (i // 2) * 64, 480, 52, 32, "lDim", hoch="center", extra='noWrap="1"') for i, f in enumerate(FARBEN))
+	s.append(fenster("KeyboardHistoryScreen", "", 1160, 980, text("headerbar", 56, 28, 1048, 72, 44, schrift="LTitle", hoch="center", extra='noWrap="1"') + liste("list", 32, 120, 1096, 680, 68) + punkte))
+	for name in ("KeyboardHistorySettings", "Screenshot Settings"):
+		# the plugin sets an empty title, which gettext turns into the header of the translation file: a fixed one instead
+		s.append(fenster(name, "KeyboardHistory", 1600, 900, '<eLabel text="KeyboardHistory" position="56,32" size="1488,76" font="LTitle;48" foregroundColor="lText" backgroundColor="layer-a-background" valign="center" transparent="1" />' + liste("config", 32, 130, 1536, 720, 72)))
+	# fstabEditor
+	s.append(voll("fstabViewerScreen", "fstab-Editor", text("entryinfo", 2000, 216, 420, 56, 36, "lDim", quer="right", hoch="center") + liste("menulist", 112, 288, 2336, 984, 164, 'font="LText;36"'), 2400))
+	s.append(voll("fstabEditorScreen", "fstab-Editor", liste("config", 112, 216, 2336, 1056) + tasten("red", {"red": "ButtonRedText"}), 2400))
+	wahl = "".join(f'<eLabel position="56,{y + 16}" size="20,20" backgroundColor="{farbe}" cornerRadius="10" zPosition="2" />' + text(feld, 96, y, 1200, 52, 34, "lDim", hoch="center", extra='noWrap="1"') for feld, farbe, y in (("ButtonGreentext", FARBEN["green"], 690), ("ButtonRedtext", FARBEN["red"], 750), ("ButtonOKtext", "lAccent", 810)))
+	s.append(fenster("dirSelectDlg", "", 1400, 900, kopf(1400) + liste("filelist", 32, 130, 1336, 540, 60, 'font="LText;36"') + wahl))
+	# Default service scan: the progress of the scan and the channels found
+	inhalt = kopf(1300) + text("network", 56, 130, 1188, 56, 40, hoch="center", extra='noWrap="1"') + text("transponder", 56, 190, 1188, 56, 36, "lDim", hoch="center", extra='noWrap="1"')
+	inhalt += text("scan_state", 56, 262, 1188, 52, 36, "lAccent", hoch="center", extra='noWrap="1"') + text("pass", 56, 262, 1188, 52, 36, "lAccent", hoch="center", quer="right", extra='noWrap="1"') + balken("scan_progress", 56, 330, 1188, 16)
+	s.append(fenster("DefaultServiceScan", "Service Scan", 1300, 1000, inhalt + liste("servicelist", 32, 376, 1236, 580, 58, 'font="LText;34"')))
+	return s
+
+
 def schreiben(ziel):
-	s = alle() + wireguard() + oscam() + cacheflush()
+	s = alle() + wireguard() + oscam() + cacheflush() + weitere()
 	baum = ET.ElementTree(ET.fromstring("<skin>" + "".join(s) + "</skin>"))
 	baum.write(ziel + "/skin_lumen_plugins.xml", encoding="utf-8", xml_declaration=True)
 	return len(s)

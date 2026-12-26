@@ -253,6 +253,8 @@ def feld(art, werte, frei, stream, bild, ton):
 		nr = int(art[4:])
 		if nr == 1:
 			return "1" if frei else "0"
+		if nr in (8, 9):  # resolution and sound stand in the bar on every channel: 0 = icon, 1 = empty
+			return "0" if (bild if nr == 8 else ton) else "1"
 		ecm = text({2: "Reader", 3: "Source", 4: "Time", 5: "Hops", 6: "Protocol", 7: "Reader"}[nr], werte)
 		if nr in (3, 4, 7):  # 0 = ECM icon, 1 = icon for free channels, 2 = empty
 			return ("1" if (ton if nr == 4 else bild) else "2") if offen else ("0" if ecm else "2")
@@ -261,6 +263,8 @@ def feld(art, werte, frei, stream, bild, ton):
 		if frei:
 			return _t("IPTV stream" if stream else "Free to air")
 		return "" if werte else _t("Descrambling …" if monotonic() - lage["seit"] < GEDULD else "Not descrambled")
+	if art in ("VideoAll", "AudioAll"):
+		return bild if art == "VideoAll" else ton
 	if art == "Video":
 		return bild if offen else ""
 	if art == "Audio":
@@ -307,7 +311,7 @@ class LumenEcm(Poll, Converter):
 		service = self.source.service
 		info = service and service.info()
 		if not info:
-			return {"Icon1": "0", "Icon3": "2", "Icon4": "2", "Icon7": "2"}.get(self.type, "1") if self.type.startswith("Icon") else ""
+			return {"Icon1": "0", "Icon3": "2", "Icon4": "2", "Icon7": "2", "Icon8": "1", "Icon9": "1"}.get(self.type, "1") if self.type.startswith("Icon") else ""
 		if self.type == "Transponder":
 			return transponder(info.getInfoObject(iServiceInformation.sTransponderData))
 		ref = info.getInfoString(iServiceInformation.sServiceref) or ""
@@ -322,6 +326,7 @@ class LumenEcm(Poll, Converter):
 		werte = {} if frei else lesen() or gemerkt.get(ref, {})
 		if self.type == "Line":
 			return _t("Free to air") if frei else text("Line", werte) or _t("Scrambled, no ECM data")
-		return feld(self.type, werte, frei, stream, bildformat(info) if not werte else "", tonspur(service) if not werte else "")
+		immer = self.type in ("VideoAll", "AudioAll", "Icon8", "Icon9")  # these stand next to the ECM values, not in their place
+		return feld(self.type, werte, frei, stream, bildformat(info) if immer or not werte else "", tonspur(service) if immer or not werte else "")
 
 	text = property(getText)

@@ -29,6 +29,7 @@ import optionen  # noqa: E402
 
 ROH = "https://raw.githubusercontent.com/mrmad/lumen-skin/main/"
 SCHLUESSEL = "/etc/enigma2/lumen_tmdb.txt"
+SCHLUESSEL_FANART = "/etc/enigma2/lumen_fanart.txt"  # optional: fanart.tv, backdrops without lettering
 SCHLUESSEL_TVDB = "/etc/enigma2/lumen_tvdb.txt"  # optional: thetvdb.com knows more daily shows than TMDB
 GESEHEN = optionen.ETC + "/lumen_update_seen.txt"
 ERSTMALS = optionen.ETC + "/lumen-assistant"  # left by install.sh after a first installation
@@ -56,6 +57,8 @@ WORTE = {
 	"Standard with backdrop": ("Standard mit Hintergrundbild", "Standard con sfondo", "Estándar con fondo", "Standard avec arrière-plan", "Стандарт с фоном", "قياسي مع خلفية"),
 	"Backdrop, clock on the left": ("Hintergrundbild, Uhr links", "Sfondo, orologio a sinistra", "Fondo, reloj a la izquierda", "Arrière-plan, horloge à gauche", "Фон, часы слева", "خلفية، الساعة يسارًا"),
 	"Compact with backdrop": ("Kompakt mit Hintergrundbild", "Compatta con sfondo", "Compacta con fondo", "Compacte avec arrière-plan", "Компактная с фоном", "مضغوط مع خلفية"),
+	"Corner card": ("Eck-Karte", "Scheda d'angolo", "Tarjeta de esquina", "Carte d'angle", "Угловая карточка", "بطاقة زاوية"),
+	"Poster page at the right edge": ("Plakat-Seite am rechten Rand", "Pagina locandina sul bordo destro", "Página de póster en el borde derecho", "Page affiche au bord droit", "Страница с постером у правого края", "صفحة ملصق على الحافة اليمنى"),
 	"With poster and short text": ("Mit Poster und Kurztext", "Con locandina e testo", "Con póster y texto", "Avec affiche et texte", "С постером и текстом", "مع ملصق ونص"),
 	"Text only": ("Nur Text", "Solo testo", "Solo texto", "Texte seul", "Только текст", "نص فقط"),
 	"Wide list without image": ("Breite Liste ohne Bild", "Lista larga senza immagine", "Lista ancha sin imagen", "Liste large sans image", "Широкий список", "قائمة عريضة"),
@@ -78,6 +81,13 @@ WORTE = {
 	"Lumen finds posters for series and the public channels by itself. A free key from themoviedb.org adds films and ratings. It is optional.": ("Poster für Serien und die öffentlich-rechtlichen Sender findet Lumen von selbst. Ein kostenloser Schlüssel von themoviedb.org bringt Filme und Bewertungen dazu. Er ist freiwillig.", "Lumen trova da solo le locandine delle serie e dei canali pubblici. Una chiave gratuita di themoviedb.org aggiunge film e valutazioni. È facoltativa.", "Lumen encuentra por sí mismo los pósteres de series y canales públicos. Una clave gratuita de themoviedb.org añade películas y valoraciones. Es opcional.", "Lumen trouve lui-même les affiches des séries et des chaînes publiques. Une clé gratuite de themoviedb.org ajoute films et notes. Elle est facultative.", "Постеры сериалов и общественных каналов Lumen находит сам. Бесплатный ключ themoviedb.org добавляет фильмы и оценки. Он необязателен.", "يجد Lumen ملصقات المسلسلات والقنوات العامة بنفسه. مفتاح مجاني من themoviedb.org يضيف الأفلام والتقييمات. هو اختياري."),
 	"Enter a TMDB key": ("TMDB-Schlüssel eingeben", "Inserisci una chiave TMDB", "Introducir una clave TMDB", "Saisir une clé TMDB", "Ввести ключ TMDB", "إدخال مفتاح TMDB"),
 	"Continue without a key": ("Ohne Schlüssel weiter", "Continua senza chiave", "Continuar sin clave", "Continuer sans clé", "Продолжить без ключа", "المتابعة بدون مفتاح"),
+	"A key is already set. After a new image Lumen brings it back from its backup on your drive.": (
+		"Ein Schlüssel ist schon gesetzt. Nach einem neuen Image holt Lumen ihn aus seiner Sicherung auf deinem Laufwerk zurück.",
+		"Una chiave è già impostata. Dopo una nuova immagine Lumen la recupera dal suo backup sul tuo disco.",
+		"Ya hay una clave guardada. Tras una imagen nueva, Lumen la recupera de su copia en tu unidad.",
+		"Une clé est déjà enregistrée. Après une nouvelle image, Lumen la récupère depuis sa sauvegarde sur votre disque.",
+		"Ключ уже задан. После новой прошивки Lumen возвращает его из резервной копии на вашем накопителе.",
+		"يوجد مفتاح محفوظ بالفعل. بعد صورة جديدة يستعيده Lumen من نسخته الاحتياطية على قرصك."),
 	"Keep the key that is set": ("Gesetzten Schlüssel behalten", "Mantieni la chiave impostata", "Mantener la clave guardada", "Garder la clé enregistrée", "Оставить заданный ключ", "الإبقاء على المفتاح المحفوظ"),
 	"That does not look like a TMDB key. Nothing was saved.": ("Das sieht nicht nach einem TMDB-Schlüssel aus. Nichts gespeichert.", "Non sembra una chiave TMDB. Nulla è stato salvato.", "No parece una clave TMDB. No se guardó nada.", "Cela ne ressemble pas à une clé TMDB. Rien n’a été enregistré.", "Это не похоже на ключ TMDB. Ничего не сохранено.", "هذا لا يبدو مفتاح TMDB. لم يُحفظ شيء."),
 	"TMDB key saved.": ("TMDB-Schlüssel gespeichert.", "Chiave TMDB salvata.", "Clave TMDB guardada.", "Clé TMDB enregistrée.", "Ключ TMDB сохранён.", "تم حفظ مفتاح TMDB."),
@@ -126,6 +136,12 @@ WORTE = {
 	"The page of one programme, opened with INFO.": ("Die Seite einer Sendung, geöffnet mit INFO.", "La pagina di un programma, aperta con INFO.", "La página de un programa, abierta con INFO.", "La page d’une émission, ouverte avec INFO.", "Страница одной передачи, открывается кнопкой INFO.", "صفحة برنامج واحد، تُفتح بزر INFO."),
 	"The programme of one channel as a list.": ("Das Programm eines Senders als Liste.", "Il programma di un canale come elenco.", "La programación de un canal como lista.", "Le programme d’une chaîne sous forme de liste.", "Программа одного канала списком.", "برنامج قناة واحدة كقائمة."),
 	"Load pictures ahead": ("Bilder vorab laden", "Carica le immagini in anticipo", "Cargar las imágenes por adelantado", "Charger les images à l’avance", "Загружать картинки заранее", "تحميل الصور مسبقًا"),
+	"Bouquets for loading ahead": ("Bouquets für das Vorab-Laden", "Bouquet per il caricamento anticipato", "Bouquets para la carga anticipada", "Bouquets pour le chargement à l’avance", "Букеты для загрузки заранее", "الباقات للتحميل المسبق"),
+	"Only the bouquet on screen": ("Nur das Bouquet auf dem Bildschirm", "Solo il bouquet a schermo", "Solo el bouquet en pantalla", "Seulement le bouquet à l’écran", "Только букет на экране", "الباقة المعروضة فقط"),
+	"All bouquets": ("Alle Bouquets", "Tutti i bouquet", "Todos los bouquets", "Tous les bouquets", "Все букеты", "كل الباقات"),
+	"Done": ("Fertig", "Fatto", "Listo", "Terminé", "Готово", "تم"),
+	"Tall, with backdrop and guide": ("Hoch, mit Hintergrundbild und Programm", "Alta, con sfondo e guida", "Alta, con fondo y guía", "Haute, avec arrière-plan et guide", "Высокая, с фоном и программой", "مرتفع، مع خلفية ودليل"),
+	"Weather in the infobars": ("Wetter in den Infoleisten", "Meteo nelle barre info", "Tiempo en las barras de info", "Météo dans les barres d’info", "Погода в инфопанелях", "الطقس في أشرطة المعلومات"),
 	"Load pictures ahead now": ("Bilder jetzt vorab laden", "Carica ora le immagini in anticipo", "Cargar ahora las imágenes por adelantado", "Charger les images à l’avance maintenant", "Загрузить картинки заранее сейчас", "تحميل الصور مسبقًا الآن"),
 	"Daily at %s": ("Täglich um %s", "Ogni giorno alle %s", "Cada día a las %s", "Chaque jour à %s", "Ежедневно в %s", "يوميًا عند %s"),
 	"Pictures for %d programmes are loaded in the background. That can take a while.": ("Bilder für %d Sendungen werden im Hintergrund geladen. Das kann eine Weile dauern.", "Le immagini di %d programmi vengono caricate in background. Può richiedere un po’.", "Las imágenes de %d programas se cargan en segundo plano. Puede tardar un rato.", "Les images de %d émissions sont chargées en arrière-plan. Cela peut prendre un moment.", "Картинки для %d передач загружаются в фоне. Это может занять время.", "يجري تحميل صور %d برنامجًا في الخلفية. قد يستغرق ذلك بعض الوقت."),
@@ -177,6 +193,9 @@ WORTE = {
 	"Tonight at 20:15": ("Heute Abend um 20:15", "Stasera alle 20:15", "Esta noche a las 20:15", "Ce soir à 20h15", "Сегодня в 20:15", "الليلة في 20:15"),
 	"Save": ("Speichern", "Salva", "Guardar", "Enregistrer", "Сохранить", "حفظ"),
 	"Close": ("Beenden", "Chiudi", "Cerrar", "Fermer", "Закрыть", "إغلاق"),
+	"fanart.tv key": ("fanart.tv-Schlüssel", "Chiave fanart.tv", "Clave fanart.tv", "Clé fanart.tv", "Ключ fanart.tv", "مفتاح fanart.tv"),
+	"Remove the fanart.tv key": ("fanart.tv-Schlüssel entfernen", "Rimuovi chiave fanart.tv", "Quitar clave fanart.tv", "Supprimer la clé fanart.tv", "Удалить ключ fanart.tv", "إزالة مفتاح fanart.tv"),
+	"Key from fanart.tv (personal API key)": ("Schlüssel von fanart.tv (persönlicher API-Schlüssel)", "Chiave di fanart.tv (chiave API personale)", "Clave de fanart.tv (clave API personal)", "Clé de fanart.tv (clé API personnelle)", "Ключ с fanart.tv (личный API-ключ)", "مفتاح من fanart.tv (مفتاح API شخصي)"),
 	"TheTVDB key": ("TheTVDB-Schlüssel", "Chiave TheTVDB", "Clave TheTVDB", "Clé TheTVDB", "Ключ TheTVDB", "مفتاح TheTVDB"),
 	"Remove the TheTVDB key": ("TheTVDB-Schlüssel entfernen", "Rimuovi chiave TheTVDB", "Quitar clave TheTVDB", "Supprimer la clé TheTVDB", "Удалить ключ TheTVDB", "إزالة مفتاح TheTVDB"),
 	"Key from thetvdb.com (API key v4)": ("Schlüssel von thetvdb.com (API-Schlüssel v4)", "Chiave da thetvdb.com (API v4)", "Clave de thetvdb.com (API v4)", "Clé de thetvdb.com (API v4)", "Ключ thetvdb.com (API v4)", "مفتاح من thetvdb.com"),
@@ -200,6 +219,25 @@ WORTE = {
 	"Lumen %s is up to date.": ("Lumen %s ist aktuell.", "Lumen %s è aggiornato.", "Lumen %s está al día.", "Lumen %s est à jour.", "Lumen %s актуален.", "Lumen %s محدّث."),
 	"No connection to GitHub.": ("Keine Verbindung zu GitHub.", "Nessuna connessione a GitHub.", "Sin conexión con GitHub.", "Pas de connexion à GitHub.", "Нет связи с GitHub.", "لا اتصال بـ GitHub."),
 	"%d searches without result forgotten. The posters are looked for again.": ("%d Suchen ohne Treffer vergessen. Die Poster werden neu gesucht.", "%d ricerche dimenticate.", "%d búsquedas olvidadas.", "%d recherches oubliées.", "Забыто поисков: %d.", "تم نسيان %d عملية بحث."),
+	"The search is still running: %d of %d titles.": ("Die Suche läuft noch: %d von %d Titeln.", "La ricerca è ancora in corso: %d di %d titoli.", "La búsqueda sigue en curso: %d de %d títulos.", "La recherche est encore en cours : %d titres sur %d.", "Поиск ещё идёт: %d из %d.", "البحث ما زال جارياً: %d من %d."),
+	"%d titles without a picture are searched again now, in the background. The result is shown here in the Lumen settings.": ("%d Titel ohne Bild werden jetzt im Hintergrund neu gesucht. Das Ergebnis steht danach hier in den Lumen-Einstellungen.", "%d titoli senza immagine vengono cercati di nuovo ora, in background. Il risultato appare qui nelle impostazioni di Lumen.", "%d títulos sin imagen se buscan de nuevo ahora, en segundo plano. El resultado aparece aquí en los ajustes de Lumen.", "%d titres sans image sont recherchés à nouveau maintenant, en arrière-plan. Le résultat s'affiche ici dans les réglages de Lumen.", "Сейчас в фоне заново ищутся названия без картинки: %d. Результат появится здесь, в настройках Lumen.", "يجري الآن في الخلفية البحث مجدداً عن %d عنواناً بلا صورة. تظهر النتيجة هنا في إعدادات Lumen."),
+	"No title is missing a picture.": ("Kein Titel ist ohne Bild.", "Nessun titolo è senza immagine.", "Ningún título está sin imagen.", "Aucun titre n'est sans image.", "Названий без картинки нет.", "لا يوجد عنوان بلا صورة."),
+	"Poster search: %d of %d titles, %d found so far": ("Postersuche: %d von %d Titeln, bisher %d gefunden", "Ricerca locandine: %d di %d titoli, %d trovati finora", "Búsqueda de pósteres: %d de %d títulos, %d encontrados hasta ahora", "Recherche d'affiches : %d titres sur %d, %d trouvés pour l'instant", "Поиск постеров: %d из %d, найдено %d", "البحث عن الملصقات: %d من %d، وُجد %d حتى الآن"),
+	"Poster search running\n\n%d of %d titles checked\n%d pictures found\n\nOK closes this window, the search goes on in the background.": (
+		"Postersuche läuft\n\n%d von %d Titeln geprüft\n%d Bilder gefunden\n\nOK schließt dieses Fenster, die Suche läuft im Hintergrund weiter.",
+		"Ricerca locandine in corso\n\n%d di %d titoli controllati\n%d immagini trovate\n\nOK chiude questa finestra, la ricerca continua in background.",
+		"Búsqueda de pósteres en curso\n\n%d de %d títulos comprobados\n%d imágenes encontradas\n\nOK cierra esta ventana, la búsqueda sigue en segundo plano.",
+		"Recherche d'affiches en cours\n\n%d titres vérifiés sur %d\n%d images trouvées\n\nOK ferme cette fenêtre, la recherche continue en arrière-plan.",
+		"Идёт поиск постеров\n\nПроверено %d из %d названий\nНайдено изображений: %d\n\nOK закрывает это окно, поиск продолжается в фоне.",
+		"جارٍ البحث عن الملصقات\n\nتم فحص %d من %d عنوان\nتم العثور على %d صورة\n\nOK يغلق هذه النافذة ويستمر البحث في الخلفية."),
+	"Poster search finished\n\n%d of %d titles have a picture now.\n\nFor the others no film database has one: sport, news, shopping and cooking shows usually have no poster.": (
+		"Postersuche fertig\n\n%d von %d Titeln haben jetzt ein Bild.\n\nFür die übrigen hat keine Filmdatenbank eins: Sport, Nachrichten, Shopping- und Kochsendungen haben meist kein Poster.",
+		"Ricerca locandine terminata\n\n%d di %d titoli hanno ora un'immagine.\n\nPer gli altri nessuna banca dati ne ha una: sport, notiziari, televendite e programmi di cucina di solito non hanno locandina.",
+		"Búsqueda de pósteres terminada\n\n%d de %d títulos tienen ahora una imagen.\n\nPara los demás ninguna base de datos tiene una: deportes, noticias, teletienda y programas de cocina no suelen tener póster.",
+		"Recherche d'affiches terminée\n\n%d titres sur %d ont maintenant une image.\n\nPour les autres, aucune base de données n'en a : sport, infos, téléachat et émissions de cuisine n'ont en général pas d'affiche.",
+		"Поиск постеров завершён\n\nИзображение теперь есть у %d из %d названий.\n\nДля остальных его нет ни в одной базе: у спорта, новостей, телемагазинов и кулинарных шоу постеров обычно нет.",
+		"انتهى البحث عن الملصقات\n\n%d من %d عنوان لديها الآن صورة.\n\nالبقية لا توجد لها صورة في أي قاعدة بيانات: الرياضة والأخبار وبرامج التسوق والطبخ غالبًا بلا ملصق."),
+	"Poster search finished: %d of %d titles have a picture now": ("Postersuche fertig: %d von %d Titeln haben jetzt ein Bild", "Ricerca locandine terminata: %d di %d titoli hanno ora un'immagine", "Búsqueda de pósteres terminada: %d de %d títulos tienen ahora imagen", "Recherche d'affiches terminée : %d titres sur %d ont maintenant une image", "Поиск постеров завершён: картинка есть у %d из %d", "انتهى البحث عن الملصقات: %d من %d عنواناً لها صورة الآن"),
 	"Key from themoviedb.org (API key v3)": ("Schlüssel von themoviedb.org (API-Schlüssel v3)", "Chiave da themoviedb.org (API v3)", "Clave de themoviedb.org (API v3)", "Clé de themoviedb.org (API v3)", "Ключ themoviedb.org (API v3)", "مفتاح من themoviedb.org"),
 	"The views take effect after saving. Posters: without a TMDB key Lumen finds series (TVmaze) and the public channels (ARD guide), films only with the key.": (
 		"Die Ansichten gelten nach dem Speichern. Poster: Ohne TMDB-Schlüssel findet Lumen Serien (TVmaze) und die Öffentlich-Rechtlichen (ARD-Programm), Filme nur mit Schlüssel.",
@@ -308,6 +346,10 @@ def schluessel_speichern(text, ziel=SCHLUESSEL):
 		datei.write(text + "\n")
 	os.chmod(ziel + ".new", 0o600)
 	os.replace(ziel + ".new", ziel)
+	try:
+		optionen.sichern_extern()  # a new key goes to the backup on the drive right away
+	except Exception as fehler:
+		print("[Lumen] key backup", type(fehler).__name__)
 
 
 class OrtWahl:
@@ -420,6 +462,35 @@ def groesse(byte):
 	return "%d GB" % (byte // 1024 ** 3) if byte >= 10 * 1024 ** 3 else "%.1f GB" % (byte / 1024 ** 3) if byte >= 1024 ** 3 else "%d MB" % (byte // 1024 ** 2)
 
 
+class SuchFenster(MessageBox):
+	"""The poster search with its progress in front of the user. It looks like every other message of the skin. OK and EXIT close it,
+	the search goes on; the line in the settings keeps counting."""
+
+	def __init__(self, session):
+		MessageBox.__init__(self, session, self.stand(), MessageBox.TYPE_INFO)
+		from enigma import eTimer
+		self.takt = eTimer()
+		self.takt.callback.append(self.neu)
+		self.takt.start(1000)
+		self.onClose.append(self.takt.stop)
+
+	def stand(self):
+		from Components.Renderer import LumenPoster
+		n = LumenPoster.nachsuche
+		if n["laeuft"]:
+			return t("Poster search running\n\n%d of %d titles checked\n%d pictures found\n\nOK closes this window, the search goes on in the background.") % (n["fertig"], n["gesamt"], n["gefunden"])
+		return t("Poster search finished\n\n%d of %d titles have a picture now.\n\nFor the others no film database has one: sport, news, shopping and cooking shows usually have no poster.") % (n["gefunden"], n["gesamt"])
+
+	def neu(self):
+		try:
+			text = self.stand()
+			self["text"].setText(text)
+			if "Text" in self:
+				self["Text"].setText(text)
+		except Exception as fehler:
+			print("[Lumen] search window", type(fehler).__name__)
+
+
 class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 	skin = """
 	<screen name="LumenSettings" position="center,center" size="2400,1080" resolution="2560,1440" title="Lumen" flags="wfNoBorder" backgroundColor="#00101117">
@@ -451,9 +522,9 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			("colour", t("Colour"), ConfigSelection(default=wahl["colour"], choices=[("amber", t("Amber")), ("blue", t("Blue")), ("mint", t("Mint")), ("violet", t("Violet")), ("coral", t("Coral")), ("turquoise", t("Turquoise")), ("ice", t("Ice grey")), ("rose", t("Rosé")), ("lime", t("Lime")), ("lucia", "Lucia"), ("jason", "Jason")])),
 			("resolution", t("Resolution"), ConfigSelection(default=wahl.get("resolution", "1440"), choices=([("1440", t("2560x1440, as drawn"))] if optionen.darf_1440() else []) + [("1080", t("1920x1080, scaled down"))])),
 			("glass", t("Glass"), ConfigSelection(default=wahl["glass"], choices=[("light", t("Light")), ("medium", t("Medium")), ("strong", t("Opaque"))])),
-			("infobar", t("Infobar"), ConfigSelection(default=wahl["infobar"], choices=[("A", A), ("B", t("Compact, one bar")), ("C", t("With poster and short text"))] + [("D", t("Standard with backdrop")), ("E", t("Backdrop, clock on the left")), ("F", t("Compact with backdrop"))])),
+			("infobar", t("Infobar"), ConfigSelection(default=wahl["infobar"], choices=[("A", A), ("B", t("Compact, one bar")), ("C", t("With poster and short text"))] + [("D", t("Standard with backdrop")), ("E", t("Backdrop, clock on the left")), ("F", t("Compact with backdrop")), ("H", t("Corner card"))])),
 			("progress", t("Progress in the infobar"), ConfigSelection(default=wahl.get("progress", "bar"), choices=[("bar", t("Thin bar")), ("area", t("Tinted area")), ("both", t("Area and bar"))])),
-			("secondinfobar", t("Second infobar"), ConfigSelection(default=wahl["secondinfobar"], choices=[("A", A), ("B", t("With posters")), ("C", t("With backdrop"))])),
+			("secondinfobar", t("Second infobar"), ConfigSelection(default=wahl["secondinfobar"], choices=[("A", A), ("B", t("With posters")), ("C", t("With backdrop")), ("D", t("Tall, with backdrop and guide")), ("E", t("Poster page at the right edge"))])),
 			("eventview", t("Programme details"), ConfigSelection(default=wahl["eventview"], choices=[("A", A), ("B", t("Text only")), ("C", t("With backdrop"))])),
 			("epg", t("EPG of one channel"), ConfigSelection(default=wahl["epg"], choices=[("A", A), ("B", t("Wide list without image")), ("C", t("Portrait poster")), ("D", t("With backdrop"))])),
 			("channellist", t("Channel list"), ConfigSelection(default=wahl["channellist"], choices=[("A", A), ("B", t("Without poster")), ("C", t("Only the list")), ("D", t("With live TV"))])),
@@ -461,6 +532,7 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			("picons", t("Picons"), ConfigSelection(default=wahl["picons"], choices=[("free", t("Free")), ("tile", t("On a light tile"))])),
 			("badges", t("Picture and sound marks"), ConfigSelection(default=wahl["badges"], choices=[("icons", t("Symbols")), ("pills", t("Text pills"))])),
 			("rating", t("Rating and age at the title"), ConfigYesNo(default=wahl["rating"])),
+			("weather", t("Weather in the infobars"), ConfigYesNo(default=wahl.get("weather", True))),
 			("updates", t("Look for updates by itself"), ConfigYesNo(default=wahl["updates"])),
 			("xtra", t("Use xtraEvent pictures too"), ConfigYesNo(default=wahl.get("xtra", False))),
 			("posters", t("Poster storage"), ConfigSelection(default=wahl.get("posters", "auto"), choices=ablagen)),
@@ -485,6 +557,13 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 		if hasattr(self, "onChangedEntry"):
 			self.onChangedEntry.append(self.vorschau)
 		self.onLayoutFinish.append(self.vorschau)
+		# The poster search runs in the background: its line here has to move by itself
+		from enigma import eTimer
+		self.such_lief = False
+		self.such_takt = eTimer()
+		self.such_takt.callback.append(self.such_stand)
+		self.such_takt.start(2000)
+		self.onClose.append(self.such_takt.stop)
 
 	def vorschau(self):
 		"""Picture of the chosen view; the colour is shown on the infobar."""
@@ -508,9 +587,33 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 		except Exception as fehler:
 			print("[Lumen] preview", type(fehler).__name__)
 
+	def such_stand(self):
+		try:
+			from Components.Renderer import LumenPoster
+			laeuft = LumenPoster.nachsuche["laeuft"]
+			if laeuft or self.such_lief:  # once more at the end, for the result
+				self.zeigen()
+			self.such_lief = laeuft
+		except Exception as fehler:
+			print("[Lumen] search line", type(fehler).__name__)
+
 	def zeigen(self, text=""):
 		quellen = "   ·   Metadata provided by TheTVDB (thetvdb.com)" if schluessel_gesetzt(SCHLUESSEL_TVDB) else ""  # their terms ask for this line
-		self["status"].setText(text or t("TMDB key") + ": " + (t("set") if schluessel_gesetzt() else t("not set, series via TVmaze only")) + quellen)
+		self["status"].setText(text or self.nachsuche_text() or t("TMDB key") + ": " + (t("set") if schluessel_gesetzt() else t("not set, series via TVmaze only")) + quellen)
+
+	def nachsuche_text(self):
+		"""How far the search for missing posters is, or its result for ten minutes after the end."""
+		try:
+			from time import time
+			from Components.Renderer import LumenPoster
+			n = LumenPoster.nachsuche
+			if n["laeuft"]:
+				return t("Poster search: %d of %d titles, %d found so far") % (n["fertig"], n["gesamt"], n["gefunden"])
+			if n["ende"] and time() - n["ende"] < 600:
+				return t("Poster search finished: %d of %d titles have a picture now") % (n["gefunden"], n["gesamt"])
+		except Exception as fehler:
+			print("[Lumen] search state", type(fehler).__name__)
+		return ""
 
 	# A new value shows its picture at once. onChangedEntry alone does not fire on every image.
 	def keyLeft(self):
@@ -592,7 +695,7 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 				self.verdeckt = alt[:4] + "********" + alt[-4:]
 		except OSError:
 			pass
-		titel = t("A key is set. Type a new one to replace it.") if self.verdeckt else t("Key from themoviedb.org (API key v3)" if ziel == SCHLUESSEL else "Key from thetvdb.com (API key v4)")
+		titel = t("A key is set. Type a new one to replace it.") if self.verdeckt else t({SCHLUESSEL: "Key from themoviedb.org (API key v3)", SCHLUESSEL_FANART: "Key from fanart.tv (personal API key)"}.get(ziel, "Key from thetvdb.com (API key v4)"))
 		self.session.openWithCallback(self.tmdb_fertig, VirtualKeyBoard, title=titel, text=self.verdeckt)
 
 	def tmdb_fertig(self, text):
@@ -601,6 +704,38 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 		schluessel_speichern(schluessel_pruefen(text), getattr(self, "schluessel_ziel", SCHLUESSEL))
 		self.vergessen(still=True)
 		self.zeigen()
+
+	def vorab_bouquets(self, stelle=0):
+		"""Which bouquets are loaded ahead: the one on screen, all, or a choice. A bouquet is ticked with OK, the list
+		comes back at the same place until "Done"."""
+		wahl = vorab_wahl()
+		punkte = [(t("Done"), "fertig"), (("[x]  " if not wahl else "[  ]  ") + t("Only the bouquet on screen"), "aktuell"), (("[x]  " if "*" in wahl else "[  ]  ") + t("All bouquets"), "alle")]
+		try:
+			punkte += [(("[x]  " if datei in wahl else "[  ]  ") + name, datei) for datei, name, _ in tv_bouquets()]
+		except Exception as fehler:
+			print("[Lumen] bouquets", type(fehler).__name__)
+		self.session.openWithCallback(self.vorab_bouquet_gewaehlt, ChoiceBox, title=t("Bouquets for loading ahead"), list=punkte, selection=min(stelle, len(punkte) - 1))
+
+	def vorab_bouquet_gewaehlt(self, punkt):
+		if not punkt or punkt[1] == "fertig":
+			return
+		wahl = [w for w in vorab_wahl() if w != "*"]
+		if punkt[1] == "aktuell":
+			wahl = []
+		elif punkt[1] == "alle":
+			wahl = ["*"]
+		elif punkt[1] in wahl:
+			wahl.remove(punkt[1])
+		else:
+			wahl.append(punkt[1])
+		vorab_wahl_speichern(wahl)
+		try:
+			stelle = 3 + [b[0] for b in tv_bouquets()].index(punkt[1])
+		except (ValueError, Exception):
+			stelle = 0
+		if punkt[1] in ("aktuell", "alle"):
+			return
+		self.vorab_bouquets(stelle)
 
 	def update(self):
 		if self.laeuft:
@@ -611,13 +746,16 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 	def mehr(self):
 		if self.laeuft:
 			return
-		punkte = [(t("Tonight at 20:15"), "abend"), (t("Setup assistant"), "assistent"), (t("Load pictures ahead now"), "vorab"), (t("Weather place") + ((":  " + ort_gesetzt()) if ort_gesetzt() else ""), "wetter"), (t("TMDB key"), "tmdb"), (t("TheTVDB key") + ((":  " + t("set")) if schluessel_gesetzt(SCHLUESSEL_TVDB) else ""), "tvdb"), (t("Search again for posters not found"), "poster"), (t("Back up the settings now"), "sichern")]
+		punkte = [(t("Tonight at 20:15"), "abend"), (t("Setup assistant"), "assistent"), (t("Load pictures ahead now"), "vorab"), (t("Bouquets for loading ahead"), "vorab_wahl"), (t("Weather place") + ((":  " + ort_gesetzt()) if ort_gesetzt() else ""), "wetter"), (t("TMDB key"), "tmdb"), (t("TheTVDB key") + ((":  " + t("set")) if schluessel_gesetzt(SCHLUESSEL_TVDB) else ""), "tvdb"), (t("Search again for posters not found"), "poster"), (t("Back up the settings now"), "sichern")]
 		if optionen.laufwerk() and os.path.isfile(optionen.laufwerk() + "lumen.json"):
 			punkte.append((t("Load the backed-up settings"), "laden"))
 		if schluessel_gesetzt():
 			punkte.append((t("Remove the TMDB key"), "ohne"))
+		punkte.insert(6, (t("fanart.tv key") + ((":  " + t("set")) if schluessel_gesetzt(SCHLUESSEL_FANART) else ""), "fanart"))
 		if schluessel_gesetzt(SCHLUESSEL_TVDB):
 			punkte.append((t("Remove the TheTVDB key"), "ohne_tvdb"))
+		if schluessel_gesetzt(SCHLUESSEL_FANART):
+			punkte.append((t("Remove the fanart.tv key"), "ohne_fanart"))
 		self.session.openWithCallback(self.gewaehlt, ChoiceBox, title=t("More"), list=punkte)
 
 	def ort_fertig(self, name):
@@ -635,6 +773,8 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			from .wizard import LumenWizard
 			self.session.open(LumenWizard)
 			self.close()
+		elif punkt[1] == "vorab_wahl":
+			self.vorab_bouquets()
 		elif punkt[1] == "vorab":
 			anzahl = vorab_laden()
 			if anzahl < 0:
@@ -645,6 +785,14 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			self.tmdb()
 		elif punkt[1] == "tvdb":
 			self.tmdb(SCHLUESSEL_TVDB)
+		elif punkt[1] == "fanart":
+			self.tmdb(SCHLUESSEL_FANART)
+		elif punkt[1] == "ohne_fanart":
+			try:
+				os.remove(SCHLUESSEL_FANART)
+			except OSError:
+				pass
+			self.zeigen()
 		elif punkt[1] == "ohne_tvdb":
 			try:
 				os.remove(SCHLUESSEL_TVDB)
@@ -686,12 +834,19 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 	def vergessen(self, still=False):
 		try:
 			from Components.Renderer import LumenPoster
-			zahl = LumenPoster.vergessen()
+			if still:
+				LumenPoster.vergessen()
+				return
+			lief = LumenPoster.nachsuche["laeuft"]
+			zahl = LumenPoster.neu_suchen()
 		except Exception as fehler:
 			print("[Lumen] forget", type(fehler).__name__)
 			return
-		if not still:
-			self.session.open(MessageBox, t("%d searches without result forgotten. The posters are looked for again.") % zahl, MessageBox.TYPE_INFO, timeout=8)
+		if lief or zahl:
+			self.session.open(SuchFenster)
+		else:
+			self.session.open(MessageBox, t("No title is missing a picture."), MessageBox.TYPE_INFO, timeout=10)
+		self.zeigen()
 
 
 # ---------- update search at start ----------
@@ -810,13 +965,54 @@ def ohne_skin_setup():
 
 OHNE_LAUFWERK = "Loading pictures ahead needs a hard disk, SSD or USB stick as poster storage. The memory of the box is too small for several hundred pictures and would wear out. Connect a drive and choose it under Poster storage."
 VORAB_STUNDEN = 12   # how far ahead the programme is read
-VORAB_SENDER = 150   # at most this many channels of the bouquet
+VORAB_SENDER = 6000  # at most this many channels, a guard against endless lists
 vorab_tag = {"tag": ""}
 
 
+VORAB_WAHL = "/etc/enigma2/lumen_ahead.json"  # [] = the bouquet on screen, ["*"] = all, otherwise the file names of the chosen bouquets
+
+
+def vorab_wahl():
+	try:
+		with open(VORAB_WAHL, encoding="utf-8") as datei:
+			wahl = json.load(datei)
+		return [w for w in wahl if isinstance(w, str)] if isinstance(wahl, list) else []
+	except (OSError, ValueError):
+		return []
+
+
+def vorab_wahl_speichern(wahl):
+	with open(VORAB_WAHL + ".new", "w", encoding="utf-8") as datei:
+		json.dump(wahl, datei)
+	os.replace(VORAB_WAHL + ".new", VORAB_WAHL)
+	try:
+		optionen.sichern_extern()
+	except Exception as fehler:
+		print("[Lumen] ahead backup", type(fehler).__name__)
+
+
+def bouquet_datei(ref):
+	fund = re.search(r'FROM BOUQUET "([^"]+)"', ref.toString())
+	return fund.group(1) if fund else ""
+
+
+def tv_bouquets():
+	"""[(file name, name, reference)] of the TV bouquets, in the order of the channel list."""
+	from enigma import eServiceCenter, eServiceReference
+	zentrale = eServiceCenter.getInstance()
+	liste = zentrale.list(eServiceReference('1:7:1:0:0:0:0:0:0:0:FROM BOUQUET "bouquets.tv" ORDER BY bouquet'))
+	fertig = []
+	for b in (liste.getContent("R", True) if liste else []):
+		if b.flags & 1 and bouquet_datei(b):
+			info = zentrale.info(b)
+			fertig.append((bouquet_datei(b), (info and info.getName(b) or bouquet_datei(b)).strip(), b))
+	return fertig
+
+
 def vorab_laden():
-	"""Loading ahead: reads the programme of the bouquet the channel list is in and hands its titles to the poster
-	renderer, which fetches them in the background. Returns the number of titles."""
+	"""Loading ahead: reads the programme of the bouquets the user chose (Lumen settings, More), by default only the
+	bouquet on screen, and hands the titles to the poster renderer, which fetches them in the background.
+	Channels without EPG cost nothing. Returns the number of titles."""
 	try:
 		from time import time
 		from enigma import eEPGCache, eServiceCenter
@@ -824,9 +1020,24 @@ def vorab_laden():
 		from Components.Renderer import LumenPoster
 		if not LumenPoster.vorab_moeglich():
 			return -1
-		wurzel = InfoBar.instance.servicelist.getRoot()
-		dienste = eServiceCenter.getInstance().list(wurzel)
-		sender = [s for s in (dienste.getContent("R", True) if dienste else []) if not s.flags & 65][:VORAB_SENDER]
+		sender, gesehen = [], set()
+
+		def inhalt(wurzel):
+			dienste = eServiceCenter.getInstance().list(wurzel)
+			return dienste.getContent("R", True) if dienste else []
+
+		def dazu(wurzel):
+			for s in inhalt(wurzel):
+				name = s.toString()
+				if not s.flags & 65 and name not in gesehen and len(sender) < VORAB_SENDER:  # no folders, no markers
+					gesehen.add(name)
+					sender.append(s)
+		wahl = vorab_wahl()
+		if not wahl or "*" in wahl:
+			dazu(InfoBar.instance.servicelist.getRoot())  # what the user is looking at comes first
+		for datei, name, bouquet in (tv_bouquets() if wahl else []):
+			if "*" in wahl or datei in wahl:
+				dazu(bouquet)
 		epg, jetzt, sendungen = eEPGCache.getInstance(), int(time()), []
 		for s in sender:
 			for eintrag in epg.lookupEvent(["TBSE", (s.toString(), 0, jetzt, VORAB_STUNDEN * 60)]) or []:

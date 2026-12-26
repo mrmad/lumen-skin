@@ -65,12 +65,19 @@ Sechs Ansichten stehen in den Lumen-Einstellungen zur Wahl. Die drei mit Hinterg
 | ![Standard](images/infobar.jpg)<br>Standard | ![Kompakt, eine Leiste](images/infobar-compact.jpg)<br>Kompakt, eine Leiste |
 | ![Mit Poster und Kurztext](images/infobar-poster.jpg)<br>Mit Poster und Kurztext | ![Standard mit Hintergrundbild](images/infobar-backdrop.jpg)<br>Standard mit Hintergrundbild |
 | ![Hintergrundbild, Uhr links](images/infobar-backdrop-clock-left.jpg)<br>Hintergrundbild, Uhr links | ![Kompakt mit Hintergrundbild](images/infobar-backdrop-compact.jpg)<br>Kompakt mit Hintergrundbild |
+| ![Eck-Karte](images/infobar-corner-card.jpg)<br>Eck-Karte | |
 
 ### Zweite Infobar
 
 Drückst du ein zweites Mal OK, macht die Infobar Platz für Text: links, worum es in der laufenden Sendung geht, rechts die nächste.
 
 ![Zweite Infobar](images/second-infobar.jpg)
+
+Neu in 2.1, wählbar in den Lumen-Einstellungen: zwei weitere Ansichten. Die hohe zeigt das Logo der Sendung auf ihrem Hintergrundbild, Marken mit Altersfreigabe, Jahr, Land, Genre, Wertung und Länge, die Restminuten als Ring, die nächsten drei Sendungen und die Dienste, bei denen sie zu streamen ist. Die Plakat-Seite ist eine Spalte am rechten Rand und lässt zwei Drittel des Bildes frei. Logo, Marken und Streaming-Dienste kommen von TMDB und brauchen deinen TMDB-Schlüssel.
+
+| | |
+|---|---|
+| ![Hoch, mit Hintergrundbild und Programm](images/second-infobar-tall.jpg)<br>Hoch, mit Hintergrundbild und Programm | ![Plakat-Seite am rechten Rand](images/second-infobar-poster-page.jpg)<br>Plakat-Seite am rechten Rand |
 
 ### Senderliste
 
@@ -173,9 +180,9 @@ Unter **Erweiterungen › Lumen** lässt sich einstellen:
 | Farbe | Amber, Blau, Mint, Violett, Koralle, Türkis, Eisgrau, Rosé, Limette, Lucia, Jason; Lucia und Jason haben eine zweite Akzentfarbe |
 | Auflösung | 2560x1440, wie gezeichnet · 1920x1080, verkleinert (2560x1440 nur ab OpenATV 8.1 und auf Receivern, die es anbieten) |
 | Glas | Leicht · Mittel · Deckend (wie viel Bild durch die Leisten scheint) |
-| Infoleiste | Standard · Kompakt, eine Leiste · Mit Poster und Kurztext · Standard mit Hintergrundbild · Hintergrundbild, Uhr links · Kompakt mit Hintergrundbild |
+| Infoleiste | Standard · Kompakt, eine Leiste · Mit Poster und Kurztext · Standard mit Hintergrundbild · Hintergrundbild, Uhr links · Kompakt mit Hintergrundbild · Eck-Karte |
 | Fortschritt in der Infoleiste | Dünner Balken · Getönte Fläche · Fläche und Balken |
-| Zweite Infoleiste | Standard · Mit Postern für Jetzt und Danach · Mit Hintergrundbild |
+| Zweite Infoleiste | Standard · Mit Postern für Jetzt und Danach · Mit Hintergrundbild · Hoch, mit Hintergrundbild und Programm · Plakat-Seite am rechten Rand |
 | Sendungsinfo | Standard · Nur Text · Mit Hintergrundbild |
 | EPG eines Senders | Standard · Breite Liste ohne Bild · Hochformat-Poster · Mit Hintergrundbild |
 | Senderliste | Standard · Ohne Poster · Nur die Liste · Mit Live-Bild |
@@ -190,7 +197,7 @@ Unter **Erweiterungen › Lumen** lässt sich einstellen:
 
 Jede Auswahl zeigt als Vorschau ein echtes Bildschirmfoto von der Box. Grün speichert. Danach baut die Box den Skin neu, das dauert etwa eine Minute, und die Oberfläche startet neu. Jeder Bau beginnt bei den Dateien, mit denen der Skin kam, Standard und Amber sind also jederzeit wieder da. Die Auswahl steht in `/etc/enigma2/lumen.json` und übersteht Updates. Zum Umfärben der Bilder braucht es `python3-pillow`, ohne wechseln nur Texte und Linien die Farbe.
 
-Gelb sucht nach einer neuen Version. Blau öffnet **Mehr**: Heute Abend um 20:15, den Einrichtungsassistenten, Bilder jetzt vorab laden, den Wetter-Ort, die Schlüssel für TMDB und TheTVDB, die neue Suche nach nicht gefundenen Postern sowie Sichern und Laden deiner Einstellungen.
+Gelb sucht nach einer neuen Version. Blau öffnet **Mehr**: Heute Abend um 20:15, den Einrichtungsassistenten, Bilder jetzt vorab laden, den Wetter-Ort, die Schlüssel für TMDB, TheTVDB und fanart.tv, die neue Suche nach nicht gefundenen Postern sowie Sichern und Laden deiner Einstellungen.
 
 Unter Blau steht auch **Heute Abend um 20:15**: die Sendungen der ersten TV-Favoriten um 20:15 als Posterwand, Gelb schaltet auf das, was gerade läuft, OK schaltet um. Das gibt es auch in der Pluginliste und im Menü der Info-Taste.
 
@@ -245,6 +252,8 @@ Ohne Schlüssel gibt es Bilder für Serien und die Öffentlich-Rechtlichen, für
 ```sh
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
 ```
+
+Neu in 2.1: Ein eigener Schlüssel von fanart.tv, einzutragen unter Erweiterungen › Lumen › Mehr, bringt bessere Bilder zu Titeln, die TMDB gefunden hat: Hintergründe ohne Schrift, Poster in deiner Sprache und das Logo der Sendung. Er ist freiwillig.
 
 Seit 1.5 kommen zwei Quellen dazu. Die Sender selbst und die Programmlisten der Länder liefern Bilder für Magazine, Nachrichten und Shows, ohne Schlüssel: fernsehserien.de (Deutschland, Österreich, Schweiz), SRF, RTS und RSI, RaiPlay und Mediaset Infinity, BBC, RTVE. Ein eigener Schlüssel von thetvdb.com ist freiwillig und wird unter Erweiterungen › Lumen › Mehr eingetragen oder genauso in `/etc/enigma2/lumen_tvdb.txt` abgelegt. Es zählt nur der exakte Titel, und ein Bild mit dem Logo einer Sendung wird nie beschnitten.
 

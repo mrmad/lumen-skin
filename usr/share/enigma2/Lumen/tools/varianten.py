@@ -198,6 +198,52 @@ def infobar_e(s):
 	neu(s, BILD % (460, 35, x + b - 936, y, 936, h, r))
 
 
+def _kopf(s, x, y, nummer):
+	"""Channel logo with the number as a pill."""
+	neu(s, f'<widget source="session.CurrentService" render="Picon" position="{x},{y}" size="200,120" alphatest="blend" transparent="1" zPosition="4"><convert type="ServiceName">Reference</convert></widget>')
+	nx, ny = nummer
+	neu(s, f'<widget source="session.CurrentService" render="Label" position="{nx},{ny}" size="112,54" font="LTitle;36" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="27" halign="center" valign="center" noWrap="1" zPosition="4"><convert type="ServiceName">Number</convert></widget>')
+
+
+def _zeit(s, quelle, x, y, farbe="lDim", groesse=34):
+	for art, dx in (("StartTime", 0), ("EndTime", 122)):
+		neu(s, f'<widget source="{quelle}" render="Label" position="{x + dx},{y}" size="130,44" font="LNumber;{groesse}" foregroundColor="{farbe}" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="EventTime">{art}</convert><convert type="ClockToText">Default</convert></widget>')
+	neu(s, f'<eLabel text="–" position="{x + 88},{y}" size="30,44" font="LNumber;{groesse}" foregroundColor="{farbe}" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3" />')
+
+
+def _danach(s, x, y, breite):
+	neu(s, f'<widget source="session.Event_Next" render="Label" position="{x},{y}" size="120,44" font="LNumber;32" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="EventTime">StartTime</convert><convert type="ClockToText">Default</convert></widget>')
+	neu(s, f'<widget source="session.Event_Next" render="Label" position="{x + 124},{y}" size="{breite - 124},44" font="LText;34" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="EventName">Name</convert></widget>')
+
+
+def infobar_h(s, wetter=True):
+	"""Corner card: a small card at the bottom left with logo, number, title, times, what follows and the ring of minutes left.
+	To its right, on the middle line of the card, a chain of small tiles like stepping stones: weather, date, clock (the clock alone
+	in the corner looked lost)."""
+	jetzt, name = "session.Event_Now", '<convert type="EventName">Name</convert>'
+	weg(s, lambda e: True)
+	neu(s, '<eLabel position="80,1114" size="1640,262" backgroundColor="lGlass" cornerRadius="40" borderWidth="2" borderColor="lLine" zPosition="-2" />')
+	_kopf(s, 122, 1136, (166, 1296))
+	neu(s, '<eLabel position="364,1150" size="2,190" backgroundColor="lLine" />')
+	neu(s, f'<widget source="{jetzt}" render="Label" position="404,1136" size="1070,78" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3">{name}</widget>')
+	_zeit(s, jetzt, 406, 1222)
+	_danach(s, 406, 1288, 1070)
+	neu(s, f'<widget source="{jetzt}" render="LumenRing" width="13" position="1514,1160" size="170,170" alphatest="blend" transparent="1" zPosition="2"><convert type="EventTime">Progress</convert></widget>')
+	neu(s, f'<widget source="{jetzt}" render="Label" position="1514,1200" size="170,66" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="LumenGuide">Left</convert></widget>')
+	neu(s, '<eLabel text="min" position="1514,1264" size="170,32" font="LText;25" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" transparent="1" zPosition="3" />')
+	y, h = 1114 + (262 - 108) // 2, 108
+	stein = lambda x, b: neu(s, f'<eLabel position="{x},{y}" size="{b},{h}" backgroundColor="lGlass" cornerRadius="34" borderWidth="2" borderColor="lLine" zPosition="-2" />')
+	stein(2230, 250)
+	neu(s, f'<widget source="global.CurrentTime" render="Label" position="2230,{y}" size="250,{h}" font="LTitle;58" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="ClockToText">Default</convert></widget>')
+	stein(1948, 258)
+	neu(s, f'<widget source="global.CurrentTime" render="Label" position="1948,{y}" size="258,{h}" font="LText;34" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="ClockToText">Format:%a, %-d. %b</convert></widget>')
+	if wetter:
+		stein(1744, 180)
+		bilder = ",".join("graphics/icons/w44_%s.png" % n for n in ("sun", "moon", "partly", "clouds", "fog", "rain", "snow", "storm"))
+		neu(s, f'<widget source="global.CurrentTime" render="Pixmap" pixmaps="{bilder}" position="1768,{y + 32}" size="44,44" alphatest="blend" zPosition="3"><convert type="LumenWeather">Icon</convert></widget>')
+		neu(s, f'<widget source="global.CurrentTime" render="Label" position="1822,{y}" size="96,{h}" font="LNumber;36" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="LumenWeather">Temp</convert></widget>')
+
+
 def ohne_laufschrift(s):
 	"""A running text over the image: drawn the plain way it leaves a hole in the image and the live picture shows through.
 	OpenATV has a second way for exactly this, the text is drawn once and laid over what is under it (mode=cached)."""
@@ -285,6 +331,102 @@ def secondinfobar_c(s):
 	neu(s, '<widget source="session.Event_Next" render="Label" position="790,1290" size="654,44" font="LText;36" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1"><convert type="EventName">Name</convert></widget>')
 
 
+def secondinfobar_d(s, klein=False):
+	"""The tall view: almost two thirds of the screen for the running programme. Left the channel and a ring with what
+	is left of the programme. In the middle the title with a second line, a row of chips and the story. Right the
+	backdrop with the logo of the title and two tiles: what comes next, and the services that stream the programme."""
+	oben, hoch = 440, 936  # the card; the plain view starts at 792
+	for e in list(s):
+		l = lage(e)
+		if not l:
+			continue
+		x, y, b, h = l
+		wer = wandler(e)
+		if x >= 1474 and y >= 830:
+			s.remove(e)  # next moves below the image
+		elif (x, y, b) == (64, 792, 2432):
+			setzen(e, y=oben, h=hoch)
+		elif (x, y, b) == (456, 836, 2):
+			setzen(e, y=oben + 44, h=hoch - 88)
+		elif x < 456 and y < 1160:
+			setzen(e, y=y - 352)  # logo, number, name; clock and date stay at the bottom
+		elif 504 <= x < 1474:
+			if "Remaining" in wer or "FullDescription" in wer:
+				s.remove(e)  # what is left stands in the tile on the left, the story gets its own widget
+			elif y == 836:
+				setzen(e, y=484)
+			elif y == 888:
+				setzen(e, y=530, h=84)
+				e.set("font", "LTitle;62")
+			elif y == 964:
+				setzen(e, y=672, h=10)
+				e.set("cornerRadius", "5")
+	jetzt, naechste = "session.Event_Now", "session.Event_Next"
+	name = '<convert type="EventName">Name</convert>'
+	text = 'backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1"'
+	# glass, not a block: a breath of white over the card and a fine light line around it (colours are #AARRGGBB, AA = how see-through)
+	# outline only. A see-through fill does not blend with the card here, it cuts a hole down to the TV picture (seen on the box,
+	# 26.12.), so the fill is the card's own colour and only the line shows
+	kachel = 'backgroundColor="lGlass" cornerRadius="24" borderWidth="2" borderColor="#003c3e47" zPosition="1"'
+	zeile = 'font="LText;32" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2"'
+	# middle: second line, chips, the story down to the bottom
+	neu(s, f'<widget source="{jetzt}" render="LumenExtraText" art="second" position="504,614" size="940,44" font="LText;32" foregroundColor="lDim" {text}>{name}</widget>')
+	neu(s, f'<widget source="{jetzt}" render="LumenExtra" art="chips" position="504,700" size="940,50" alphatest="blend" transparent="1" zPosition="2">{name}</widget>')
+	neu(s, f'<widget source="{jetzt}" render="Label" position="504,768" size="940,{530 if klein else 548}" font="LText;38" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="top" transparent="1" scrollText="direction=top,startDelay=8000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1"><convert type="LumenGuide">Story</convert></widget>')
+	# every tile speaks the same way: an icon and its content, no headings
+	# left: a ring for what is left of the programme, the minutes in it, below it when it ends
+	neu(s, f'<eLabel position="88,822" size="348,318" {kachel} />')
+	neu(s, f'<widget source="{jetzt}" render="LumenRing" width="14" position="162,842" size="200,200" alphatest="blend" transparent="1" zPosition="2"><convert type="EventTime">Progress</convert></widget>')
+	neu(s, f'<widget source="{jetzt}" render="Label" position="162,892" size="200,76" font="LTitle;66" foregroundColor="lText" backgroundColor="lPanel2" halign="center" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="LumenGuide">Left</convert></widget>')
+	neu(s, '<eLabel text="min" position="162,966" size="200,36" font="LText;27" foregroundColor="lDim" backgroundColor="lPanel2" halign="center" valign="center" transparent="1" zPosition="3" />')
+	neu(s, '<ePixmap pixmap="graphics/icons/i_time.png" position="184,1070" size="40,40" alphatest="blend" zPosition="2" />')
+	neu(s, f'<widget source="{jetzt}" render="Label" position="236,1064" size="160,52" font="LNumber;36" foregroundColor="lText" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2"><convert type="EventTime">EndTime</convert><convert type="ClockToText">Default</convert></widget>')
+	# right: the image, below it what comes next and where the programme can be streamed
+	neu(s, f'<widget source="{jetzt}" render="LumenPoster" art="fanart" side="560" fade="170" position="1463,442" size="1031,580" radius="28" alphatest="blend" transparent="1" zPosition="-1">{name}</widget>')
+	neu(s, f'<widget source="{jetzt}" render="LumenExtra" art="logo" position="1900,482" size="556,210" alphatest="blend" transparent="1" zPosition="3">{name}</widget>')
+	neu(s, f'<eLabel position="1508,1036" size="952,204" {kachel} />')
+	neu(s, '<ePixmap pixmap="graphics/icons/i_time.png" position="1536,1118" size="40,40" alphatest="blend" zPosition="2" />')
+	for nr in (1, 2, 3):
+		y = 1050 + (nr - 1) * 60
+		if nr > 1:
+			neu(s, f'<eLabel position="1612,{y - 4}" size="826,2" backgroundColor="lLine" zPosition="2" />')
+		neu(s, f'<widget source="{jetzt}" render="Label" position="1612,{y}" size="116,52" foregroundColor="lAccent" {zeile.replace("LText;32", "LText;36")}><convert type="LumenGuide">NextTime{nr}</convert></widget>')
+		neu(s, f'<widget source="{jetzt}" render="Label" position="1734,{y}" size="704,52" foregroundColor="lText" {zeile.replace("LText;32", "LText;36")}><convert type="LumenGuide">NextTitle{nr}</convert></widget>')
+	neu(s, f'<widget source="{jetzt}" render="LumenExtra" art="stream" position="1508,1252" size="952,104" alphatest="blend" transparent="1" zPosition="1">{name}</widget>')
+
+
+def secondinfobar_e(s, klein=False):
+	"""Poster page: one column at the right edge over the whole height. Poster, clock and channel at the top, then title, progress,
+	chips and the description, at the bottom the next three programmes. Two thirds of the picture stay free."""
+	jetzt, name = "session.Event_Now", '<convert type="EventName">Name</convert>'
+	weg(s, lambda e: True)
+	x, b = 1920, 588
+	text = 'backgroundColor="lBg" valign="center" noWrap="1" transparent="1" zPosition="3"'
+	neu(s, '<eLabel position="1866,0" size="694,1440" backgroundColor="lGlass" zPosition="-2" />')
+	neu(s, '<eLabel position="1866,0" size="2,1440" backgroundColor="lLine" zPosition="-1" />')
+	neu(s, f'<widget source="{jetzt}" render="LumenPoster" position="{x},56" size="320,480" radius="22" alphatest="blend" transparent="1" zPosition="4">{name}</widget>')
+	rx, rb = x + 320 + 36, b - 320 - 36
+	neu(s, f'<widget source="global.CurrentTime" render="Label" position="{rx},60" size="{rb},76" font="LTitle;62" foregroundColor="lText" halign="left" {text}><convert type="ClockToText">Default</convert></widget>')
+	neu(s, f'<widget source="session.CurrentService" render="Picon" position="{rx},164" size="200,120" alphatest="blend" transparent="1" zPosition="4"><convert type="ServiceName">Reference</convert></widget>')
+	neu(s, f'<widget source="session.CurrentService" render="Label" position="{rx},300" size="{rb},52" font="LTitle;40" foregroundColor="lAccent" halign="left" {text}><convert type="ServiceName">Number</convert></widget>')
+	neu(s, f'<widget source="{jetzt}" render="Label" position="{rx},412" size="76,56" font="LTitle;46" foregroundColor="lAccent" halign="left" {text}><convert type="LumenGuide">Left</convert></widget>')
+	neu(s, f'<eLabel text="min" position="{rx + 78},418" size="100,48" font="LText;32" foregroundColor="lAccent" halign="left" {text} />')
+	neu(s, f'<widget source="{jetzt}" render="Label" position="{rx},478" size="130,44" font="LNumber;32" foregroundColor="lDim" halign="left" {text}><convert type="EventTime">EndTime</convert><convert type="ClockToText">Default</convert></widget>')
+	neu(s, f'<widget source="{jetzt}" render="Label" position="{x},572" size="{b},76" font="LTitle;52" foregroundColor="lText" halign="left" {text}>{name}</widget>')
+	neu(s, f'<widget source="{jetzt}" render="Progress" position="{x},664" size="{b},8" foregroundColor="lAccent" backgroundColor="lPanel2" cornerRadius="4" transparent="1" zPosition="3"><convert type="EventTime">Progress</convert></widget>')
+	neu(s, f'<widget source="{jetzt}" render="LumenExtra" art="chips" position="{x},696" size="{b},44" alphatest="blend" transparent="1" zPosition="3">{name}</widget>')
+	neu(s, f'<widget source="{jetzt}" render="Label" position="{x},768" size="{b},{416 if klein else 434}" font="LText;33" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="top" transparent="1" zPosition="3" scrollText="direction=top,startDelay=8000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1"><convert type="LumenGuide">Story</convert></widget>')
+	neu(s, f'<eLabel position="{x},1224" size="{b},2" backgroundColor="lLine" />')
+	for nr in (1, 2, 3):
+		y = 1244 + (nr - 1) * 58
+		neu(s, f'<widget source="{jetzt}" render="Label" position="{x},{y}" size="116,50" font="LText;34" foregroundColor="lAccent" halign="left" {text}><convert type="LumenGuide">NextTime{nr}</convert></widget>')
+		neu(s, f'<widget source="{jetzt}" render="Label" position="{x + 122},{y}" size="{b - 122},50" font="LText;34" foregroundColor="lText" halign="left" {text}><convert type="LumenGuide">NextTitle{nr}</convert></widget>')
+
+
+def ohne_wetter(s):
+	weg(s, lambda e: any(w in ("Icon", "Temp", "Text", "Today", "Place") for w in wandler(e)) and any(c.get("type") == "LumenWeather" for c in e.iter("convert")))
+
+
 # ---------- programme details ----------
 def eventview_b(s):
 	"""Only text: no poster, no scene image. The title moves to the top, the description gets the room."""
@@ -343,8 +485,8 @@ def eventview_c(s):
 	neu(s, '<widget source="Event" render="LumenPoster" art="fanart" half="1" side="2400" fade="640" dim="25" position="0,0" size="2560,1440" radius="0" alphatest="blend" transparent="1" zPosition="-3"><convert type="EventName">Name</convert></widget>')
 
 
-LAUF = "direction=left,startDelay=1000,stepDelay=12,stepSize=2,endDelay=2000,repeat=-1"
-TITEL_OHNE_LAUF = re.compile(r'<widget (?=[^>]*render="Label")(?=[^>]*noWrap="1")(?![^>]*scrollText)([^>]*?)>(\s*<convert type="EventName">Name</convert>\s*</widget>)')
+LAUF = "direction=left,startDelay=3000,stepDelay=12,stepSize=2,endDelay=3000,repeat=1"
+TITEL_OHNE_LAUF = re.compile(r'<widget (?=[^>]*render="Label")(?=[^>]*noWrap="1")(?![^>]*scrollText)([^>]*?)>(\s*<convert type="(?:EventName">Name|LumenGuide">NextTitle[1-3])</convert>\s*</widget>)')  # the next programmes too: they were cut off without scrolling
 
 
 def laufschrift(skin):
@@ -579,6 +721,9 @@ def paketliste_vu(s):
 
 
 def anwenden(skin, wahl):
+	# 1920x1080 rounds the fonts down, so a line is a little lower there than three quarters of the drawn one. A text field of many
+	# lines gets its height per resolution, else its last line stands cut in half in one of the two
+	klein = wahl.get("resolution") == "1080"
 	skin = kleine_fenster(skin)
 	skin = glas(skin, wahl.get("glass", "medium"))
 	if not wahl.get("rating", True):
@@ -596,12 +741,21 @@ def anwenden(skin, wahl):
 		skin = bearbeiten(skin, "InfoBar", infobar_b)
 	elif wahl["infobar"] == "C":
 		skin = bearbeiten(skin, "InfoBar", infobar_c)
-	if wahl.get("progress") in ("area", "both") and pillow():  # the area needs prepared images; without Pillow the bar stays
+	if wahl["infobar"] == "H":  # the corner card is built from nothing, so no step below reaches into it
+		skin = bearbeiten(skin, "InfoBar", lambda s: infobar_h(s, wahl.get("weather", True)))
+	elif wahl.get("progress") in ("area", "both") and pillow():  # the area needs prepared images; without Pillow the bar stays
 		skin = bearbeiten(skin, "InfoBar", fortschritt_flaeche if wahl["progress"] == "both" else fortschritt_nur_flaeche)
 	if wahl["infobar"] == "E":  # the free image lies above the tinted area, not under it
 		skin = bearbeiten(skin, "InfoBar", bild_oben)
 	if wahl.get("secondinfobar") == "C":
 		skin = bearbeiten(skin, "SecondInfoBar", secondinfobar_c)
+	if wahl.get("secondinfobar") == "D":
+		skin = bearbeiten(skin, "SecondInfoBar", lambda s: secondinfobar_d(s, klein))
+	if wahl.get("secondinfobar") == "E":
+		skin = bearbeiten(skin, "SecondInfoBar", lambda s: secondinfobar_e(s, klein))
+	if not wahl.get("weather", True):
+		for name in ("InfoBar", "SecondInfoBar"):
+			skin = bearbeiten(skin, name, ohne_wetter)
 	if wahl.get("secondinfobar") == "B":
 		skin = bearbeiten(skin, "SecondInfoBar", secondinfobar_b)
 	if wahl["eventview"] == "C":

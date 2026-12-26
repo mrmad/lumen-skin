@@ -65,12 +65,19 @@ Nelle impostazioni di Lumen ci sono sei viste. Le tre con immagine di sfondo son
 | ![Standard](images/infobar.jpg)<br>Standard | ![Compatta, una barra](images/infobar-compact.jpg)<br>Compatta, una barra |
 | ![Con locandina e testo](images/infobar-poster.jpg)<br>Con locandina e testo | ![Standard con sfondo](images/infobar-backdrop.jpg)<br>Standard con sfondo |
 | ![Sfondo, orologio a sinistra](images/infobar-backdrop-clock-left.jpg)<br>Sfondo, orologio a sinistra | ![Compatta con sfondo](images/infobar-backdrop-compact.jpg)<br>Compatta con sfondo |
+| ![Scheda d'angolo](images/infobar-corner-card.jpg)<br>Scheda d'angolo | |
 
 ### Seconda infobar
 
 Premendo OK una seconda volta la barra lascia spazio al testo: a sinistra la trama del programma in corso, a destra quella del successivo.
 
 ![Seconda infobar](images/second-infobar.jpg)
+
+Novità della 2.1, da scegliere nelle impostazioni di Lumen: due viste in più. Quella alta mostra il logo del programma sul suo sfondo, etichette con età consigliata, anno, paese, genere, voto e durata, i minuti rimanenti come anello, i prossimi tre programmi e i servizi su cui è disponibile in streaming. La pagina locandina è una colonna sul bordo destro e lascia liberi due terzi dell'immagine. Logo, etichette e servizi di streaming arrivano da TMDB e richiedono la tua chiave TMDB.
+
+| | |
+|---|---|
+| ![Alta, con sfondo e guida](images/second-infobar-tall.jpg)<br>Alta, con sfondo e guida | ![Pagina locandina sul bordo destro](images/second-infobar-poster-page.jpg)<br>Pagina locandina sul bordo destro |
 
 ### Lista canali
 
@@ -173,9 +180,9 @@ In **Plugin › Lumen** puoi scegliere:
 | Colore | Ambra, Blu, Menta, Viola, Corallo, Turchese, Grigio ghiaccio, Rosa, Lime, Lucia, Jason; Lucia e Jason hanno un secondo colore d’accento |
 | Risoluzione | 2560x1440, come disegnato · 1920x1080, ridotto (2560x1440 solo da OpenATV 8.1 e sui ricevitori che la offrono) |
 | Vetro | Leggero · Medio · Coprente (quanto si vede l’immagine attraverso le barre) |
-| Barra info | Standard · Compatta, una barra · Con locandina e testo · Standard con sfondo · Sfondo, orologio a sinistra · Compatta con sfondo |
+| Barra info | Standard · Compatta, una barra · Con locandina e testo · Standard con sfondo · Sfondo, orologio a sinistra · Compatta con sfondo · Scheda d'angolo |
 | Avanzamento nella barra | Barra sottile · Area colorata · Area e barra |
-| Seconda barra info | Standard · Con locandine · Con immagine di sfondo |
+| Seconda barra info | Standard · Con locandine · Con immagine di sfondo · Alta, con sfondo e guida · Pagina locandina sul bordo destro |
 | Dettagli programma | Standard · Solo testo · Con immagine di sfondo |
 | EPG di un canale | Standard · Lista larga senza immagine · Locandina verticale · Con immagine di sfondo |
 | Lista canali | Standard · Senza locandina · Solo la lista · Con TV in diretta |
@@ -190,7 +197,7 @@ In **Plugin › Lumen** puoi scegliere:
 
 Ogni scelta mostra come anteprima una schermata reale del ricevitore. Il verde salva. Poi la skin viene ricostruita sul ricevitore, ci vuole circa un minuto, e l’interfaccia si riavvia. Ogni costruzione parte dai file originali della skin, quindi puoi sempre tornare a Standard e Amber. Le scelte sono salvate in `/etc/enigma2/lumen.json` e restano dopo gli aggiornamenti. Per ricolorare le immagini serve `python3-pillow`; senza cambiano colore solo testi e linee.
 
-Il giallo cerca una nuova versione. Il blu apre **Altro**: Stasera alle 20:15, la configurazione guidata, il caricamento immediato delle immagini, la località del meteo, le chiavi di TMDB e TheTVDB, una nuova ricerca delle locandine non trovate e il salvataggio o il ripristino delle impostazioni.
+Il giallo cerca una nuova versione. Il blu apre **Altro**: Stasera alle 20:15, la configurazione guidata, il caricamento immediato delle immagini, la località del meteo, le chiavi di TMDB, TheTVDB e fanart.tv, una nuova ricerca delle locandine non trovate e il salvataggio o il ripristino delle impostazioni.
 
 Sotto il blu c’è anche **Stasera alle 20:15**: i programmi delle 20:15 dei tuoi primi preferiti TV come parete di locandine; il giallo passa a ciò che è in onda ora, OK cambia canale. Si trova anche nell’elenco dei plugin e nel menu del tasto Info.
 
@@ -238,6 +245,8 @@ Senza configurazione le immagini arrivano da TVmaze (solo serie). Con una chiave
 ```sh
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
 ```
+
+Novità della 2.1: una chiave personale di fanart.tv, da inserire in Estensioni › Lumen › Altro, porta immagini migliori per i titoli trovati da TMDB: sfondi senza scritte, locandine nella tua lingua e il logo del programma. È facoltativa.
 
 Dalla 1.5 si aggiungono due fonti. Le emittenti stesse e le guide TV nazionali forniscono immagini per rubriche, telegiornali e show, senza chiave: fernsehserien.de (Germania, Austria, Svizzera), SRF, RTS e RSI, RaiPlay e Mediaset Infinity, BBC, RTVE. Una tua chiave di thetvdb.com è facoltativa: si inserisce in Plugin › Lumen › Altro oppure allo stesso modo in `/etc/enigma2/lumen_tvdb.txt`. Conta solo il titolo esatto e un'immagine con il logo di un programma non viene mai ritagliata.
 

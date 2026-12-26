@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.1 (2026-12-26)
+
+### New
+
+- **Infobar "Corner card":** a small card at the bottom left with channel logo, number, title, times, the next programme and the minutes left as a ring. Weather, date and clock stand beside it as small tiles; the rest of the picture stays free
+- **Second infobar "Tall, with backdrop and guide":** the logo of the programme on its backdrop, a row of chips with age rating, year, country, genre, rating and length, the description without the lines the broadcaster puts in front of it, the minutes left as a ring, the next three programmes and the logos of the services where the programme can be streamed
+- **Second infobar "Poster page at the right edge":** one column over the whole height with poster, clock, channel, title, chips, description and the next three programmes. Two thirds of the picture stay free
+- Logo, chips and streaming services come from TMDB and need your TMDB key. Without a key these views show title, description and the next programmes
+- **fanart.tv** as a further source of images, with a key of your own under More: backdrops without lettering, posters in the language of the receiver and the logos of programmes
+- Loading images ahead: choose the bouquets it covers (the current one, all, or single ones)
+- Searching again for posters that were not found now shows a window with the progress and the result
+- Switch "Weather in the infobars"
+- Setup assistant: the new views with their screenshots
+
+### Changed
+
+- Top line of the infobar: resolution and sound are shown on encrypted channels too; source, hops and protocol are gone and the server name has more room
+- A title that does not fit starts to run after three seconds and runs once instead of without end. The lines of the next programmes run too
+- OpenATV 8.0: a running title starts again every time the infobar is shown. That image stopped it after the first showing
+- Posters: a film that is far better known than one of the same name in your language now wins ("Titanic" showed a film from 1943)
+- Stored images: up to 10 GB on a drive, at most half of it. In the flash of the receiver the limit stays at 100 MB
+- The keys for TheTVDB and fanart.tv are part of the backup on your drive and come back after a new image
+- More plugin windows in the look of the skin
+
+### Fixed
+
+- Searching again for posters found nothing for most titles although a TMDB key was set
+- EPG Import: the status lines at the bottom were cut off
+- Setup windows: the footnote lay behind the list
+
 ## 2.0 (2026-12-24)
 
 ### New

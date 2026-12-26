@@ -65,12 +65,19 @@ Six vues au choix dans les réglages de Lumen. Les trois avec image d’arrière
 | ![Standard](images/infobar.jpg)<br>Standard | ![Compacte, une barre](images/infobar-compact.jpg)<br>Compacte, une barre |
 | ![Avec affiche et texte](images/infobar-poster.jpg)<br>Avec affiche et texte | ![Standard avec arrière-plan](images/infobar-backdrop.jpg)<br>Standard avec arrière-plan |
 | ![Arrière-plan, horloge à gauche](images/infobar-backdrop-clock-left.jpg)<br>Arrière-plan, horloge à gauche | ![Compacte avec arrière-plan](images/infobar-backdrop-compact.jpg)<br>Compacte avec arrière-plan |
+| ![Carte d'angle](images/infobar-corner-card.jpg)<br>Carte d'angle | |
 
 ### Deuxième infobar
 
 Un deuxième appui sur OK et la barre laisse la place au texte : à gauche le sujet du programme en cours, à droite celui du suivant.
 
 ![Deuxième infobar](images/second-infobar.jpg)
+
+Nouveau dans la 2.1, à choisir dans les réglages de Lumen : deux vues de plus. La vue haute montre le logo du programme sur son arrière-plan, des étiquettes avec l'âge conseillé, l'année, le pays, le genre, la note et la durée, les minutes restantes en anneau, les trois programmes suivants et les services où il est disponible en streaming. La page affiche est une colonne au bord droit et laisse libres deux tiers de l'image. Le logo, les étiquettes et les services de streaming viennent de TMDB et demandent ta clé TMDB.
+
+| | |
+|---|---|
+| ![Haute, avec arrière-plan et guide](images/second-infobar-tall.jpg)<br>Haute, avec arrière-plan et guide | ![Page affiche au bord droit](images/second-infobar-poster-page.jpg)<br>Page affiche au bord droit |
 
 ### Liste des chaînes
 
@@ -173,9 +180,9 @@ Sous **Extensions › Lumen**, vous pouvez choisir :
 | Couleur | Ambre, Bleu, Menthe, Violet, Corail, Turquoise, Gris glacier, Rosé, Citron vert, Lucia, Jason ; Lucia et Jason ont une seconde couleur d’accent |
 | Résolution | 2560x1440, comme dessiné · 1920x1080, réduit (2560x1440 seulement à partir d’OpenATV 8.1 et sur les récepteurs qui la proposent) |
 | Verre | Léger · Moyen · Opaque (la part d’image visible à travers les barres) |
-| Barre d'infos | Standard · Compacte, une barre · Avec affiche et texte · Standard avec arrière-plan · Arrière-plan, horloge à gauche · Compacte avec arrière-plan |
+| Barre d'infos | Standard · Compacte, une barre · Avec affiche et texte · Standard avec arrière-plan · Arrière-plan, horloge à gauche · Compacte avec arrière-plan · Carte d'angle |
 | Progression dans la barre | Barre fine · Zone teintée · Zone et barre |
-| Seconde barre d'infos | Standard · Avec affiches · Avec image de fond |
+| Seconde barre d'infos | Standard · Avec affiches · Avec image de fond · Haute, avec arrière-plan et guide · Page affiche au bord droit |
 | Détails de l'émission | Standard · Texte seul · Avec image de fond |
 | EPG d'une chaîne | Standard · Liste large sans image · Affiche portrait · Avec image de fond |
 | Liste des chaînes | Standard · Sans affiche · Liste seule · Avec TV en direct |
@@ -190,7 +197,7 @@ Sous **Extensions › Lumen**, vous pouvez choisir :
 
 Chaque choix affiche en aperçu une vraie capture du récepteur. Le vert enregistre. Le skin est alors reconstruit sur le récepteur, ce qui prend environ une minute, puis l’interface redémarre. Chaque construction part des fichiers d’origine du skin : on peut toujours revenir à Standard et Amber. Les choix sont conservés dans `/etc/enigma2/lumen.json` et survivent aux mises à jour. La recoloration des images nécessite `python3-pillow` ; sans lui, seuls les textes et les lignes changent de couleur.
 
-Le jaune cherche une nouvelle version. Le bleu ouvre **Plus** : Ce soir à 20h15, l'assistant de configuration, le chargement immédiat des images, le lieu de la météo, les clés TMDB et TheTVDB, une nouvelle recherche des affiches introuvables, ainsi que la sauvegarde et le chargement de tes réglages.
+Le jaune cherche une nouvelle version. Le bleu ouvre **Plus** : Ce soir à 20h15, l'assistant de configuration, le chargement immédiat des images, le lieu de la météo, les clés TMDB, TheTVDB et fanart.tv, une nouvelle recherche des affiches introuvables, ainsi que la sauvegarde et le chargement de tes réglages.
 
 Le bleu ouvre aussi **Ce soir à 20h15** : les émissions de 20h15 de vos premiers favoris TV sous forme de mur d’affiches ; le jaune passe à ce qui est diffusé maintenant, OK change de chaîne. On le trouve aussi dans la liste des plugins et dans le menu de la touche Info.
 
@@ -238,6 +245,8 @@ Sans réglage, les images viennent de TVmaze (séries seulement). Avec une clé 
 ```sh
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
 ```
+
+Nouveau dans la 2.1 : une clé personnelle de fanart.tv, à saisir dans Extensions › Lumen › Plus, apporte de meilleures images pour les titres trouvés par TMDB : des arrière-plans sans texte, des affiches dans ta langue et le logo du programme. Elle est facultative.
 
 Depuis la 1.5, deux sources s'ajoutent. Les chaînes elles-mêmes et les guides nationaux fournissent des images pour les magazines, journaux télévisés et divertissements, sans clé : fernsehserien.de (Allemagne, Autriche, Suisse), SRF, RTS et RSI, RaiPlay et Mediaset Infinity, BBC, RTVE. Une clé personnelle de thetvdb.com est facultative : elle se saisit sous Extensions › Lumen › Plus ou de la même façon dans `/etc/enigma2/lumen_tvdb.txt`. Seul le titre exact compte, et une image portant le logo d'une émission n'est jamais recadrée.
 

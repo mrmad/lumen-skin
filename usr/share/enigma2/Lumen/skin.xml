@@ -410,7 +410,7 @@
 			<convert type="EventTime">Remaining</convert>
 			<convert type="RemainingToText"></convert>
 		</widget>
-		<widget source="session.Event_Now" render="Label" position="504,1144" size="1300,76" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=1000,stepDelay=12,stepSize=2,endDelay=2000,repeat=-1">
+		<widget source="session.Event_Now" render="Label" position="504,1144" size="1300,76" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=3000,stepDelay=12,stepSize=2,endDelay=3000,repeat=1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<widget source="session.Event_Now" render="FixedLabel" text=" " position="1820,1160" size="120,44" font="LTitle;12" backgroundColor="lAccent" cornerRadius="12" zPosition="2">
@@ -437,7 +437,7 @@
 			<convert type="EventTime">StartTime</convert>
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<widget source="session.Event_Next" render="Label" position="816,1284" size="1244,44" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=1000,stepDelay=12,stepSize=2,endDelay=2000,repeat=-1">
+		<widget source="session.Event_Next" render="Label" position="816,1284" size="1244,44" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=3000,stepDelay=12,stepSize=2,endDelay=3000,repeat=1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<!-- Right: clock, date, weather, signal -->
@@ -590,45 +590,39 @@
 		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_system.png,graphics/icons/i_free.png" position="104,974" size="40,40" alphatest="blend" zPosition="3">
 			<convert type="LumenEcm">Icon1</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="156,966" size="260,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="session.CurrentService" render="Label" position="156,966" size="300,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenEcm">System</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_reader.png,graphics/icons/empty.png" position="432,974" size="40,40" alphatest="blend" zPosition="3">
+		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_reader.png,graphics/icons/empty.png" position="480,974" size="40,40" alphatest="blend" zPosition="3">
 			<convert type="LumenEcm">Icon2</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="484,966" size="216,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="session.CurrentService" render="Label" position="532,966" size="300,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenEcm">Reader</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_source.png,graphics/icons/i_video.png,graphics/icons/empty.png" position="716,974" size="40,40" alphatest="blend" zPosition="3">
-			<convert type="LumenEcm">Icon3</convert>
-		</widget>
-		<widget source="session.CurrentService" render="Label" position="768,966" size="250,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
-			<convert type="LumenEcm">Source</convert>
-		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_time.png,graphics/icons/i_audio.png,graphics/icons/empty.png" position="1034,974" size="40,40" alphatest="blend" zPosition="3">
+		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_time.png,graphics/icons/empty.png,graphics/icons/empty.png" position="850,974" size="40,40" alphatest="blend" zPosition="3">
 			<convert type="LumenEcm">Icon4</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="1086,966" size="130,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<widget source="session.CurrentService" render="Label" position="902,966" size="140,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenEcm">Time</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_hops.png,graphics/icons/empty.png" position="1232,974" size="40,40" alphatest="blend" zPosition="3">
-			<convert type="LumenEcm">Icon5</convert>
+		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_video.png,graphics/icons/empty.png" position="1060,974" size="40,40" alphatest="blend" zPosition="3">
+			<convert type="LumenEcm">Icon8</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="1284,966" size="50,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
-			<convert type="LumenEcm">Hops</convert>
+		<widget source="session.CurrentService" render="Label" position="1112,966" size="220,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+			<convert type="LumenEcm">VideoAll</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_protocol.png,graphics/icons/empty.png" position="1350,974" size="40,40" alphatest="blend" zPosition="3">
-			<convert type="LumenEcm">Icon6</convert>
+		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_audio.png,graphics/icons/empty.png" position="1350,974" size="40,40" alphatest="blend" zPosition="3">
+			<convert type="LumenEcm">Icon9</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="1402,966" size="204,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
-			<convert type="LumenEcm">Protocol</convert>
+		<widget source="session.CurrentService" render="Label" position="1402,966" size="280,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+			<convert type="LumenEcm">AudioAll</convert>
 		</widget>
-		<ePixmap pixmap="graphics/icons/i_vpn.png" position="1622,974" size="40,40" alphatest="blend" zPosition="3" />
-		<widget source="session.CurrentService" render="Label" position="1674,966" size="346,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<ePixmap pixmap="graphics/icons/i_vpn.png" position="1692,974" size="40,40" alphatest="blend" zPosition="3" />
+		<widget source="session.CurrentService" render="Label" position="1744,966" size="316,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenNetwork">VPN</convert>
 		</widget>
-		<ePixmap pixmap="graphics/icons/i_ip.png" position="2036,974" size="40,40" alphatest="blend" zPosition="3" />
-		<widget source="session.CurrentService" render="Label" position="2088,966" size="244,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
+		<ePixmap pixmap="graphics/icons/i_ip.png" position="2070,974" size="40,40" alphatest="blend" zPosition="3" />
+		<widget source="session.CurrentService" render="Label" position="2120,966" size="214,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenNetwork">IP</convert>
 		</widget>
 		<widget source="session.CurrentService" render="Pixmap" pixmap="graphics/icons/i_temp.png" position="2340,974" size="40,40" alphatest="blend" zPosition="3">
@@ -638,15 +632,9 @@
 		<widget source="session.CurrentService" render="Label" position="2384,966" size="96,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1" zPosition="2">
 			<convert type="LumenTemp" />
 		</widget>
-		<!-- free channels: notice, resolution and sound in the same places -->
+		<!-- free channels: the notice in the place of the system -->
 		<widget source="session.CurrentService" render="Label" position="156,966" size="500,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2">
 			<convert type="LumenEcm">Notice</convert>
-		</widget>
-		<widget source="session.CurrentService" render="Label" position="768,966" size="250,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2">
-			<convert type="LumenEcm">Video</convert>
-		</widget>
-		<widget source="session.CurrentService" render="Label" position="1086,966" size="520,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2">
-			<convert type="LumenEcm">Audio</convert>
 		</widget>
 	</screen>
 
@@ -685,7 +673,7 @@
 			<convert type="EventTime">EndTime</convert>
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<widget source="session.Event_Now" render="Label" position="504,888" size="940,68" font="LTitle;50" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=1000,stepDelay=12,stepSize=2,endDelay=2000,repeat=-1">
+		<widget source="session.Event_Now" render="Label" position="504,888" size="940,68" font="LTitle;50" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=3000,stepDelay=12,stepSize=2,endDelay=3000,repeat=1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<widget source="session.Event_Now" render="Label" position="1144,836" size="300,44" font="LNumber;34" foregroundColor="lDim" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1">
@@ -710,7 +698,7 @@
 			<convert type="EventTime">EndTime</convert>
 			<convert type="ClockToText">Default</convert>
 		</widget>
-		<widget source="session.Event_Next" render="Label" position="1508,888" size="940,68" font="LTitle;50" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=1000,stepDelay=12,stepSize=2,endDelay=2000,repeat=-1">
+		<widget source="session.Event_Next" render="Label" position="1508,888" size="940,68" font="LTitle;50" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" scrollText="direction=left,startDelay=3000,stepDelay=12,stepSize=2,endDelay=3000,repeat=1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<eLabel position="1508,967" size="940,2" backgroundColor="lLine" />
@@ -893,7 +881,7 @@
 			<convert type="EventTime">Remaining</convert>
 			<convert type="RemainingToText"></convert>
 		</widget>
-		<widget source="ServiceEvent" render="Label" position="1556,878" size="908,64" font="LTitle;44" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" scrollText="direction=left,startDelay=1000,stepDelay=12,stepSize=2,endDelay=2000,repeat=-1">
+		<widget source="ServiceEvent" render="Label" position="1556,878" size="908,64" font="LTitle;44" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" scrollText="direction=left,startDelay=3000,stepDelay=12,stepSize=2,endDelay=3000,repeat=1">
 			<convert type="EventName">Name</convert>
 		</widget>
 		<eLabel position="1556,956" size="908,8" backgroundColor="#00555862" cornerRadius="4" zPosition="2" />

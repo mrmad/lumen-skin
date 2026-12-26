@@ -13,5 +13,7 @@ keep the licence note and the original author, and do not use it with images of 
 - Images and schedule of the German public channels: ARD programme guide (programm-api.ard.de). The pictures belong to the broadcasters and are only shown on the receiver, never stored in this repository
 - Images: [TVmaze](https://www.tvmaze.com), data under CC BY-SA
 - Images with your own key: [TMDB](https://www.themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB.
+- Where a programme can be streamed: the list and the logos of the services come from TMDB, which takes them from [JustWatch](https://www.justwatch.com)
+- Images with your own key: [fanart.tv](https://fanart.tv)
 
 Product and plugin names belong to their owners. The icons, buttons and the boot logo were drawn for this skin.

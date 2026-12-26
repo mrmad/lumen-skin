@@ -65,12 +65,19 @@ En los ajustes de Lumen hay seis vistas. Las tres con imagen de fondo son nuevas
 | ![Estándar](images/infobar.jpg)<br>Estándar | ![Compacta, una barra](images/infobar-compact.jpg)<br>Compacta, una barra |
 | ![Con póster y texto](images/infobar-poster.jpg)<br>Con póster y texto | ![Estándar con fondo](images/infobar-backdrop.jpg)<br>Estándar con fondo |
 | ![Fondo, reloj a la izquierda](images/infobar-backdrop-clock-left.jpg)<br>Fondo, reloj a la izquierda | ![Compacta con fondo](images/infobar-backdrop-compact.jpg)<br>Compacta con fondo |
+| ![Tarjeta de esquina](images/infobar-corner-card.jpg)<br>Tarjeta de esquina | |
 
 ### Segunda infobar
 
 Al pulsar OK por segunda vez, la barra deja sitio al texto: a la izquierda, de qué trata el programa actual; a la derecha, el siguiente.
 
 ![Segunda infobar](images/second-infobar.jpg)
+
+Novedad de la 2.1, se elige en los ajustes de Lumen: dos vistas más. La alta muestra el logotipo del programa sobre su fondo, etiquetas con edad recomendada, año, país, género, nota y duración, los minutos restantes como anillo, los tres programas siguientes y los servicios donde se puede ver en streaming. La página de póster es una columna en el borde derecho y deja libres dos tercios de la imagen. El logotipo, las etiquetas y los servicios de streaming vienen de TMDB y necesitan tu clave de TMDB.
+
+| | |
+|---|---|
+| ![Alta, con fondo y guía](images/second-infobar-tall.jpg)<br>Alta, con fondo y guía | ![Página de póster en el borde derecho](images/second-infobar-poster-page.jpg)<br>Página de póster en el borde derecho |
 
 ### Lista de canales
 
@@ -173,9 +180,9 @@ En **Extensiones › Lumen** puedes elegir:
 | Color | Ámbar, Azul, Menta, Violeta, Coral, Turquesa, Gris hielo, Rosa, Lima, Lucia, Jason; Lucia y Jason tienen un segundo color de acento |
 | Resolución | 2560x1440, como dibujado · 1920x1080, reducido (2560x1440 solo desde OpenATV 8.1 y en receptores que la ofrecen) |
 | Cristal | Ligero · Medio · Opaco (cuánta imagen se ve a través de las barras) |
-| Barra de info | Estándar · Compacta, una barra · Con póster y texto · Estándar con fondo · Fondo, reloj a la izquierda · Compacta con fondo |
+| Barra de info | Estándar · Compacta, una barra · Con póster y texto · Estándar con fondo · Fondo, reloj a la izquierda · Compacta con fondo · Tarjeta de esquina |
 | Progreso en la barra | Barra fina · Área teñida · Área y barra |
-| Segunda barra de info | Estándar · Con pósteres · Con imagen de fondo |
+| Segunda barra de info | Estándar · Con pósteres · Con imagen de fondo · Alta, con fondo y guía · Página de póster en el borde derecho |
 | Detalles del programa | Estándar · Solo texto · Con imagen de fondo |
 | EPG de un canal | Estándar · Lista ancha sin imagen · Póster vertical · Con imagen de fondo |
 | Lista de canales | Estándar · Sin póster · Solo la lista · Con TV en directo |
@@ -190,7 +197,7 @@ En **Extensiones › Lumen** puedes elegir:
 
 Cada opción muestra como vista previa una captura real del receptor. El verde guarda. Después la skin se vuelve a construir en el receptor, tarda alrededor de un minuto, y la interfaz se reinicia. Cada construcción parte de los archivos originales de la skin, así que siempre puedes volver a Standard y Amber. Las opciones se guardan en `/etc/enigma2/lumen.json` y sobreviven a las actualizaciones. Para recolorear las imágenes hace falta `python3-pillow`; sin él solo cambian de color los textos y las líneas.
 
-El amarillo busca una versión nueva. El azul abre **Más**: Esta noche a las 20:15, el asistente de configuración, la carga inmediata de las imágenes, la ubicación para el tiempo, las claves de TMDB y TheTVDB, una nueva búsqueda de los pósteres no encontrados y guardar o cargar tus ajustes.
+El amarillo busca una versión nueva. El azul abre **Más**: Esta noche a las 20:15, el asistente de configuración, la carga inmediata de las imágenes, la ubicación para el tiempo, las claves de TMDB, TheTVDB y fanart.tv, una nueva búsqueda de los pósteres no encontrados y guardar o cargar tus ajustes.
 
 En el azul también está **Esta noche a las 20:15**: los programas de las 20:15 de tus primeros favoritos de TV como un muro de pósteres; el amarillo cambia a lo que se emite ahora y OK cambia de canal. También está en la lista de plugins y en el menú de la tecla Info.
 
@@ -238,6 +245,8 @@ Sin configurar nada, las imágenes vienen de TVmaze (solo series). Con una clave
 ```sh
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
 ```
+
+Novedad de la 2.1: una clave propia de fanart.tv, que se introduce en Extensiones › Lumen › Más, trae mejores imágenes para los títulos que TMDB ha encontrado: fondos sin texto, pósteres en tu idioma y el logotipo del programa. Es opcional.
 
 Desde la 1.5 hay dos fuentes más. Las propias cadenas y las guías nacionales aportan imágenes para magacines, informativos y programas de entretenimiento, sin clave: fernsehserien.de (Alemania, Austria, Suiza), SRF, RTS y RSI, RaiPlay y Mediaset Infinity, BBC, RTVE. Una clave propia de thetvdb.com es opcional: se introduce en Extensiones › Lumen › Más o del mismo modo en `/etc/enigma2/lumen_tvdb.txt`. Solo cuenta el título exacto, y una imagen con el logotipo de un programa nunca se recorta.
 

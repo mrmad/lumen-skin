@@ -37,6 +37,8 @@ except ImportError:  # test on a computer
 
 SCHLUESSEL = "/etc/enigma2/lumen_tmdb.txt"
 SCHLUESSEL_TVDB = "/etc/enigma2/lumen_tvdb.txt"
+SCHLUESSEL_FANART = "/etc/enigma2/lumen_fanart.txt"  # optional: fanart.tv has textless backdrops and posters in more languages
+FANART = "https://webservice.fanart.tv/v3/"
 ORDNER = "/tmp/lumen-posters/"
 SKINS = "/usr/share/enigma2/"
 ARD = "https://programm-api.ard.de/program/api/program?day="
@@ -45,7 +47,7 @@ SPRACHEN = ("de", "en", "it", "fr", "es", "ru", "ar", "da", "sv", "no", "nl")
 KURZ = {"German": "de", "English": "en", "Italian": "it", "French": "fr", "Spanish": "es", "Danish": "da", "Swedish": "sv", "Norwegian": "no", "Dutch": "nl", "Russian": "ru", "Arabic": "ar"}
 PLATZ = 24 * 1024 * 1024  # maximum size of all images in memory
 ABLAGE = "/lumen-skin/images/"  # folder on the hard disk or USB stick
-ABLAGE_PLATZ = 1500 * 1024 * 1024  # maximum size of all images there; loading ahead fills several hundred MB a day
+ABLAGE_PLATZ = 10 * 1024 * 1024 * 1024  # maximum size of all images on a drive, and never more than half of it; loading ahead fills more than 1 GB a day
 ABLAGE_FREI = 1024 * 1024 * 1024  # this much must stay free on the drive
 ABLAGE_INTERN = "/home/root"  # the box's own flash, for boxes without a drive: smaller store, less free space asked
 ABLAGE_PLATZ_INTERN = 100 * 1024 * 1024
@@ -190,6 +192,18 @@ def aus_ablage(ziel):
 		return False
 
 
+def ablage_grenze(ordner):
+	"""How much the store may hold. The large limit is for hard disks, SSDs and sticks only: the flash of the box
+	(/home/root, and /data on a Dreambox) always keeps the small one, however much room it reports."""
+	if ordner.startswith(ABLAGE_INTERN) or ordner.startswith("/data/"):
+		return ABLAGE_PLATZ_INTERN
+	try:
+		platz = os.statvfs(ordner)
+		return min(ABLAGE_PLATZ, platz.f_blocks * platz.f_frsize // 2)
+	except OSError:
+		return ABLAGE_PLATZ_INTERN
+
+
 def in_ablage(ziel):
 	try:
 		ordner = ablage()
@@ -199,7 +213,8 @@ def in_ablage(ziel):
 		if stand["abgelegt"] % 50 == 0:  # do not read the whole folder for every image
 			alte = sorted((os.path.getmtime(ordner + n), os.path.getsize(ordner + n), ordner + n) for n in os.listdir(ordner) if n.endswith((".png", ".new")))
 			belegt = sum(a[1] for a in alte)
-			while alte and (belegt > (ABLAGE_PLATZ_INTERN if ordner.startswith(ABLAGE_INTERN) else ABLAGE_PLATZ) or alte[0][0] < time() - ABLAGE_TAGE * 86400):
+			grenze = ablage_grenze(ordner)
+			while alte and (belegt > grenze or alte[0][0] < time() - ABLAGE_TAGE * 86400):
 				belegt -= alte[0][1]
 				os.remove(alte.pop(0)[2])
 		stand["abgelegt"] += 1
@@ -285,6 +300,46 @@ def vergessen():
 	return len(weg)
 
 
+nachsuche = {"laeuft": False, "gesamt": 0, "fertig": 0, "gefunden": 0, "ende": 0}
+
+
+def neu_suchen():
+	"""For the Lumen settings: forgets the searches without result and makes them again right away, in the background.
+	nachsuche tells how far it is and how many titles have an image now. Returns how many titles are searched."""
+	if nachsuche["laeuft"]:
+		return nachsuche["gesamt"]
+	gemerkt_laden()
+	k = schluessel()
+	# One search per title: with a key everything goes to TMDB, also what an earlier search without key left as "tvmaze"
+	namen = sorted({name.split("|", 2)[2] for name, eintrag in gemerkt.items()
+		if not all(eintrag[0]) and name.split("|")[0] in ("tmdb", "tvmaze") and name.count("|") >= 2})
+	vergessen()
+	nachsuche.update(laeuft=True, gesamt=len(namen), fertig=0, gefunden=0, ende=0)
+
+	def lauf():
+		try:
+			for titel in namen:
+				for versuch in range(5):
+					try:
+						gleich, anfang = nachsehen_oder_suchen(titel, k)
+						if any(gleich) or any(anfang):
+							nachsuche["gefunden"] += 1
+						break
+					except Vorrang:  # a selected programme goes first
+						sleep(2)
+					except Exception as fehler:
+						print(f"[LumenPoster] search again {type(fehler).__name__}")
+						break
+				nachsuche["fertig"] += 1
+		finally:
+			stand["neu"], stand["gesichert"] = True, 0
+			gemerkt_sichern()
+			nachsuche.update(laeuft=False, ende=time())
+
+	Thread(target=lauf, daemon=True).start()
+	return len(namen)
+
+
 def nachsehen_oder_suchen(t, k):
 	name = f"{'tmdb' if k else 'tvmaze'}|{sprache()}|{t}"
 	if name not in gemerkt or not frisch(gemerkt[name]):
@@ -342,6 +397,45 @@ def szene_tvmaze(nr):
 		return ""
 
 
+def schluessel_fanart():
+	try:
+		with open(SCHLUESSEL_FANART, encoding="utf-8") as datei:
+			return datei.read().strip()
+	except OSError:
+		return ""
+
+
+def fanart(x, bild, k, land):
+	"""fanart.tv knows no titles, only numbers: the TMDB number of a film, the TheTVDB number of a series. So it can
+	only improve a hit of TMDB. Its backdrop without lettering comes first; its poster only in the wanted language."""
+	fk = schluessel_fanart()
+	if not fk or x.get("media_type") not in ("movie", "tv") or not x.get("id"):
+		return bild
+	try:
+		if x["media_type"] == "movie":
+			nr, pfad, plakat, hinten = x["id"], "movies/", "movieposter", "moviebackground"
+		else:
+			adresse = "https://api.themoviedb.org/3/tv/%d/external_ids" % int(x["id"])
+			kopf = {"Authorization": "Bearer " + k} if len(k) > 40 else None
+			nr = json.loads(abruf(adresse if kopf else adresse + "?api_key=" + quote(k), kopf)).get("tvdb_id")
+			pfad, plakat, hinten = "tv/", "tvposter", "showbackground"
+		if not nr:
+			return bild
+		daten = json.loads(abruf(FANART + pfad + str(int(nr)) + "?api_key=" + quote(fk)))
+
+		def bestes(liste, sprachen):
+			gut = [b for b in liste or [] if b.get("url") and (b.get("lang") or "") in sprachen]
+			gut.sort(key=lambda b: (sprachen.index(b.get("lang") or ""), -int(b.get("likes") or 0)))
+			return gut[0]["url"].replace("http://", "https://") if gut else ""
+		return bild[0], bestes(daten.get(plakat), (land,)) or bild[1], bestes(daten.get(hinten), ("", "00", land, "en")) or bild[2]
+	except Vorrang:
+		raise
+	except Exception as fehler:  # an unknown number answers 404: the TMDB images stay
+		if "404" not in str(fehler):
+			print(f"[LumenPoster] fanart.tv {type(fehler).__name__}")
+		return bild
+
+
 def tmdb(t, k, land):
 	adresse = "https://api.themoviedb.org/3/search/multi?language=" + land + "&query=" + quote(t)
 	kopf = {"Authorization": "Bearer " + k} if len(k) > 40 else None
@@ -351,7 +445,14 @@ def tmdb(t, k, land):
 	def bilder(x):
 		return x.get("original_language"), x.get("poster_path") and BILDER + "w500" + x["poster_path"], x.get("backdrop_path") and BILDER + "w1280" + x["backdrop_path"]
 	namen = [(x, [nur(x.get(n)) for n in ("title", "name", "original_title", "original_name")]) for x in liste]
-	gleich = [bilder(x) for x, n in namen if nur(t) in n]
+	genau = [x for x, n in namen if nur(t) in n]
+	# "Titanic": the film everybody means has 28,000 votes, the German one of 1943 has 100. The language of the receiver
+	# decides between equals only; a hit that towers over the ones in the own language is the one that is on.
+	stimmen = lambda x: x.get("vote_count") or 0
+	gross = max(genau, key=stimmen, default=None)
+	if gross and stimmen(gross) >= 1000 and stimmen(gross) >= 10 * max([stimmen(x) for x in genau if x is not gross and x.get("original_language") == land] or [0]):
+		genau = [gross] if gross.get("original_language") != land else genau
+	gleich = [fanart(x, bilder(x), k, land) for x in genau]
 	for x, n in namen:
 		if nur(t) in n and (x.get("vote_count") or 0) >= 20 and x.get("vote_average"):
 			wertungen.setdefault(nur(t), round(float(x["vote_average"]), 1))

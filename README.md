@@ -65,12 +65,19 @@ Six views to choose from in the Lumen settings. The three with a backdrop are ne
 | ![Standard](docs/images/infobar.jpg)<br>Standard | ![Compact, one bar](docs/images/infobar-compact.jpg)<br>Compact, one bar |
 | ![With poster and short text](docs/images/infobar-poster.jpg)<br>With poster and short text | ![Standard with backdrop](docs/images/infobar-backdrop.jpg)<br>Standard with backdrop |
 | ![Backdrop, clock on the left](docs/images/infobar-backdrop-clock-left.jpg)<br>Backdrop, clock on the left | ![Compact with backdrop](docs/images/infobar-backdrop-compact.jpg)<br>Compact with backdrop |
+| ![Corner card](docs/images/infobar-corner-card.jpg)<br>Corner card | |
 
 ### Second infobar
 
 Press OK a second time and the infobar makes room for text: what the current programme is about on the left, the next one on the right.
 
 ![Second infobar](docs/images/second-infobar.jpg)
+
+New in 2.1, chosen in the Lumen settings: two more views. The tall one shows the logo of the programme on its backdrop, chips with age rating, year, country, genre, rating and length, the minutes left as a ring, the next three programmes and the services where it can be streamed. The poster page is one column at the right edge and keeps two thirds of the picture free. Logo, chips and streaming services come from TMDB and need your TMDB key.
+
+| | |
+|---|---|
+| ![Tall, with backdrop and guide](docs/images/second-infobar-tall.jpg)<br>Tall, with backdrop and guide | ![Poster page at the right edge](docs/images/second-infobar-poster-page.jpg)<br>Poster page at the right edge |
 
 ### Channel list
 
@@ -173,9 +180,9 @@ Under **Extensions › Lumen** you can choose:
 | Colour | Amber, Blue, Mint, Violet, Coral, Turquoise, Ice grey, Rosé, Lime, Lucia, Jason; Lucia and Jason have a second accent colour |
 | Resolution | 2560x1440, as drawn · 1920x1080, scaled down (2560x1440 only on OpenATV 8.1 or newer and on receivers that offer it) |
 | Glass | Light · Medium · Opaque (how much of the picture shows through the bars) |
-| Infobar | Standard · Compact, one bar · With poster and short text · Standard with backdrop · Backdrop, clock on the left · Compact with backdrop |
+| Infobar | Standard · Compact, one bar · With poster and short text · Standard with backdrop · Backdrop, clock on the left · Compact with backdrop · Corner card |
 | Progress in the infobar | Thin bar · Tinted area · Area and bar |
-| Second infobar | Standard · With posters for now and next · With backdrop |
+| Second infobar | Standard · With posters for now and next · With backdrop · Tall, with backdrop and guide · Poster page at the right edge |
 | Programme details | Standard · Text only · With backdrop |
 | EPG of one channel | Standard · Wide list without image · Portrait poster · With backdrop |
 | Channel list | Standard · Without poster · Only the list · With live TV |
@@ -190,7 +197,7 @@ Under **Extensions › Lumen** you can choose:
 
 Every choice shows a real screenshot from the receiver as a preview. Green saves. The skin is then built again on the receiver, which takes about a minute, and the interface restarts. Every build starts from the files that came with the skin, so you can always go back to Standard and Amber. The choices are kept in `/etc/enigma2/lumen.json` and survive updates. Recolouring the images needs `python3-pillow`; without it only the texts and lines change colour.
 
-Yellow looks for a new version. Blue opens **More**: Tonight at 20:15, the setup assistant, loading the pictures now, the weather place, the keys for TMDB and TheTVDB, a fresh search for posters that were not found, and saving or loading your settings.
+Yellow looks for a new version. Blue opens **More**: Tonight at 20:15, the setup assistant, loading the pictures now, the weather place, the keys for TMDB, TheTVDB and fanart.tv, a fresh search for posters that were not found, and saving or loading your settings.
 
 Blue also opens **Tonight at 20:15**: the programmes of your first TV favourites at 20:15 as a wall of posters, yellow switches to what runs now, OK switches to the channel. It is also in the plugin list and in the menu of the Info key.
 
@@ -240,6 +247,7 @@ No extra plugin is needed, the search is part of the skin. Where the images come
 | ARD programme guide | nothing | German public channels (list below) |
 | TMDB | a free key from themoviedb.org | films and series, more hits |
 | TheTVDB | your own key from thetvdb.com | daily shows, magazines and series TMDB does not know |
+| fanart.tv | your own key from fanart.tv, entered under Extensions › Lumen › More | better images for a title TMDB has found: backdrops without lettering, posters in your language, the logo of the programme |
 | Broadcasters and national listings | nothing | the channels' own shows: fernsehserien.de (German, Austrian and Swiss television), SRF, RTS and RSI, RaiPlay and Mediaset Infinity, BBC, RTVE |
 
 Without a key you get images for series and the public channels; for films and everything else a title card in the colour of the genre appears. You can enter the key under Extensions › Lumen › yellow, or put the key or read access token into a file:

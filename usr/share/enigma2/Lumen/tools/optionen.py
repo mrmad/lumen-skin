@@ -27,11 +27,11 @@ FARBEN = {
 	"jason": ("ff6ec7", "b0307c", "2c7f96", "7fd0e0", "6a2a7a", "4fd6e8"),  # neon pink into turquoise
 }
 VORGABE = {"colour": "amber", "infobar": "A", "secondinfobar": "A", "eventview": "A", "epg": "A", "channellist": "A", "folders": "list",
-	"glass": "medium", "picons": "free", "badges": "icons", "progress": "bar", "rating": True, "updates": True, "xtra": False, "posters": "auto", "preload": "off", "resolution": "1440"}
-WAHL = {"colour": tuple(FARBEN), "infobar": ("A", "B", "C", "D", "E", "F"), "secondinfobar": ("A", "B", "C"), "eventview": ("A", "B", "C"), "epg": ("A", "B", "C", "D"),
+	"glass": "medium", "picons": "free", "badges": "icons", "progress": "bar", "rating": True, "weather": True, "updates": True, "xtra": False, "posters": "auto", "preload": "off", "resolution": "1440"}
+WAHL = {"colour": tuple(FARBEN), "infobar": ("A", "B", "C", "D", "E", "F", "H"), "secondinfobar": ("A", "B", "C", "D", "E"), "eventview": ("A", "B", "C"), "epg": ("A", "B", "C", "D"),
 	"channellist": ("A", "B", "C", "D"), "folders": ("content", "list"), "glass": ("light", "medium", "strong"), "picons": ("free", "tile"), "badges": ("icons", "pills"), "progress": ("bar", "area", "both"),
 	"preload": ("off",) + tuple(str(h) for h in range(24)), "resolution": ("1440", "1080")}
-SCHALTER = ("rating", "updates", "xtra")
+SCHALTER = ("rating", "updates", "xtra", "weather")
 # "xtra": also use the pictures xtraEvent has collected. Off by default: its picture search returns anything for sport and shows
 # "channellist" D: list with live TV, a screen of its own; the plugin sets OpenATV's "Channel Selection Screen" for it
 # "posters": where the poster store lives. "auto" (stick, card or SSD, never a spinning disk), "off" (memory only), "internal" (the box's flash) or a mount point
@@ -79,6 +79,14 @@ def darf_1440():
 	return distro == "openatv" and wqhd == "True" and bool(zahl) and (int(zahl.group(1)), int(zahl.group(2))) >= (8, 1)
 
 
+def laufschrift_anstossen():
+	"""True on images before OpenATV 8.1: their labels do not start a running text again when a window is shown a second time."""
+	if "LUMEN_ETC" in os.environ and "LUMEN_INFO" not in os.environ:
+		return False
+	zahl = re.match(r"(\d+)\.(\d+)", image()[1])
+	return bool(zahl) and (int(zahl.group(1)), int(zahl.group(2))) < (8, 1)
+
+
 def lesen():
 	wahl = dict(VORGABE)
 	try:
@@ -105,7 +113,7 @@ def schreiben(wahl):
 
 
 # ---------- copy on the hard disk or USB stick: survives flashing a new image ----------
-SICHERN = ("lumen.json", "lumen_tmdb.txt")
+SICHERN = ("lumen.json", "lumen_tmdb.txt", "lumen_tvdb.txt", "lumen_fanart.txt", "lumen_ahead.json")
 
 
 def laufwerk():

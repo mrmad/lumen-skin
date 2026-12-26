@@ -3,7 +3,7 @@ import re
 # Lumen: builds the base file of the skin on the receiver from the installed MetrixHD.
 # Only the values of the colours listed under <colors> in skin.xml are replaced, so that windows, lists
 # and all other screens get the Lumen colours too. Usage: python3 build.py
-import os, re, sys
+import glob, os, re, sys
 sys.dont_write_bytecode = True
 from restyle import grunddatei, umbauen
 import optionen
@@ -138,5 +138,14 @@ menuesymbole(Z)
 optionen.nachziehen(Z, WAHL)
 extras.anwenden(Z)
 print("Resolution:", WAHL.get("resolution", "1440"), "screens marked:", aufloesung.anwenden(Z, WAHL))
+if optionen.laufschrift_anstossen():  # before OpenATV 8.1: running texts get the label that starts them again at every showing
+	anzahl = 0
+	for datei in sorted(set(glob.glob(Z + "screens/*.xml") + glob.glob(Z + "*.xml"))):
+		text = open(datei, encoding="utf-8").read()
+		neu, n = re.subn(r'(<widget\b(?=[^>]*\bscrollText=)[^>]*?\brender=")Label(")', r"\1LumenLabel\2", text)
+		if n:
+			anzahl += n
+			open(datei, "w", encoding="utf-8").write(neu)
+	print("Running texts restarted at every showing:", anzahl)
 tot = [w + "/" + d for w, ds, fs in os.walk(S + "/Lumen") for d in ds + fs if not os.path.exists(w + "/" + d)]
 print("Broken links:", len(tot), *tot[:5])

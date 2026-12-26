@@ -47,15 +47,23 @@ def weich(pfad, breite, hoehe):
 # ---------- a logo for streams: IPTV channels borrow the picon of the DVB channel with the same name ----------
 NAMEN = {}  # shortened channel name -> service references of the DVB channels called like that
 TREFFER = {}  # reference of a stream -> picon file or ""
-ALIAS = {"ard": "daserste", "erste": "daserste", "rtl2": "rtlzwei", "rtlii": "rtlzwei", "pro7": "prosieben", "pro7maxx": "prosiebenmaxx", "kabel1": "kabeleins",
-	"kabel1doku": "kabeleinsdoku", "kabeleinsdoku": "kabeleinsdoku", "sat1": "sat1", "n24doku": "n24doku", "welt": "welt", "ntv": "ntv", "tele5": "tele5", "servustv": "servustv",
-	"servustvdeutschland": "servustv", "zdfinfo": "zdfinfo", "zdfinfokanal": "zdfinfo", "superrtl": "superrtl", "toggo": "superrtl", "toggoplus": "toggoplus", "nitro": "nitro", "rtlnitro": "nitro"}
-FUELL = re.compile(r"\b(u?hd|fhd|qhd|sd|4k|8k|hevc|h\.?26[45]|raw|\d{3,4}p|\d{2}fps|backup|multi|de|ger|german|deu|deutsch|deutschland)\b|[\(\[][^\)\]]*[\)\]]")
+# Keys and values are shortened names as kurz() makes them: "kabel eins" is kabel1, "WDR HD Köln" is wdrkoln
+ALIAS = {"ard": "daserste", "erste": "daserste", "rtl2": "rtlzwei", "rtlii": "rtlzwei", "pro7": "prosieben", "pro7maxx": "prosiebenmaxx", "kabeleins": "kabel1",
+	"kabeleinsdoku": "kabel1doku", "kabeleinsclassics": "kabel1classics", "zdfinfokanal": "zdfinfo", "toggo": "superrtl", "rtlnitro": "nitro",
+	"wdr": "wdrkoln", "ndr": "ndrnds", "ndrniedersachsen": "ndrnds", "mdr": "mdrsachsen", "swr": "swrbw", "br": "brsud", "rbb": "rbbberlin", "bbc1": "bbc1lon", "itv": "itv1"}
+FUELL = re.compile(r"\b(u?hd|fhd|qhd|sd|4k|8k|hevc|h\.?26[45]|raw|dolby|hdr|sdr|\d{3,4}p|\d{2}fps|backup|multi|de|ger|german|deu|deutsch|deutschland|fernsehen|fs|uk|usa)\b|[\(\[][^\)\]]*[\)\]]")
+LAND = re.compile(r"^\s*(it|uk|gb|de|at|ch|us|usa|fr|es|nl|pl|tr|pt|be)\s*[:|\u2503\-]?\s+(?=\S)")  # "IT RAI 1", "UK: BBC One"
+KLEBT = re.compile(r"(?<=[a-z0-9])(u?hd|fhd|4k)\b")  # what FUELL leaves: "PHOENIXHD", "SKY ONEHD", "LA 7HD"
+ZAHL = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "uno": "1", "due": "2", "tre": "3", "eins": "1", "zwei": "2", "drei": "3", "un": "1", "deux": "2"}
+FALTEN = str.maketrans("\u00e4\u00f6\u00fc\u00e0\u00e1\u00e8\u00e9\u00ec\u00ed\u00f2\u00f3\u00f9\u00fa\u00e7\u00f1", "aouaaeeiioouucn")
 
 
 def kurz(name):
-	name = FUELL.sub(" ", name.lower().replace("+", " plus "))
-	return re.sub(r"[^a-z0-9\u00e4\u00f6\u00fc]", "", name)
+	"""A channel name without what differs between a stream and its DVB twin: country in front, quality words, case,
+	accents, and the number written as a word ("BBC One" and "BBC 1", "Sky Cinema Uno" and "Sky Cinema 1")."""
+	name = FUELL.sub(" ", LAND.sub("", name.lower().replace("+", " plus ")))
+	worte = re.findall(r"[a-z0-9]+", KLEBT.sub(" ", name).translate(FALTEN))
+	return "".join(ZAHL.get(w, w) for w in worte) if len(worte) > 1 else "".join(worte)
 
 
 def namen_lesen(datei="/etc/enigma2/lamedb"):

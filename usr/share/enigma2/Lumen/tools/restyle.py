@@ -152,6 +152,11 @@ def bildschirm(s, vorlagen):
 		if e is s:
 			continue
 		lage, mass = zahlen(e.get("position")), zahlen(e.get("size"))
+		# EPG Import (also the modified builds) reports its last run in two or three lines: they ended below the card
+		if s.get("name") == "EPGImportConfig" and e.get("name") == "status":
+			e.attrib.update(position="150,1044", size="1400,52", font="LText;34", valign="center")
+		if s.get("name") == "EPGImportConfig" and e.get("name") == "statusbar":
+			e.attrib.update(position="150,1100", size="1400,136", font="LText;34", valign="top")
 		if vollbild and karten and lage and mass and lage[0] >= 1600 and e.tag == "widget" and (e.get("font") or e.get("render") == "Label"):
 			if lage[1] < 184 and mass[1] > 400:  # used to reach below the clock
 				e.set("position", f"{max(lage[0], 1640)},208")
@@ -174,7 +179,8 @@ def bildschirm(s, vorlagen):
 		if e.get("name") == "labelInfo" and (e.get("position") or "").startswith("1620,7"):
 			e.attrib.update(position="1648,784", size="784,432", halign="left", valign="top")
 		if e.get("name") == "footnote" and e.get("position") == "140,1220":
-			e.attrib.update(position="140,1204", size="1400,44")
+			# above the list: its last row reaches into this line, and plugins such as EPG Import report their progress here
+			e.attrib.update(position="140,1204", size="1400,44", zPosition="3")
 	if s.get("name") == "DeviceManager":
 		geraeteliste(s)
 	if nachbau:
