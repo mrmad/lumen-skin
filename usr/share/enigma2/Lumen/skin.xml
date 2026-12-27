@@ -271,6 +271,9 @@
 	<parameters>
 		<!-- Multi EPG: channel, time, remaining, gap. MetrixHD has 320 for the channel, too narrow for "Sky Cinema Premiere" -->
 		<parameter name="EpgListMulti" value="460,220,152,20" />
+		<!-- Choice lists: the separator row. MetrixHD puts it 4 px high at the top of the row and 1400 wide, so the line clung to
+		     the entry above it and ended early. Here it sits in the middle of its row and runs from the key symbols to the end. -->
+		<parameter name="ChoicelistDash" value="20,0,1480,72" />
 	</parameters>
 	<colors>
 		<!-- Lumen -->
@@ -365,7 +368,7 @@
 		</widget>
 		<eLabel position="456,1092" size="2,244" backgroundColor="lLine" />
 		<!-- Now -->
-		<widget source="global.CurrentTime" render="Label" position="504,1088" size="128,44" font="LTitle;26" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="12" halign="center" valign="center"><convert type="LumenText">NOW</convert></widget>
+		<widget source="global.CurrentTime" render="Label" position="504,1088" size="136,44" font="LTitle;26" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="12" halign="center" valign="center"><convert type="LumenText">NOW</convert></widget>
 		<widget source="session.Event_Now" render="Label" position="656,1088" size="130,44" font="LNumber;34" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="EventTime">StartTime</convert>
 			<convert type="ClockToText">Default</convert>
@@ -595,49 +598,49 @@
 		</widget>
 		<!-- Reception and network -->
 		<eLabel position="64,952" size="2432,84" backgroundColor="lGlass" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="-2" />
-		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_system.png,graphics/icons/i_free.png" position="104,974" size="40,40" alphatest="blend" zPosition="3">
+		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_system.png,graphics/icons/i_free.png" position="107,974" size="40,40" alphatest="blend" zPosition="3">
 			<convert type="LumenEcm">Icon1</convert>
 		</widget>
 		<widget source="session.CurrentService" render="Label" position="156,966" size="300,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenEcm">System</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_reader.png,graphics/icons/empty.png" position="480,974" size="40,40" alphatest="blend" zPosition="3">
+		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_reader.png,graphics/icons/empty.png" position="481,974" size="40,40" alphatest="blend" zPosition="3">
 			<convert type="LumenEcm">Icon2</convert>
 		</widget>
 		<widget source="session.CurrentService" render="Label" position="532,966" size="300,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenEcm">Reader</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_time.png,graphics/icons/empty.png,graphics/icons/empty.png" position="850,974" size="40,40" alphatest="blend" zPosition="3">
+		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_time.png,graphics/icons/empty.png,graphics/icons/empty.png" position="853,974" size="40,40" alphatest="blend" zPosition="3">
 			<convert type="LumenEcm">Icon4</convert>
 		</widget>
 		<widget source="session.CurrentService" render="Label" position="902,966" size="140,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenEcm">Time</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_video.png,graphics/icons/empty.png" position="1060,974" size="40,40" alphatest="blend" zPosition="3">
+		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_video.png,graphics/icons/empty.png" position="1061,974" size="40,40" alphatest="blend" zPosition="3">
 			<convert type="LumenEcm">Icon8</convert>
 		</widget>
 		<widget source="session.CurrentService" render="Label" position="1112,966" size="220,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenEcm">VideoAll</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_audio.png,graphics/icons/empty.png" position="1350,974" size="40,40" alphatest="blend" zPosition="3">
+		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_audio.png,graphics/icons/empty.png" position="1351,974" size="40,40" alphatest="blend" zPosition="3">
 			<convert type="LumenEcm">Icon9</convert>
 		</widget>
 		<widget source="session.CurrentService" render="Label" position="1402,966" size="280,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenEcm">AudioAll</convert>
 		</widget>
-		<ePixmap pixmap="graphics/icons/i_vpn.png" position="1692,974" size="40,40" alphatest="blend" zPosition="3" />
+		<ePixmap pixmap="graphics/icons/i_vpn.png" position="1695,974" size="40,40" alphatest="blend" zPosition="3" />
 		<widget source="session.CurrentService" render="Label" position="1744,966" size="316,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenNetwork">VPN</convert>
 		</widget>
-		<ePixmap pixmap="graphics/icons/i_ip.png" position="2070,974" size="40,40" alphatest="blend" zPosition="3" />
+		<ePixmap pixmap="graphics/icons/i_ip.png" position="2069,974" size="40,40" alphatest="blend" zPosition="3" />
 		<widget source="session.CurrentService" render="Label" position="2120,966" size="214,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="LumenNetwork">IP</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmap="graphics/icons/i_temp.png" position="2340,974" size="40,40" alphatest="blend" zPosition="3">
+		<widget source="session.CurrentService" render="Pixmap" pixmap="graphics/icons/i_temp.png" position="2349,974" size="40,40" alphatest="blend" zPosition="3">
 			<convert type="LumenTemp" />
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="2384,966" size="96,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1" zPosition="2">
+		<widget source="session.CurrentService" render="Label" position="2392,966" size="96,56" font="LNumber;32" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2">
 			<convert type="LumenTemp" />
 		</widget>
 		<!-- free channels: the notice in the place of the system -->
@@ -671,7 +674,7 @@
 		</widget>
 		<eLabel position="112,1162" size="300,2" backgroundColor="lLine" />
 		<eLabel position="456,836" size="2,496" backgroundColor="lLine" />
-		<widget source="global.CurrentTime" render="Label" position="504,836" size="128,44" font="LTitle;26" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="12" halign="center" valign="center"><convert type="LumenText">NOW</convert></widget>
+		<widget source="global.CurrentTime" render="Label" position="504,836" size="136,44" font="LTitle;26" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="12" halign="center" valign="center"><convert type="LumenText">NOW</convert></widget>
 		<widget source="session.Event_Now" render="Label" position="656,836" size="92,44" font="LNumber;34" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
 			<convert type="EventTime">StartTime</convert>
 			<convert type="ClockToText">Default</convert>
@@ -784,8 +787,8 @@
 		<widget source="global.CurrentTime" render="Label" position="1304,888" size="400,40" font="LTitle;23" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3"><convert type="LumenText">NEXT</convert></widget>
 		<widget source="ServiceEvent" render="MetrixHDSingleEpgList" position="1304,932" size="560,170" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" noWrap="1" transparent="1" zPosition="3" />
 		<eLabel position="1884,896" size="2,196" backgroundColor="lLine" />
-		<widget source="global.CurrentTime" render="Label" position="1912,888" size="400,40" font="LTitle;23" foregroundColor="lAccent" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3"><convert type="LumenText">TONIGHT</convert></widget>
-		<widget source="ServiceEvent" render="MetrixHDPrimeTime" position="1912,932" size="552,170" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" transparent="1" zPosition="3" />
+		<widget source="ServiceEvent" render="LumenPrime" part="label" position="1912,888" size="400,40" font="LTitle;23" foregroundColor="lAccent" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" />
+		<widget source="ServiceEvent" render="LumenPrime" position="1912,932" size="552,170" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" transparent="1" zPosition="3" />
 		<eLabel position="1304,1128" size="328,100" backgroundColor="lPanel2" cornerRadius="24" zPosition="1" />
 		<widget source="session.CurrentService" render="Pixmap" pixmaps="graphics/icons/i_system.png,graphics/icons/i_free.png" position="1324,1158" size="40,40" alphatest="blend" zPosition="3">
 			<convert type="LumenEcm">Icon1</convert>
@@ -903,8 +906,8 @@
 		<widget source="global.CurrentTime" render="Label" position="1304,1184" size="400,40" font="LTitle;23" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3"><convert type="LumenText">NEXT</convert></widget>
 		<widget source="ServiceEvent" render="MetrixHDSingleEpgList" position="1304,1226" size="560,128" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" noWrap="1" transparent="1" zPosition="3" />
 		<eLabel position="1884,1190" size="2,164" backgroundColor="lLine" />
-		<widget source="global.CurrentTime" render="Label" position="1912,1184" size="400,40" font="LTitle;23" foregroundColor="lAccent" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3"><convert type="LumenText">TONIGHT</convert></widget>
-		<widget source="ServiceEvent" render="MetrixHDPrimeTime" position="1912,1226" size="552,128" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" transparent="1" zPosition="3" />
+		<widget source="ServiceEvent" render="LumenPrime" part="label" position="1912,1184" size="400,40" font="LTitle;23" foregroundColor="lAccent" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" />
+		<widget source="ServiceEvent" render="LumenPrime" position="1912,1226" size="552,128" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" transparent="1" zPosition="3" />
 	</screen>
 	<!-- "List and live TV" shows the running picture on the right, all other styles show the normal Lumen list -->
 	<screen name="ChannelSelectionDefault" resolution="2560,1440" label="List and event details" base="ChannelSelection" position="0,0" size="2560,1440" title="Channel Selection" flags="wfNoBorder" backgroundColor="transparent">
@@ -1020,58 +1023,41 @@
 	</screen>
 	<!-- ===================== EPG: one channel ===================== -->
 	<screen name="MovieSelection" resolution="2560,1440" position="0,0" size="2560,1440" title="Select a movie" flags="wfNoBorder" backgroundColor="lBg">
-		<widget source="Title" render="Label" position="64,36" size="1000,84" font="LTitle;60" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" />
-		<widget name="freeDiskSpace" position="1080,40" size="680,76" font="LText;36" foregroundColor="lDim" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1" />
-		<widget source="global.CurrentTime" render="Label" position="2300,36" size="204,84" font="LTitle;60" foregroundColor="lText" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1">
-			<convert type="ClockToText">Default</convert>
-		</widget>
-		<eLabel position="64,144" size="1512,1172" backgroundColor="lPanel" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="-2" />
-		<widget name="list" position="96,172" size="1448,1116" font="LText;40" valign="center" itemHeight="72" scrollbarMode="showOnDemand" scrollbarWidth="8" backgroundColor="lPanel" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" transparent="1" />
-		<widget name="chosenletter" position="96,172" size="1448,1116" font="LTitle;200" foregroundColor="lAccent" halign="center" valign="center" transparent="1" zPosition="3" />
-		<widget name="waitingtext" position="96,640" size="1448,160" font="LText;44" foregroundColor="lDim" backgroundColor="lPanel" halign="center" valign="center" zPosition="3" />
-		<widget source="Service" render="LumenPoster" art="fanart" position="1640,144" size="856,424" radius="30" fade="260" alphatest="blend" transparent="1" zPosition="0">
-			<convert type="ServiceName">Name</convert>
-		</widget>
-		<widget source="Service" render="LumenPoster" position="1640,600" size="200,300" radius="18" alphatest="blend" transparent="1" zPosition="1">
-			<convert type="ServiceName">Name</convert>
-		</widget>
-		<widget source="Service" render="Label" position="1868,600" size="628,156" font="LTitle;42" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="top" transparent="1">
-			<convert type="ServiceName">Name</convert>
-		</widget>
-		<widget source="Service" render="Label" position="1868,768" size="628,52" font="LText;36" foregroundColor="lAccent" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
-			<convert type="MovieInfo">RecordServiceName</convert>
-		</widget>
-		<widget source="Service" render="Label" position="1868,828" size="628,52" font="LNumber;34" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
-			<convert type="ServiceTime">StartTime</convert>
-			<convert type="ClockToText">Format:%a %d.%m.%Y  %H:%M</convert>
-		</widget>
-		<eLabel position="1640,924" size="856,2" backgroundColor="lLine" />
-		<widget source="Service" render="Label" position="1640,944" size="856,300" font="LText;36" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="top" transparent="1" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1">
-			<convert type="MovieInfo">FullDescription</convert>
-		</widget>
-		<widget source="Service" render="Label" position="1640,1256" size="300,52" font="LNumber;34" foregroundColor="lAccent" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1">
-			<convert type="ServiceTime">Duration</convert>
-			<convert type="ClockToText">InMinutes</convert>
-		</widget>
-		<widget source="Service" render="Label" position="2096,1256" size="400,52" font="LNumber;34" foregroundColor="lDim" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1">
-			<convert type="MovieInfo">FileSize</convert>
-		</widget>
-		<eLabel position="64,1340" size="590,64" backgroundColor="lPanel" cornerRadius="32" zPosition="1" />
-		<eLabel position="92,1362" size="20,20" backgroundColor="#00ef4458" cornerRadius="10" zPosition="2" />
-		<widget name="key_red" objectTypes="key_red,Button,Label" position="130,1342" size="500,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
-		<widget source="key_red" objectTypes="key_red,StaticText" render="Label" position="130,1342" size="500,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
-		<eLabel position="678,1340" size="590,64" backgroundColor="lPanel" cornerRadius="32" zPosition="1" />
-		<eLabel position="706,1362" size="20,20" backgroundColor="#005ee08a" cornerRadius="10" zPosition="2" />
-		<widget name="key_green" objectTypes="key_green,Button,Label" position="744,1342" size="500,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
-		<widget source="key_green" objectTypes="key_green,StaticText" render="Label" position="744,1342" size="500,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
-		<eLabel position="1292,1340" size="590,64" backgroundColor="lPanel" cornerRadius="32" zPosition="1" />
-		<eLabel position="1320,1362" size="20,20" backgroundColor="#00ffd23f" cornerRadius="10" zPosition="2" />
-		<widget name="key_yellow" objectTypes="key_yellow,Button,Label" position="1358,1342" size="500,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
-		<widget source="key_yellow" objectTypes="key_yellow,StaticText" render="Label" position="1358,1342" size="500,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
-		<eLabel position="1906,1340" size="590,64" backgroundColor="lPanel" cornerRadius="32" zPosition="1" />
-		<eLabel position="1934,1362" size="20,20" backgroundColor="#004ea3ff" cornerRadius="10" zPosition="2" />
-		<widget name="key_blue" objectTypes="key_blue,Button,Label" position="1972,1342" size="500,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
-		<widget source="key_blue" objectTypes="key_blue,StaticText" render="Label" position="1972,1342" size="500,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<!-- left: the list, kept narrow. Right: the marked recording as pictures and text -->
+		<ePixmap pixmap="graphics/radio_glow.png" position="0,0" size="2560,1440" zPosition="-3" />
+		<eLabel position="56,56" size="860,1240" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
+		<eLabel position="100,224" size="772,2" backgroundColor="lLine" zPosition="3" />
+		<widget source="global.CurrentTime" render="Label" position="672,88" size="200,76" font="LTitle;48" foregroundColor="lText" backgroundColor="lGlassList" halign="right" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="ClockToText">Default</convert></widget>
+		<widget source="Title" render="Label" position="100,88" size="560,76" font="LTitle;52" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
+		<widget name="freeDiskSpace" position="100,168" size="772,44" font="LText;32" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
+		<widget name="list" position="80,244" size="812,1014" font="LText;36" valign="center" itemHeight="78" scrollbarMode="showOnDemand" scrollbarWidth="8" backgroundColor="lGlassList" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="22" transparent="1" />
+		<widget name="chosenletter" position="80,244" size="812,1014" font="LTitle;200" foregroundColor="lAccent" halign="center" valign="center" transparent="1" zPosition="3" />
+		<widget name="waitingtext" position="80,660" size="812,160" font="LText;44" foregroundColor="lDim" backgroundColor="lPanel" halign="center" valign="center" zPosition="3" />
+		<!-- right: the marked recording. Its backdrop as a wide card with title and date on it, below it the poster, facts and description -->
+		<widget source="Service" render="LumenPoster" art="fanart" fade="280" position="956,56" size="1548,496" radius="36" alphatest="blend" transparent="1" zPosition="1"><convert type="ServiceName">Name</convert></widget>
+		<widget source="Service" render="Label" position="1000,374" size="1460,92" font="LTitle;64" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="ServiceName">Name</convert></widget>
+		<widget source="Service" render="Label" position="1000,474" size="470,52" font="LNumber;36" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="ServiceTime">StartTime</convert><convert type="ClockToText">Format:%a %d.%m.%Y  %H:%M</convert></widget>
+		<widget source="Service" render="Label" position="1480,474" size="900,52" font="LText;38" foregroundColor="lAccent" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="MovieInfo">RecordServiceName</convert></widget>
+		<widget source="Service" render="LumenPoster" position="956,612" size="380,570" radius="28" alphatest="blend" transparent="1" zPosition="2"><convert type="ServiceName">Name</convert></widget>
+		<widget source="Service" render="Label" position="1384,620" size="170,58" font="LNumber;34" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="18" halign="center" valign="center" noWrap="1" zPosition="3"><convert type="ServiceTime">Duration</convert><convert type="ClockToText">InMinutes</convert></widget>
+		<widget source="Service" render="Label" position="1570,620" size="220,58" font="LNumber;34" foregroundColor="lText" backgroundColor="lPanel2" cornerRadius="18" halign="center" valign="center" noWrap="1" zPosition="3"><convert type="MovieInfo">FileSize</convert></widget>
+		<widget source="Service" render="Label" position="1384,716" size="1120,466" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="top" transparent="1" zPosition="3" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1"><convert type="MovieInfo">FullDescription</convert></widget>
+		<eLabel position="56,1332" size="596,64" backgroundColor="lPanel" cornerRadius="32" zPosition="1" />
+		<eLabel position="84,1354" size="20,20" backgroundColor="#00ef4458" cornerRadius="10" zPosition="2" />
+		<widget name="key_red" objectTypes="key_red,Button,Label" position="124,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<widget source="key_red" render="Label" objectTypes="key_red,StaticText" position="124,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<eLabel position="676,1332" size="596,64" backgroundColor="lPanel" cornerRadius="32" zPosition="1" />
+		<eLabel position="704,1354" size="20,20" backgroundColor="#005ee08a" cornerRadius="10" zPosition="2" />
+		<widget name="key_green" objectTypes="key_green,Button,Label" position="744,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<widget source="key_green" render="Label" objectTypes="key_green,StaticText" position="744,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<eLabel position="1296,1332" size="596,64" backgroundColor="lPanel" cornerRadius="32" zPosition="1" />
+		<eLabel position="1324,1354" size="20,20" backgroundColor="#00ffd23f" cornerRadius="10" zPosition="2" />
+		<widget name="key_yellow" objectTypes="key_yellow,Button,Label" position="1364,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<widget source="key_yellow" render="Label" objectTypes="key_yellow,StaticText" position="1364,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<eLabel position="1916,1332" size="596,64" backgroundColor="lPanel" cornerRadius="32" zPosition="1" />
+		<eLabel position="1944,1354" size="20,20" backgroundColor="#004ea3ff" cornerRadius="10" zPosition="2" />
+		<widget name="key_blue" objectTypes="key_blue,Button,Label" position="1984,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<widget source="key_blue" render="Label" objectTypes="key_blue,StaticText" position="1984,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
 	</screen>
 	<screen name="RadioInfoBar" resolution="2560,1440" position="0,0" size="2560,1440" title="Radio" flags="wfNoBorder" backgroundColor="lBg" zPosition="-9">
 		<ePixmap pixmap="graphics/radio_glow.png" position="0,0" size="2560,1440" zPosition="0" />
@@ -1117,7 +1103,7 @@
 			<convert type="ClockToText">Default</convert>
 		</widget>
 		<eLabel position="64,144" size="1512,1172" backgroundColor="lPanel" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="-2" />
-		<widget name="list" position="96,170" size="1448,1120" valign="center" itemHeight="80" EventFontSingle="LText;40" backgroundColor="lPanel" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="0" EntryForegroundColor="lText" EntryForegroundColorSelected="lInk" EntryForegroundColorNow="lAccent" EntryForegroundColorNowSelected="lInk" EntryForegroundColorPast="lDim" EntryForegroundColorPastSelected="lInk" />
+		<widget name="list" position="96,170" size="1448,1120" valign="center" itemHeight="80" EventFontSingle="LText;40" backgroundColor="lPanel" foregroundColor="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="0" EntryForegroundColor="lText" EntryForegroundColorSelected="lText" EntryForegroundColorNow="lAccent" EntryForegroundColorNowSelected="lText" EntryForegroundColorPast="lDim" EntryForegroundColorPastSelected="lText" />
 		<widget name="lab1" position="96,600" size="1448,120" font="LText;44" halign="center" valign="center" zPosition="20" foregroundColor="lDim" backgroundColor="lPanel" transparent="1" />
 		<widget name="number" position="96,600" size="1448,120" font="LTitle;60" halign="center" valign="center" zPosition="20" foregroundColor="lAccent" backgroundColor="lPanel" transparent="1" />
 		<widget source="Event" render="LumenPoster" art="fanart" position="1640,144" size="856,424" radius="30" fade="260" alphatest="blend" transparent="1" zPosition="0">
@@ -1503,6 +1489,65 @@ self.instance.move(ePoint((2560 - width) // 2, (1440 - height) // 2))
 		<widget source="global.CurrentTime" render="Label" position="960,88" size="224,76" font="LTitle;50" foregroundColor="lText" backgroundColor="lGlassList" halign="right" valign="center" noWrap="1" transparent="1" zPosition="3">
 			<convert type="ClockToText">Default</convert>
 		</widget>
+		<widget name="config" position="80,176" size="1128,1102" itemHeight="58" font="LText;35" valueFont="LText;35" padding="24,0" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" foregroundColor="lText" backgroundColor="lGlassList" foregroundColorSelected="lText" backgroundColorSelected="lSelect" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" transparent="1" zPosition="1" />
+		<eLabel position="104,1284" size="1080,2" backgroundColor="lLine" zPosition="3" />
+		<eLabel position="104,1326" size="18,18" backgroundColor="#00ef4458" cornerRadius="9" zPosition="3" />
+		<widget source="key_red" render="Label" position="136,1302" size="230,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
+		<eLabel position="374,1326" size="18,18" backgroundColor="#005ee08a" cornerRadius="9" zPosition="3" />
+		<widget source="key_green" render="Label" position="406,1302" size="230,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
+		<eLabel position="644,1326" size="18,18" backgroundColor="#00ffd166" cornerRadius="9" zPosition="3" />
+		<widget source="key_yellow" render="Label" position="676,1302" size="230,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
+		<eLabel position="914,1326" size="18,18" backgroundColor="#005b9dff" cornerRadius="9" zPosition="3" />
+		<widget source="key_blue" render="Label" position="946,1302" size="230,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
+		<widget name="zeile" position="1312,88" size="640,88" font="LTitle;56" foregroundColor="lText" halign="left" valign="center" noWrap="1" backgroundColor="lGlassList" transparent="1" zPosition="3" />
+		<widget name="wert" position="1936,104" size="520,60" font="LText;30" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="30" halign="center" valign="center" noWrap="1" zPosition="3" />
+		<eLabel position="1312,200" size="1144,644" backgroundColor="lPanel" cornerRadius="28" zPosition="-1" />
+		<widget name="preview" position="1312,200" size="1144,644" alphatest="blend" scale="1" cornerRadius="28" zPosition="2" />
+		<widget name="decke" position="1312,200" size="1144,644" backgroundColor="lGlassList" zPosition="3" />
+		<widget name="kachel_a" position="1312,200" size="364,228" backgroundColor="lPanel2" cornerRadius="28" zPosition="4" />
+		<widget name="kopf_a" position="1340,222" size="308,36" font="LText;24" foregroundColor="lDim" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="zahl_a" position="1340,262" size="308,84" font="LTitle;54" foregroundColor="lText" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="unter_a" position="1340,356" size="308,40" font="LText;27" foregroundColor="lDim" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="kachel_b" position="1702,200" size="364,228" backgroundColor="lPanel2" cornerRadius="28" zPosition="4" />
+		<widget name="kopf_b" position="1730,222" size="308,36" font="LText;24" foregroundColor="lDim" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="zahl_b" position="1730,262" size="308,84" font="LTitle;54" foregroundColor="lText" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="unter_b" position="1730,356" size="308,40" font="LText;27" foregroundColor="lDim" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="kachel_c" position="2092,200" size="364,228" backgroundColor="lPanel2" cornerRadius="28" zPosition="4" />
+		<widget name="kopf_c" position="2120,222" size="308,36" font="LText;24" foregroundColor="lDim" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="zahl_c" position="2120,262" size="308,84" font="LTitle;54" foregroundColor="lText" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="unter_c" position="2120,356" size="308,40" font="LText;27" foregroundColor="lDim" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="platz_text" position="1312,456" size="800,40" font="LText;28" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="platz_zahl" position="2156,456" size="300,40" font="LText;28" foregroundColor="lText" backgroundColor="lGlassList" halign="right" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="platz" position="1312,508" size="1144,12" foregroundColor="lAccent" backgroundColor="lPanel2" borderWidth="0" cornerRadius="6" zPosition="5" />
+		<widget name="wahl_0" position="1312,548" size="1144,52" backgroundColor="lPanel2" cornerRadius="18" zPosition="4" />
+		<widget name="wahl_n_0" position="1348,548" size="470,52" font="LText;30" foregroundColor="lText" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="wahl_t_0" position="1826,548" size="602,52" font="LText;27" foregroundColor="lDim" backgroundColor="lPanel2" halign="right" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="wahl_1" position="1312,608" size="1144,52" backgroundColor="lPanel2" cornerRadius="18" zPosition="4" />
+		<widget name="wahl_n_1" position="1348,608" size="470,52" font="LText;30" foregroundColor="lText" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="wahl_t_1" position="1826,608" size="602,52" font="LText;27" foregroundColor="lDim" backgroundColor="lPanel2" halign="right" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="wahl_2" position="1312,668" size="1144,52" backgroundColor="lPanel2" cornerRadius="18" zPosition="4" />
+		<widget name="wahl_n_2" position="1348,668" size="470,52" font="LText;30" foregroundColor="lText" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="wahl_t_2" position="1826,668" size="602,52" font="LText;27" foregroundColor="lDim" backgroundColor="lPanel2" halign="right" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="wahl_3" position="1312,728" size="1144,52" backgroundColor="lPanel2" cornerRadius="18" zPosition="4" />
+		<widget name="wahl_n_3" position="1348,728" size="470,52" font="LText;30" foregroundColor="lText" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="wahl_t_3" position="1826,728" size="602,52" font="LText;27" foregroundColor="lDim" backgroundColor="lPanel2" halign="right" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="wahl_4" position="1312,788" size="1144,52" backgroundColor="lPanel2" cornerRadius="18" zPosition="4" />
+		<widget name="wahl_n_4" position="1348,788" size="470,52" font="LText;30" foregroundColor="lText" backgroundColor="lPanel2" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="wahl_t_4" position="1826,788" size="602,52" font="LText;27" foregroundColor="lDim" backgroundColor="lPanel2" halign="right" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="wahl_marke" position="1322,558" size="8,32" backgroundColor="lAccent" cornerRadius="4" zPosition="6" />
+		<widget source="hint" render="Label" position="1312,880" size="1144,216" font="LText;36" foregroundColor="lText" halign="left" valign="top" backgroundColor="lGlassList" transparent="1" zPosition="3" />
+		<widget source="status" render="Label" position="1312,1104" size="1144,160" font="LText;32" foregroundColor="lAccent" halign="left" valign="bottom" backgroundColor="lGlassList" transparent="1" zPosition="3" />
+		<eLabel position="1312,1284" size="1144,2" backgroundColor="lLine" zPosition="3" />
+		<widget source="keys" render="Label" position="1312,1290" size="1144,84" font="LText;28" foregroundColor="lText" halign="left" valign="center" backgroundColor="lGlassList" transparent="1" zPosition="3" />
+	</screen>
+	<!-- picture store: settings on the left, what the store holds and what loading ahead and cleaning did on the right -->
+	<screen name="LumenStore" resolution="2560,1440" position="0,0" size="2560,1440" title="Lumen" flags="wfNoBorder" backgroundColor="transparent">
+		<eLabel position="56,56" size="1176,1328" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
+		<eLabel position="1264,56" size="1240,1328" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
+		<widget source="Title" render="Label" position="104,88" size="840,76" font="LTitle;50" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
+		<widget source="global.CurrentTime" render="Label" position="960,88" size="224,76" font="LTitle;50" foregroundColor="lText" backgroundColor="lGlassList" halign="right" valign="center" noWrap="1" transparent="1" zPosition="3">
+			<convert type="ClockToText">Default</convert>
+		</widget>
 		<widget name="config" position="80,188" size="1128,1050" itemHeight="70" font="LText;38" valueFont="LText;38" padding="24,0" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" foregroundColor="lText" backgroundColor="lGlassList" foregroundColorSelected="lText" backgroundColorSelected="lSelect" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" transparent="1" zPosition="1" />
 		<eLabel position="104,1284" size="1080,2" backgroundColor="lLine" zPosition="3" />
 		<eLabel position="104,1326" size="18,18" backgroundColor="#00ef4458" cornerRadius="9" zPosition="3" />
@@ -1513,33 +1558,54 @@ self.instance.move(ePoint((2560 - width) // 2, (1440 - height) // 2))
 		<widget source="key_yellow" render="Label" position="676,1302" size="230,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
 		<eLabel position="914,1326" size="18,18" backgroundColor="#005b9dff" cornerRadius="9" zPosition="3" />
 		<widget source="key_blue" render="Label" position="946,1302" size="230,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
-		<eLabel position="1312,104" size="1144,644" backgroundColor="lPanel" cornerRadius="28" zPosition="-1" />
-		<widget name="preview" position="1312,104" size="1144,644" alphatest="blend" scale="1" cornerRadius="28" zPosition="2" />
-		<widget source="status" render="Label" position="1312,788" size="1144,60" font="LText;36" foregroundColor="lAccent" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" />
-		<eLabel position="1312,868" size="1144,2" backgroundColor="lLine" zPosition="3" />
-		<widget source="hint" render="Label" position="1312,892" size="1144,440" font="LText;32" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="top" transparent="1" zPosition="3" />
+		<eLabel position="1312,104" size="360,236" backgroundColor="lPanel" cornerRadius="28" zPosition="-1" />
+		<widget source="kopf_a" render="Label" position="1344,124" size="296,40" font="LText;28" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" noWrap="1" />
+		<widget source="zahl_a" render="Label" position="1344,170" size="296,84" font="LTitle;60" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" noWrap="1" />
+		<widget source="unter_a" render="Label" position="1344,262" size="296,40" font="LText;28" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" noWrap="1" />
+		<eLabel position="1704,104" size="360,236" backgroundColor="lPanel" cornerRadius="28" zPosition="-1" />
+		<widget source="kopf_b" render="Label" position="1736,124" size="296,40" font="LText;28" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" noWrap="1" />
+		<widget source="zahl_b" render="Label" position="1736,170" size="296,84" font="LTitle;60" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" noWrap="1" />
+		<widget source="unter_b" render="Label" position="1736,262" size="296,40" font="LText;28" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" noWrap="1" />
+		<eLabel position="2096,104" size="360,236" backgroundColor="lPanel" cornerRadius="28" zPosition="-1" />
+		<widget source="kopf_c" render="Label" position="2128,124" size="296,40" font="LText;28" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" noWrap="1" />
+		<widget source="zahl_c" render="Label" position="2128,170" size="296,84" font="LTitle;60" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" noWrap="1" />
+		<widget source="unter_c" render="Label" position="2128,262" size="296,40" font="LText;28" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" noWrap="1" />
+		<widget name="platz" position="1736,312" size="296,10" foregroundColor="lAccent" backgroundColor="lPanel2" borderWidth="0" cornerRadius="5" zPosition="3" />
+		<widget source="titel_lauf" render="Label" position="1312,384" size="1144,48" font="LTitle;34" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" />
+		<widget name="lauf" position="1312,446" size="1144,12" foregroundColor="lAccent" backgroundColor="lPanel2" borderWidth="0" cornerRadius="6" zPosition="3" />
+		<widget source="text_lauf" render="Label" position="1312,476" size="1144,92" font="LText;32" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="top" transparent="1" zPosition="3" />
+		<eLabel position="1312,596" size="1144,2" backgroundColor="lLine" zPosition="3" />
+		<widget source="titel_raum" render="Label" position="1312,620" size="1144,48" font="LTitle;34" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" />
+		<widget source="text_raum" render="Label" position="1312,676" size="1144,92" font="LText;32" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="top" transparent="1" zPosition="3" />
+		<eLabel position="1312,796" size="1144,2" backgroundColor="lLine" zPosition="3" />
+		<widget source="status" render="Label" position="1312,820" size="1144,176" font="LText;34" foregroundColor="lAccent" backgroundColor="lGlassList" halign="left" valign="top" transparent="1" zPosition="3" />
+		<eLabel position="1312,1020" size="1144,2" backgroundColor="lLine" zPosition="3" />
+		<widget source="hint" render="Label" position="1312,1044" size="1144,300" font="LText;30" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="top" transparent="1" zPosition="3" />
 	</screen>
 	<screen name="LumenWizard" resolution="2560,1440" position="0,0" size="2560,1440" title="Lumen" flags="wfNoBorder" backgroundColor="transparent">
-		<!-- setup assistant: the choice on the left, its real screenshot on the right -->
-		<eLabel position="56,56" size="1176,1328" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
-		<eLabel position="1264,56" size="1240,1328" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
-		<widget source="Title" render="Label" position="104,88" size="840,76" font="LTitle;50" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
-		<widget source="step" render="Label" position="960,88" size="224,76" font="LNumber;40" foregroundColor="lDim" backgroundColor="lGlassList" halign="right" valign="center" noWrap="1" transparent="1" zPosition="3" />
-		<eLabel position="104,188" size="1080,2" backgroundColor="lLine" zPosition="3" />
-		<widget source="headline" render="Label" position="104,224" size="1080,84" font="LTitle;58" foregroundColor="lAccent" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
-		<widget source="text" render="Label" position="104,324" size="1080,230" font="LText;38" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="top" transparent="1" zPosition="3" />
-		<widget name="list" position="80,572" size="1128,616" valign="center" itemHeight="88" font="LText;40" padding="24,18" scrollbarMode="showNever" enableWrapAround="1" foregroundColor="lText" backgroundColor="lGlassList" foregroundColorSelected="lText" backgroundColorSelected="lSelect" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" transparent="1" zPosition="1" />
-		<widget source="key_exit" render="Label" position="104,1212" size="1080,56" font="LText;30" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
-		<eLabel position="104,1284" size="1080,2" backgroundColor="lLine" zPosition="3" />
-		<eLabel position="104,1326" size="18,18" backgroundColor="#00ef4458" cornerRadius="9" zPosition="3" />
-		<widget source="key_red" render="Label" position="136,1302" size="400,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
-		<eLabel position="560,1326" size="18,18" backgroundColor="#005ee08a" cornerRadius="9" zPosition="3" />
-		<widget source="key_green" render="Label" position="592,1302" size="560,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
-		<eLabel position="1312,104" size="1144,644" backgroundColor="lPanel" cornerRadius="28" zPosition="-1" />
-		<widget name="preview" position="1312,104" size="1144,644" alphatest="blend" scale="1" cornerRadius="28" zPosition="2" />
-		<widget source="status" render="Label" position="1312,788" size="1144,60" font="LText;36" foregroundColor="lAccent" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" />
-		<eLabel position="1312,868" size="1144,2" backgroundColor="lLine" zPosition="3" />
-		<widget source="hint" render="Label" position="1312,892" size="1144,440" font="LText;34" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="top" transparent="1" zPosition="3" />
+		<!-- setup assistant: one step per screen. The marked choice large in the middle, its neighbours dimmed at the edges -->
+		<eLabel position="0,0" size="2560,1440" backgroundColor="lBg" zPosition="-3" />
+		<widget name="bar" position="0,0" size="2560,8" foregroundColor="lAccent" backgroundColor="lPanel2" borderWidth="0" zPosition="5" />
+		<widget source="step" render="Label" position="128,60" size="1200,44" font="LText;32" foregroundColor="lAccent" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget source="headline" render="Label" position="128,108" size="1600,84" font="LTitle;62" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget name="prev" position="-440,400" size="800,450" alphatest="blend" scale="1" cornerRadius="32" zPosition="1" />
+		<widget name="next" position="2200,400" size="800,450" alphatest="blend" scale="1" cornerRadius="32" zPosition="1" />
+		<eLabel position="476,216" size="1608,908" backgroundColor="lAccent" cornerRadius="44" zPosition="2" />
+		<eLabel position="480,220" size="1600,900" backgroundColor="lPanel" cornerRadius="40" zPosition="3" />
+		<widget name="preview" position="480,220" size="1600,900" alphatest="blend" scale="1" cornerRadius="40" zPosition="4" />
+		<widget source="hint" render="Label" position="600,300" size="1360,740" font="LText;40" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" transparent="1" zPosition="5" />
+		<widget source="choice" render="Label" position="280,1128" size="2000,100" font="LTitle;76" foregroundColor="lText" backgroundColor="lBg" halign="center" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget source="text" render="Label" position="180,1232" size="2200,112" font="LText;30" foregroundColor="lDim" backgroundColor="lBg" halign="center" valign="top" transparent="1" zPosition="5" />
+		<!-- says whether the marked view shows a picture of the programme -->
+		<widget name="sign_with" position="1012,144" size="748,56" font="LText;32" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="28" halign="center" valign="center" noWrap="1" zPosition="6" />
+		<widget name="sign_without" position="1012,144" size="748,56" font="LText;32" foregroundColor="lText" backgroundColor="lPanel2" cornerRadius="28" halign="center" valign="center" noWrap="1" zPosition="6" />
+		<widget source="count" render="Label" position="1784,160" size="300,44" font="LNumber;32" foregroundColor="lDim" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget source="status" render="Label" position="644,104" size="1440,48" font="LText;32" foregroundColor="lAccent" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<eLabel position="128,1372" size="18,18" backgroundColor="#00ef4458" cornerRadius="9" zPosition="5" />
+		<widget source="key_red" render="Label" position="160,1348" size="260,66" font="LText;30" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<eLabel position="440,1372" size="18,18" backgroundColor="#005ee08a" cornerRadius="9" zPosition="5" />
+		<widget source="key_green" render="Label" position="472,1348" size="280,66" font="LText;30" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="5" />
+		<widget source="key_exit" render="Label" position="1812,1348" size="620,66" font="LText;28" foregroundColor="lDim" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1" zPosition="5" />
 	</screen>
 	<!-- CPU Control (OpenATV plugin AmlFRQ, receivers with an Amlogic processor such as Dreambox One and Two).
 	     Layout after a contribution by dniestre in the forum thread; the symbol is an image, so no extra font is needed. -->
@@ -1562,66 +1628,41 @@ self.instance.move(ePoint((2560 - width) // 2, (1440 - height) // 2))
 		<eLabel position="1900,264" size="280,280" backgroundColor="lPanel2" cornerRadius="36" zPosition="-8" />
 		<ePixmap pixmap="graphics/icons/i_cpu.png" position="1950,314" size="180,180" alphatest="blend" zPosition="2" />
 	</screen>
-	<screen name="EMCSelection" resolution="2560,1440" position="0,0" size="2560,1440" title="Enhanced Movie Center" flags="wfNoBorder" backgroundColor="transparent">
-		<!-- like the channel list: recordings on the left, the selected one on the right -->
-		<eLabel position="56,56" size="1176,1328" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
-		<eLabel position="1264,56" size="1240,1328" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
-		<widget source="Title" render="Label" position="104,88" size="840,76" font="LTitle;44" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3">
-			<convert type="MetrixHDTextfilter">emc_pathinfo</convert>
-		</widget>
-		<widget source="global.CurrentTime" render="Label" position="960,88" size="224,76" font="LTitle;50" foregroundColor="lText" backgroundColor="lGlassList" halign="right" valign="center" noWrap="1" transparent="1" zPosition="3">
-			<convert type="ClockToText">Default</convert>
-		</widget>
-		<widget name="wait" position="104,620" size="1080,80" zPosition="4" font="LText;44" backgroundColor="lGlassList" foregroundColor="lDim" halign="center" valign="center" transparent="1" />
-		<widget name="list" position="80,188" size="1128,1080" valign="center" itemHeight="72" CoolFont="LText;36" CoolSelectFont="LText;36" CoolDateFont="LNumber;30" CoolSelNumTxtWidth="40" CoolProgressPos="60" CoolProgressHPos="14" CoolIconPos="16" CoolIconHPos="16" CoolIconSize="40,40" CoolBarPos="64" CoolBarHPos="31" CoolBarSize="70,10" CoolBarSizeSa="70,10" CoolMoviePos="152" CoolMovieHPos="12" CoolMovieSize="740" CoolFolderSize="740" CoolDatePos="908" CoolDateHPos="16" CoolDateWidth="196" CoolPiconPos="152" CoolPiconHPos="12" CoolPiconWidth="80" CoolPiconHeight="48" CoolMoviePiconPos="248" CoolMoviePiconSize="644" CoolCSWidth="210" CoolDirInfoWidth="210" CoolCSPos="894" CoolTitleColor="1" CoolDateColor="1" CoolHighlightColor="1" DefaultColor="lText" TitleColor="lText" DateColor="lDim" UnwatchedColor="lText" WatchingColor="#00ffd166" FinishedColor="#005ee08a" RecordingColor="#00ef4458" BackColor="lGlassList" BackColorSel="lSelect" FrontColorSel="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" backgroundColor="lGlassList" foregroundColor="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" transparent="1" zPosition="1" />
-		<eLabel position="104,1284" size="1080,2" backgroundColor="lLine" zPosition="3" />
-		<eLabel position="104,1326" size="18,18" backgroundColor="#00ef4458" cornerRadius="9" zPosition="3" />
-		<widget name="key_red" position="136,1302" size="180,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" objectTypes="key_red,Button,Label" />
-		<widget source="key_red" render="Label" position="136,1302" size="180,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" objectTypes="key_red,StaticText" />
-		<eLabel position="326,1326" size="18,18" backgroundColor="#005ee08a" cornerRadius="9" zPosition="3" />
-		<widget name="key_green" position="358,1302" size="300,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" objectTypes="key_green,Button,Label" />
-		<widget source="key_green" render="Label" position="358,1302" size="300,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" objectTypes="key_green,StaticText" />
-		<eLabel position="668,1326" size="18,18" backgroundColor="#00ffd166" cornerRadius="9" zPosition="3" />
-		<widget name="key_yellow" position="700,1302" size="240,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" objectTypes="key_yellow,Button,Label" />
-		<widget source="key_yellow" render="Label" position="700,1302" size="240,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" objectTypes="key_yellow,StaticText" />
-		<eLabel position="950,1326" size="18,18" backgroundColor="#005b9dff" cornerRadius="9" zPosition="3" />
-		<widget name="key_blue" position="982,1302" size="234,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" objectTypes="key_blue,Button,Label" />
-		<widget source="key_blue" render="Label" position="982,1302" size="234,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" objectTypes="key_blue,StaticText" />
-		<!-- right: title, channel, time, description, date and size -->
-		<widget source="Service" render="Label" position="1312,104" size="1144,130" font="LTitle;46" foregroundColor="lText" backgroundColor="lGlassList" transparent="1" zPosition="3" halign="left" valign="center">
-			<convert type="EventName">Name</convert>
-		</widget>
-		<widget source="Service" render="Label" position="1312,250" size="1144,48" font="LText;34" foregroundColor="lAccent" backgroundColor="lGlassList" transparent="1" zPosition="3" halign="left" valign="center" noWrap="1">
-			<convert type="MovieInfo">RecordServiceName</convert>
-		</widget>
-		<widget source="Service" render="Label" position="1312,310" size="110,44" font="LNumber;32" foregroundColor="lDim" backgroundColor="lGlassList" transparent="1" zPosition="3" halign="left" valign="center" noWrap="1">
-			<convert type="ServiceTime">StartTime</convert>
-			<convert type="EMCClockToText">Format:%H:%M </convert>
-		</widget>
-		<widget source="Service" render="Label" position="1422,310" size="160,44" font="LNumber;32" foregroundColor="lDim" backgroundColor="lGlassList" transparent="1" zPosition="3" halign="left" valign="center" noWrap="1">
-			<convert type="ServiceTime">EndTime</convert>
-			<convert type="EMCClockToText">Format:–  %H:%M </convert>
-		</widget>
-		<widget source="Service" render="Label" position="2156,310" size="300,44" font="LNumber;32" foregroundColor="lAccent" backgroundColor="lGlassList" transparent="1" zPosition="3" halign="right" valign="center" noWrap="1">
-			<convert type="ServiceTime">Duration</convert>
-			<convert type="EMCClockToText">InMinutes</convert>
-		</widget>
-		<eLabel position="1312,378" size="1144,2" backgroundColor="lLine" zPosition="3" />
-		<!-- poster of the recording, like in the channel list; without one a title card in the colour of the genre -->
-		<widget source="Service" render="LumenPoster" files="1" position="1312,408" size="340,510" radius="24" alphatest="blend" transparent="1" zPosition="4">
-			<convert type="ServiceName">Name</convert>
-		</widget>
-		<widget source="Service" render="Label" position="1692,404" size="764,840" font="LText;34" foregroundColor="lDim" backgroundColor="lGlassList" transparent="1" zPosition="3" halign="left" valign="top">
-			<convert type="MovieInfo">FullDescription</convert>
-		</widget>
-		<eLabel position="1312,1284" size="1144,2" backgroundColor="lLine" zPosition="3" />
-		<widget source="Service" render="Label" position="1312,1302" size="700,66" font="LText;30" foregroundColor="lText" backgroundColor="lGlassList" transparent="1" zPosition="3" halign="left" valign="center" noWrap="1">
-			<convert type="ServiceTime">StartTime</convert>
-			<convert type="EMCClockToText">Date</convert>
-		</widget>
-		<widget source="Service" render="Label" position="2056,1302" size="400,66" font="LNumber;30" foregroundColor="lDim" backgroundColor="lGlassList" transparent="1" zPosition="3" halign="right" valign="center" noWrap="1">
-			<convert type="MovieInfo">FileSize</convert>
-		</widget>
+	<screen name="EMCSelection" resolution="2560,1440" position="0,0" size="2560,1440" title="Enhanced Movie Center" flags="wfNoBorder" backgroundColor="lBg">
+		<!-- the same view as OpenATV's own list of recordings: narrow list on the left, the marked recording on the right -->
+		<ePixmap pixmap="graphics/radio_glow.png" position="0,0" size="2560,1440" zPosition="-3" />
+		<eLabel position="56,56" size="860,1240" backgroundColor="lGlassList" cornerRadius="36" borderWidth="2" borderColor="lLine" zPosition="-2" />
+		<eLabel position="100,224" size="772,2" backgroundColor="lLine" zPosition="3" />
+		<widget source="global.CurrentTime" render="Label" position="672,88" size="200,76" font="LTitle;48" foregroundColor="lText" backgroundColor="lGlassList" halign="right" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="ClockToText">Default</convert></widget>
+		<eLabel text="Enhanced Movie Center" position="100,88" size="560,76" font="LTitle;40" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
+		<widget source="Title" render="Label" position="100,168" size="772,44" font="LText;32" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="MetrixHDTextfilter">emc_pathinfo</convert></widget>
+		<widget name="wait" position="80,660" size="812,80" zPosition="4" font="LText;44" backgroundColor="lGlassList" foregroundColor="lDim" halign="center" valign="center" transparent="1" />
+		<widget name="list" position="80,244" size="812,1014" valign="center" itemHeight="78" CoolFont="LText;36" CoolSelectFont="LText;36" CoolDateFont="LNumber;30" CoolSelNumTxtWidth="40" CoolProgressPos="60" CoolProgressHPos="17" CoolIconPos="16" CoolIconHPos="19" CoolIconSize="40,40" CoolBarPos="64" CoolBarHPos="34" CoolBarSize="70,10" CoolBarSizeSa="70,10" CoolMoviePos="152" CoolMovieHPos="15" CoolMovieSize="440" CoolFolderSize="440" CoolDatePos="604" CoolDateHPos="19" CoolDateWidth="196" CoolPiconPos="152" CoolPiconHPos="15" CoolPiconWidth="80" CoolPiconHeight="48" CoolMoviePiconPos="248" CoolMoviePiconSize="344" CoolCSWidth="210" CoolDirInfoWidth="210" CoolCSPos="594" CoolTitleColor="1" CoolDateColor="1" CoolHighlightColor="1" DefaultColor="lText" TitleColor="lText" DateColor="lDim" UnwatchedColor="lText" WatchingColor="#00ffd166" FinishedColor="#005ee08a" RecordingColor="#00ef4458" BackColor="lGlassList" BackColorSel="lSelect" FrontColorSel="lText" backgroundColorSelected="lSelect" foregroundColorSelected="lText" backgroundColor="lGlassList" foregroundColor="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="22" scrollbarMode="showOnDemand" scrollbarWidth="8" transparent="1" zPosition="1" />
+		<!-- right: the marked recording. Its backdrop as a wide card with title and date on it, below it the poster, facts and description -->
+		<widget source="Service" render="LumenPoster" files="1" art="fanart" fade="280" position="956,56" size="1548,496" radius="36" alphatest="blend" transparent="1" zPosition="1"><convert type="ServiceName">Name</convert></widget>
+		<widget source="Service" render="Label" position="1000,374" size="1460,92" font="LTitle;64" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="EventName">Name</convert></widget>
+		<widget source="Service" render="Label" position="1000,474" size="470,52" font="LNumber;36" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="ServiceTime">StartTime</convert><convert type="EMCClockToText">Format:%a %d.%m.%Y  %H:%M</convert></widget>
+		<widget source="Service" render="Label" position="1480,474" size="900,52" font="LText;38" foregroundColor="lAccent" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="MovieInfo">RecordServiceName</convert></widget>
+		<widget source="Service" render="LumenPoster" files="1" position="956,612" size="380,570" radius="28" alphatest="blend" transparent="1" zPosition="2"><convert type="ServiceName">Name</convert></widget>
+		<widget source="Service" render="Label" position="1384,620" size="170,58" font="LNumber;34" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="18" halign="center" valign="center" noWrap="1" zPosition="3"><convert type="ServiceTime">Duration</convert><convert type="EMCClockToText">InMinutes</convert></widget>
+		<widget source="Service" render="Label" position="1570,620" size="220,58" font="LNumber;34" foregroundColor="lText" backgroundColor="lPanel2" cornerRadius="18" halign="center" valign="center" noWrap="1" zPosition="3"><convert type="MovieInfo">FileSize</convert></widget>
+		<widget source="Service" render="Label" position="1384,716" size="1120,466" font="LText;38" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="top" transparent="1" zPosition="3" scrollText="direction=top,startDelay=6000,stepDelay=60,stepSize=1,endDelay=5000,repeat=-1"><convert type="MovieInfo">FullDescription</convert></widget>
+		<eLabel position="56,1332" size="596,64" backgroundColor="lPanel" cornerRadius="32" zPosition="1" />
+		<eLabel position="84,1354" size="20,20" backgroundColor="#00ef4458" cornerRadius="10" zPosition="2" />
+		<widget name="key_red" objectTypes="key_red,Button,Label" position="124,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<widget source="key_red" render="Label" objectTypes="key_red,StaticText" position="124,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<eLabel position="676,1332" size="596,64" backgroundColor="lPanel" cornerRadius="32" zPosition="1" />
+		<eLabel position="704,1354" size="20,20" backgroundColor="#005ee08a" cornerRadius="10" zPosition="2" />
+		<widget name="key_green" objectTypes="key_green,Button,Label" position="744,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<widget source="key_green" render="Label" objectTypes="key_green,StaticText" position="744,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<eLabel position="1296,1332" size="596,64" backgroundColor="lPanel" cornerRadius="32" zPosition="1" />
+		<eLabel position="1324,1354" size="20,20" backgroundColor="#00ffd23f" cornerRadius="10" zPosition="2" />
+		<widget name="key_yellow" objectTypes="key_yellow,Button,Label" position="1364,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<widget source="key_yellow" render="Label" objectTypes="key_yellow,StaticText" position="1364,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<eLabel position="1916,1332" size="596,64" backgroundColor="lPanel" cornerRadius="32" zPosition="1" />
+		<eLabel position="1944,1354" size="20,20" backgroundColor="#004ea3ff" cornerRadius="10" zPosition="2" />
+		<widget name="key_blue" objectTypes="key_blue,Button,Label" position="1984,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
+		<widget source="key_blue" render="Label" objectTypes="key_blue,StaticText" position="1984,1334" size="510,60" font="LText;34" foregroundColor="lText" backgroundColor="lPanel" halign="left" valign="center" noWrap="1" transparent="1" zPosition="2" />
 	</screen>
 	<screen name="HelpMenu" resolution="2560,1440" position="0,0" size="2560,1440" title="Help" flags="wfNoBorder" backgroundColor="transparent">
 		<!-- like the channel list: actions on the left, remote control on the right -->
@@ -1685,6 +1726,26 @@ self.instance.move(ePoint((2560 - width) // 2, (1440 - height) // 2))
 	</screen>
 
 	<!-- ===================== Choice window ===================== -->
+	<!-- Short notices: info, warning, error. The window grows downwards with its text. -->
+	<screen name="Toast" resolution="2560,1440" position="center,64" size="180,108" zPosition="99" flags="wfNoBorder" title="Toast Message" backgroundColor="#ff000000" expand="down" maxWidth="1300" backgroundColors="#0016151d,#00ffb36b,#00c8324a" foregroundColors="#00f6efe4,#001a1208,#00ffffff" widgetBorderColors="#00434150,#00ffb36b,#00c8324a">
+		<widget name="background" position="0,0" size="e,e" cornerRadius="28" widgetBorderWidth="2" />
+		<widget name="glyph" position="32,30" size="48,48" font="enigma2icons;46" halign="center" valign="center" transparent="1" zPosition="1" />
+		<widget name="text" position="104,30" size="36,48" font="LText;34" halign="left" valign="center" transparent="1" zPosition="1" />
+	</screen>
+	<screen name="MMIDialog" resolution="2560,1440" position="0,0" size="2560,1440" title="Common Interface" flags="wfNoBorder" backgroundColor="transparent">
+		<eLabel position="480,220" size="1600,1000" backgroundColor="lGlass" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="-2" />
+		<widget source="Title" render="Label" position="544,256" size="1100,48" font="LText;34" foregroundColor="lAccent" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" />
+		<widget name="title" position="544,304" size="1472,76" font="LTitle;52" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" />
+		<widget name="subtitle" position="544,384" size="1472,52" font="LText;36" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" />
+		<eLabel position="544,456" size="1472,2" backgroundColor="lLine" />
+		<widget name="entries" position="520,476" size="1520,504" padding="24,0" font="LText;42" valign="center" itemHeight="72" foregroundColor="lText" backgroundColor="lBg" backgroundColorSelected="lSelect" foregroundColorSelected="lText" itemGradientSelected="lSelect,lSelectEnd,horizontal" itemCornerRadiusSelected="24" scrollbarMode="showOnDemand" scrollbarWidth="8" enableWrapAround="1" transparent="0" />
+		<widget name="bottom" position="544,996" size="1472,52" font="LText;36" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" />
+		<eLabel position="544,1072" size="1472,2" backgroundColor="lLine" />
+		<eLabel position="544,1112" size="92,48" text="OK" font="LText;30" foregroundColor="lText" backgroundColor="lPanel2" cornerRadius="16" halign="center" valign="center" />
+		<eLabel position="656,1112" size="380,48" text="Select" font="LText;32" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" transparent="1" />
+		<eLabel position="1060,1112" size="112,48" text="EXIT" font="LText;30" foregroundColor="lText" backgroundColor="lPanel2" cornerRadius="16" halign="center" valign="center" />
+		<eLabel position="1192,1112" size="380,48" text="Close" font="LText;32" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" transparent="1" />
+	</screen>
 	<screen name="ChoiceBox" resolution="2560,1440" position="0,0" size="2560,1440" flags="wfNoBorder" backgroundColor="transparent">
 		<eLabel position="480,150" size="1600,1140" backgroundColor="lGlass" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="-2" />
 		<widget source="Title" render="Label" position="544,182" size="1472,130" font="LTitle;48" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" transparent="1" />

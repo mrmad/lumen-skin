@@ -56,6 +56,7 @@ ABLAGE_TAGE = 60  # after that the search starts again
 NOCHMAL = 600  # seconds until the next try after a network error
 GEMERKT = "found.json"  # next to the images on the drive: search results
 TREFFER_TAGE, FEHL_TAGE = 30, 3  # how long a search with and without result is remembered
+EPG_NACHBARN = (1, 2, 3, 4, -1)  # entries of the programme list of one channel around the marked one: mostly read downwards
 NACHBARN = (1, -1, 2, -2, 3, -3, 4)  # channels around the selected one whose images are fetched in advance
 ROH_PLATZ = 6 * 1024 * 1024  # downloaded images kept in memory, so that other sizes need no second download
 # wunsch: widget -> job, voraus: jobs for the neighbours, nebenbei: target file of the neighbour being worked on
@@ -109,16 +110,161 @@ def ablage_wahl():
 	return platte["wahl"]
 
 
-def xtra_erlaubt():
-	"""Lumen settings: also use what xtraEvent collected. Off by default, its picture search takes any image for sport and shows."""
-	if time() - xtra["gefragt"] > 60:
-		xtra["gefragt"] = time()
+def ablage_zahl(name, vorgabe, erlaubt):
+	"""A number the user set for the store (Lumen settings, picture store). Read again every minute."""
+	if time() - platte.get("zahl_zeit", 0) > 60:
+		platte["zahl_zeit"] = time()
 		try:
 			with open("/etc/enigma2/lumen.json", encoding="utf-8") as datei:
-				xtra["erlaubt"] = json.load(datei).get("xtra") is True
+				platte["zahlen"] = json.load(datei)
 		except (OSError, ValueError):
-			xtra["erlaubt"] = False
-	return xtra["erlaubt"]
+			platte["zahlen"] = {}
+	try:
+		wert = int(platte.get("zahlen", {}).get(name, vorgabe))
+	except (TypeError, ValueError):
+		return vorgabe
+	return wert if wert in erlaubt else vorgabe
+
+
+def ablage_tage():
+	"""A picture nobody asked for in this many days leaves the store."""
+	tage = ablage_zahl("keep", 1, (1, 3, 7, 14, 30, 60))
+	if ablage_zahl("preload", -1, tuple(range(24))) >= 0:  # loading ahead is on: what it fetched for the coming days must
+		tage = max(tage, ablage_zahl("preloaddays", 3, (1, 3, 7)) + 1)  # still be there when its programme is on
+	return tage
+
+
+def bericht_datei():
+	ordner = ablage()
+	return os.path.dirname(ordner.rstrip("/")) + "/store.json" if ordner else ""
+
+
+def bericht_lesen():
+	try:
+		with open(bericht_datei(), encoding="utf-8") as datei:
+			werte = json.load(datei)
+		return werte if isinstance(werte, dict) else {}
+	except (OSError, ValueError):
+		return {}
+
+
+import threading as _faden
+BERICHT_SPERRE = _faden.Lock()
+
+
+def berichten(**werte):
+	"""What loading ahead and cleaning up did, for the page of the picture store. Lies beside the pictures."""
+	try:
+		datei = bericht_datei()
+		if not datei:
+			return
+		# The search thread and the interface both write here, and this module can be loaded under two names, each with a
+		# lock of its own. So the lock is a file, and every writer has a temporary file of its own: nobody replaces the
+		# report with a half one, and nobody reads a half one and takes it for empty.
+		import fcntl
+		with BERICHT_SPERRE, open(datei + ".lock", "w") as sperre:
+			fcntl.flock(sperre, fcntl.LOCK_EX)
+			alles = bericht_lesen()
+			alles.update(werte)
+			neu = "%s.%d.%d.new" % (datei, os.getpid(), _faden.get_ident())
+			with open(neu, "w", encoding="utf-8") as ziel:
+				json.dump(alles, ziel)
+			os.replace(neu, datei)
+	except OSError as fehler:
+		print(f"[LumenPoster] report {type(fehler).__name__}")
+
+
+def genutzt(datei):
+	"""Notes that a stored picture was asked for: the time of access moves, the time it was made stays."""
+	try:
+		os.utime(datei, (time(), os.path.getmtime(datei)))
+	except OSError:
+		pass
+
+
+def alles_loeschen():
+	"""Empties the store on the user's word: every picture, and the logos and marks beside them. A run that loads ahead ends
+	first. Returns (pictures, bytes) removed. What is needed is fetched again."""
+	stand["vorab"] = []
+	entfernt = frei = 0
+	ordner = ablage()
+	ziele = [ordner] if ordner else []
+	if ordner and ordner.rstrip("/").endswith("images"):
+		ziele.append(os.path.dirname(ordner.rstrip("/")) + "/extras/")
+	for ziel in ziele:
+		try:
+			eintraege = [e for e in os.scandir(ziel) if e.is_file() and e.name.endswith((".png", ".new"))]
+		except OSError:
+			continue
+		for e in eintraege:
+			try:
+				groesse = e.stat().st_size
+				os.remove(e.path)
+			except OSError:
+				continue
+			entfernt += 1
+			frei += groesse
+	stand["zahl_zeit"] = 0
+	berichten(geprueft=int(time()), aufgeraeumt=int(time()), entfernt=entfernt, frei=frei)
+	print(f"[LumenPoster] store emptied: {entfernt} pictures, {frei // 1048576} MB")
+	return entfernt, frei
+
+
+def aufraeumen():
+	"""Cleans the store: pictures nobody asked for since the days the user set, pictures older than the time after which they
+	are fetched anew, and the least recently used ones while the store is over its limit. Returns (pictures, bytes) removed."""
+	entfernt = frei = 0
+	try:
+		ordner = ablage()
+		if not ordner or not os.path.isdir(ordner):
+			return 0, 0
+		jetzt, bilder = time(), []
+		with os.scandir(ordner) as eintraege:
+			for e in eintraege:
+				if e.name.endswith((".png", ".new")):
+					daten = e.stat()
+					bilder.append((max(daten.st_atime, daten.st_mtime), daten.st_mtime, daten.st_size, e.path))
+		bilder.sort()
+		belegt, grenze = sum(b[2] for b in bilder), ablage_grenze(ordner)
+		if belegt > grenze * 0.9:  # close to the limit: make room down to four fifths at once, the least recently used first,
+			grenze = grenze * 0.8  # so that the store does not touch its limit between two cleanings
+		for zuletzt, gemacht, groesse, pfad in bilder:
+			if zuletzt < jetzt - ablage_tage() * 86400 or gemacht < jetzt - ABLAGE_TAGE * 86400 or belegt > grenze:
+				try:
+					os.remove(pfad)
+				except OSError:
+					continue
+				belegt -= groesse
+				entfernt += 1
+				frei += groesse
+		stand["zahl_zeit"] = 0
+		werte = {"geprueft": int(jetzt)}
+		if entfernt:
+			werte.update(aufgeraeumt=int(jetzt), entfernt=entfernt, frei=frei)
+		berichten(**werte)
+		print(f"[LumenPoster] store cleaned: {entfernt} pictures, {frei // 1048576} MB")
+	except Exception as fehler:
+		print(f"[LumenPoster] cleaning {type(fehler).__name__}")
+	return entfernt, frei
+
+
+def ablage_stand():
+	"""Everything the page of the picture store shows. Counting ten thousand files takes a moment, so the count is kept for 20 seconds."""
+	ordner = ablage()
+	if time() - stand.get("zahl_zeit", 0) > 20:
+		zahl = groesse = 0
+		try:
+			with os.scandir(ordner) as eintraege:
+				for e in eintraege:
+					if e.name.endswith(".png"):
+						zahl += 1
+						groesse += e.stat().st_size
+		except OSError:
+			pass
+		stand["zahl_zeit"], stand["zahl"] = time(), (zahl, groesse)
+	zahl, groesse = stand.get("zahl", (0, 0))
+	return {"ordner": ordner, "bilder": zahl, "bytes": groesse, "grenze": ablage_grenze(ordner) if ordner else 0, "tage": ablage_tage(),
+		"laeuft": bool(stand["vorab"]), "gesamt": stand["vorab_gesamt"], "fertig": stand["vorab_fertig"], "neu": stand.get("vorab_neu", 0), "da": stand.get("vorab_da", 0), "bericht": bericht_lesen()}
 
 
 def dreht(geraet):
@@ -186,6 +332,7 @@ def aus_ablage(ziel):
 		os.makedirs(ORDNER, exist_ok=True)
 		copyfile(datei, ziel + ".new")
 		os.replace(ziel + ".new", ziel)
+		genutzt(datei)
 		return True
 	except Exception as fehler:
 		print(f"[LumenPoster] storage {type(fehler).__name__}")
@@ -199,7 +346,7 @@ def ablage_grenze(ordner):
 		return ABLAGE_PLATZ_INTERN
 	try:
 		platz = os.statvfs(ordner)
-		return min(ABLAGE_PLATZ, platz.f_blocks * platz.f_frsize // 2)
+		return min(ABLAGE_PLATZ, ablage_zahl("storelimit", 10, (2, 5, 10, 20)) * 1024 ** 3, platz.f_blocks * platz.f_frsize // 2)
 	except OSError:
 		return ABLAGE_PLATZ_INTERN
 
@@ -210,13 +357,8 @@ def in_ablage(ziel):
 		if not ordner:
 			return
 		os.makedirs(ordner, exist_ok=True)
-		if stand["abgelegt"] % 50 == 0:  # do not read the whole folder for every image
-			alte = sorted((os.path.getmtime(ordner + n), os.path.getsize(ordner + n), ordner + n) for n in os.listdir(ordner) if n.endswith((".png", ".new")))
-			belegt = sum(a[1] for a in alte)
-			grenze = ablage_grenze(ordner)
-			while alte and (belegt > grenze or alte[0][0] < time() - ABLAGE_TAGE * 86400):
-				belegt -= alte[0][1]
-				os.remove(alte.pop(0)[2])
+		if stand["abgelegt"] % 100 == 0:  # do not read the whole folder for every image
+			aufraeumen()
 		stand["abgelegt"] += 1
 		datei = ordner + os.path.basename(ziel)
 		copyfile(ziel, datei + ".new")
@@ -300,6 +442,42 @@ def vergessen():
 	return len(weg)
 
 
+lebend = []  # the widgets on screen, so that a new search for one title can make them ask again
+
+
+def titel_neu_suchen(titel):
+	"""Channel list, MENU: searches the pictures of one programme again. What was found or not found for this title is forgotten,
+	its pictures leave memory and store, and the widgets that show it ask again right away. Returns the number of pictures removed."""
+	titel = (titel or "").strip()
+	if not titel:
+		return 0
+	gemerkt_laden()
+	namen = {titel} | set(titel_varianten(titel))
+	for name in [n for n in gemerkt if n.rsplit("|", 1)[-1] in namen]:
+		del gemerkt[name]
+	kopf, weg = md5(titel.encode()).hexdigest() + "-", 0
+	for ordner in (ORDNER, ablage()):
+		try:
+			for name in os.listdir(ordner) if ordner else ():
+				if name.startswith(kopf):
+					os.remove(ordner + name)
+					ohne.pop(ORDNER + name, None)
+					weg += 1
+		except OSError:
+			pass
+	for ziel in [z for z in ohne if os.path.basename(z).startswith(kopf)]:
+		del ohne[ziel]
+	stand["pause"], stand["neu"], stand["gesichert"] = 0, True, 0
+	for widget in list(lebend):
+		try:
+			if os.path.basename(widget.ziel).startswith(kopf):
+				widget.ziel = ""
+				widget.changed((widget.CHANGED_DEFAULT,))
+		except Exception as fehler:
+			print(f"[LumenPoster] one title {type(fehler).__name__}")
+	return weg
+
+
 nachsuche = {"laeuft": False, "gesamt": 0, "fertig": 0, "gefunden": 0, "ende": 0}
 
 
@@ -340,10 +518,11 @@ def neu_suchen():
 	return len(namen)
 
 
-def nachsehen_oder_suchen(t, k):
-	name = f"{'tmdb' if k else 'tvmaze'}|{sprache()}|{t}"
+def nachsehen_oder_suchen(t, k, land=None):
+	land = land or sprache()
+	name = f"{'tmdb' if k else 'tvmaze'}|{land}|{t}"
 	if name not in gemerkt or not frisch(gemerkt[name]):
-		gleich, anfang = nachschlagen(t, k)
+		gleich, anfang = nachschlagen(t, k, land)
 		gemerkt[name] = (tuple(x or "" for x in gleich), tuple(x or "" for x in anfang), time())
 		stand["neu"] = True
 	return gemerkt[name][:2]
@@ -378,11 +557,13 @@ def schluessel():
 		return ""
 
 
-def waehlen(treffer, alle=False):
+def waehlen(treffer, alle=False, land=None):
 	# treffer: (language, poster, scene image). The language of the receiver comes first, then the usual origin of programmes on local channels.
 	# If a show of this name exists in the own language without an image, it stays at that: otherwise "Galileo" would get the poster of a Japanese series.
+	# With the language of the channel (from the description of the programme) that one comes before the receiver's.
 	eigene = sprache()
-	for s in (eigene,) + tuple(x for x in SPRACHEN if x != eigene):
+	erste = tuple(dict.fromkeys(x for x in (land, eigene) if x))
+	for s in erste + tuple(x for x in SPRACHEN if x not in erste):
 		gleiche = [x for x in treffer if x[0] == s]
 		if gleiche:
 			return tuple(next((x[nr] for x in gleiche if x[nr]), "") for nr in (1, 2))
@@ -462,23 +643,24 @@ def tmdb(t, k, land):
 	return liste, gleich, anfang
 
 
-def nachschlagen(t, k):
+def nachschlagen(t, k, land=None):
 	"""Images for exactly this title and, as second choice, for series whose title starts like it."""
 	if not k:
 		gleich = [x["show"] for x in json.loads(abruf("https://api.tvmaze.com/search/shows?q=" + quote(t))) if nur(x["show"].get("name")) == nur(t)]
 		wert = next(((x.get("rating") or {}).get("average") for x in gleich if (x.get("rating") or {}).get("average")), None)
 		if wert:
 			wertungen.setdefault(nur(t), round(float(wert), 1))
-		bild = waehlen([(KURZ.get(x.get("language")), (x.get("image") or {}).get("original"), x.get("id")) for x in gleich])
+		bild = waehlen([(KURZ.get(x.get("language")), (x.get("image") or {}).get("original"), x.get("id")) for x in gleich], land=land)
 		return (bild[0], bild[1] and szene_tvmaze(bild[1])), ("", "")
 	zweite = []
 	# The title may be in the language of the channel. Hits without a matching name mean: look again in another language.
-	for land in [sprache()] + [x for x in ("it", "en", "de", "fr", "es") if x != sprache()]:
-		liste, gleich, anfang = tmdb(t, k, land)
+	zuerst = tuple(dict.fromkeys(x for x in (land, sprache()) if x))  # the language of the channel, then the receiver's
+	for frage in zuerst + tuple(x for x in ("it", "en", "de", "fr", "es") if x not in zuerst):
+		liste, gleich, anfang = tmdb(t, k, frage)
 		zweite = zweite or anfang
 		if gleich or not liste:
 			break
-	return waehlen(gleich, len(nur(t)) >= 10), waehlen(zweite)
+	return waehlen(gleich, len(nur(t)) >= 10, land), waehlen(zweite, land=land)
 
 
 def ard(titel, beginn):
@@ -512,48 +694,6 @@ def ard(titel, beginn):
 			if passt(x[1]):
 				return x[2]
 	return next((x[2] for x in programm[tag] if gesucht in x[1][:2]), "")
-
-
-XTRA_ORDNER = {"poster": 0, "backdrop": 1}
-xtra = {"zeit": 0, "bilder": ({}, {}), "gefragt": 0, "erlaubt": False}
-
-
-def xtra_bilder():
-	"""Pictures xtraEvent has saved, by simplified title: (posters, backdrops). Read again every ten minutes."""
-	if time() - xtra["zeit"] < 600:
-		return xtra["bilder"]
-	xtra["zeit"] = time()
-	ort = "/media/hdd/"
-	try:
-		with open("/etc/enigma2/settings", encoding="utf-8", errors="replace") as datei:
-			for zeile in datei:
-				if zeile.startswith("config.plugins.xtraEvent.loc="):
-					ort = zeile.split("=", 1)[1].strip()
-	except OSError:
-		pass
-	bilder = ({}, {})
-	geraet, punkt = laufwerk(ort.rstrip("/") or "/")
-	if geraet.startswith("/dev/") and dreht(geraet) and ablage_wahl() != punkt:
-		xtra["bilder"] = bilder  # on a spinning disk: reading the folder would wake it
-		return bilder
-	for wurzel in (ort.rstrip("/") + "/xtraEvent/", ort.rstrip("/") + "/"):
-		for ordner, nr in XTRA_ORDNER.items():
-			try:
-				for name in os.listdir(wurzel + ordner):
-					if name.lower().endswith((".jpg", ".jpeg", ".png")):
-						bilder[nr].setdefault(nur(name.rsplit(".", 1)[0]), wurzel + ordner + "/" + name)
-			except OSError:
-				continue
-	xtra["bilder"] = bilder
-	return bilder
-
-
-def aus_xtra(titel):
-	posters, szenen = xtra_bilder()
-	poster = szene = ""
-	for t in titel_varianten(titel):
-		poster, szene = poster or posters.get(nur(t), ""), szene or szenen.get(nur(t), "")
-	return poster, szene
 
 
 MEDIATHEK = "https://api.ardmediathek.de/page-gateway/widgets/ard/search/grouping?pageSize=8&searchString="
@@ -803,7 +943,7 @@ def auf_karte(daten, titel, text, breite, hoehe, mit_titel):
 	16:9 fills the field by itself."""
 	from io import BytesIO
 	from PIL import Image
-	quelle = Image.open(BytesIO(daten)).convert("RGB")
+	quelle = oeffnen(daten)
 	if hoehe <= breite and quelle.width <= quelle.height * 2.4:
 		return quelle
 	if hoehe > breite and quelle.width <= quelle.height * 1.1:
@@ -833,13 +973,13 @@ def suchen(titel, beginn=0, text=""):
 		# that name at best. Only the image of this very broadcast counts, otherwise the title card of the genre.
 		sender = sender or aus_mediathek(titel)  # "Sportschau" has its own picture there
 		return sender, sender
-	vorhanden = aus_xtra(titel) if xtra_erlaubt() else ("", "")
-	poster, szene, zweite = "", sender, []  # what Lumen finds itself comes first, xtraEvent only fills gaps
+	poster, szene, zweite = "", sender, []
+	land = textsprache(text) if text else sprache()  # the description tells the language of the channel
 	for nr, t in enumerate(titel_varianten(titel)):
 		if poster and szene:
 			break
 		try:
-			gleich, anfang = nachsehen_oder_suchen(t, k)
+			gleich, anfang = nachsehen_oder_suchen(t, k, land)
 		except Exception as e:
 			fehler = e
 			continue
@@ -859,7 +999,6 @@ def suchen(titel, beginn=0, text=""):
 		poster, szene = poster or anfang[0], szene or anfang[1]
 	if not poster and not szene:
 		szene = aus_mediathek(titel)
-	poster, szene = poster or vorhanden[0], szene or vorhanden[1]
 	poster, szene = poster or szene, szene or poster
 	if not poster and fehler:
 		raise fehler  # network error: try again later
@@ -930,10 +1069,13 @@ def beschriften(bild, titel, name):
 		groesse -= 2
 	hoch = int(groesse * 1.22)
 	unten = hoehe - rand - (int(breite * 0.1) if name else 0)
-	for nr, zeile in enumerate(zeilen[-6:] if len(zeilen) > 6 else zeilen):
-		stift.text((rand, unten - hoch * (min(len(zeilen), 6) - nr)), zeile, font=art, fill=(251, 243, 230))
-	if name:
-		stift.text((rand, hoehe - rand - int(breite * 0.06)), _t(name), font=schrift(breite // 17, _t(name)), fill=(255, 181, 107))
+	try:
+		for nr, zeile in enumerate(zeilen[-6:] if len(zeilen) > 6 else zeilen):
+			stift.text((rand, unten - hoch * (min(len(zeilen), 6) - nr)), zeile, font=art, fill=(251, 243, 230))
+		if name:
+			stift.text((rand, hoehe - rand - int(breite * 0.06)), _t(name), font=schrift(breite // 17, _t(name)), fill=(255, 181, 107))
+	except Exception as fehler:  # some builds of the image library refuse large letters ("decompression bomb"): the card stays without words
+		print(f"[LumenPoster] card text {type(fehler).__name__}")
 
 
 def sparte(titel, text):
@@ -982,7 +1124,7 @@ def standbild(daten, titel, breite, hoehe):
 	The sides are lost. Putting the whole wide image on top with a blurred copy below looked broken."""
 	from io import BytesIO
 	from PIL import Image, ImageOps
-	quelle = Image.open(BytesIO(daten)).convert("RGB")
+	quelle = oeffnen(daten)
 	if quelle.width <= quelle.height * 1.1:
 		return quelle
 	bild = ImageOps.fit(quelle, (breite, hoehe), Image.LANCZOS, centering=(0.5, 0.4))
@@ -994,13 +1136,33 @@ def standbild(daten, titel, breite, hoehe):
 	return bild
 
 
-def ablegen(daten, ziel, breite, hoehe, radius, verlauf=0, dunkel=0, seite=0):
+def oeffnen(daten, breite=0, hoehe=0):
+	"""Opens a downloaded image. A JPEG is decoded no larger than needed (the decoder itself halves it in steps), which makes a
+	4K backdrop three times faster to read and keeps a very large original from being refused as a "decompression bomb".
+	Anything else above 60 megapixels is left out: decoded in full it would take hundreds of MB."""
 	from io import BytesIO
+	from PIL import Image
+	grenze, Image.MAX_IMAGE_PIXELS = Image.MAX_IMAGE_PIXELS, None
+	try:
+		bild = Image.open(BytesIO(daten))
+	finally:
+		Image.MAX_IMAGE_PIXELS = grenze
+	if bild.format == "JPEG":
+		bild.draft("RGB", (breite or 1920, hoehe or 1080))
+	elif bild.size[0] * bild.size[1] > 60000000:
+		raise ValueError("image too large")
+	return bild.convert("RGB")
+
+
+def ablegen(daten, ziel, breite, hoehe, radius, verlauf=0, dunkel=0, seite=0):
 	from PIL import Image, ImageChops, ImageDraw, ImageOps
-	bild = ImageOps.fit((Image.open(BytesIO(daten)).convert("RGB") if isinstance(daten, bytes) else daten), (breite, hoehe), Image.LANCZOS, centering=(0.5, 0.3))  # faces tend to be in the upper part
-	maske = Image.new("L", (breite * 4, hoehe * 4), 0)
-	ImageDraw.Draw(maske).rounded_rectangle((0, 0, breite * 4 - 1, hoehe * 4 - 1), radius * 4, fill=255)
-	maske = maske.resize((breite, hoehe), Image.LANCZOS)
+	bild = ImageOps.fit((oeffnen(daten, breite, hoehe) if isinstance(daten, bytes) else daten), (breite, hoehe), Image.LANCZOS, centering=(0.5, 0.3))  # faces tend to be in the upper part
+	if radius:
+		maske = Image.new("L", (breite * 4, hoehe * 4), 0)
+		ImageDraw.Draw(maske).rounded_rectangle((0, 0, breite * 4 - 1, hoehe * 4 - 1), radius * 4, fill=255)
+		maske = maske.resize((breite, hoehe), Image.LANCZOS)
+	else:  # no rounded corners, as for a backdrop of a whole screen: drawing them large and scaling down took half a second there
+		maske = Image.new("L", (breite, hoehe), 255)
 	if bild.mode == "RGBA":  # a poster made from a wide image brings its own see-through part
 		maske = ImageChops.multiply(maske, bild.getchannel("A"))
 		bild = bild.convert("RGB")
@@ -1088,6 +1250,8 @@ def format_merken(art, nr, masse):
 			pass
 	if (art, nr, masse) in formate:
 		return
+	if not os.path.exists(FORMATE):  # a new build of the skin has removed the list: what the old views asked for no longer counts
+		formate.clear()
 	formate.add((art, nr, masse))
 	try:
 		with open(FORMATE + ".new", "w", encoding="utf-8") as datei:
@@ -1105,7 +1269,7 @@ def vorab_moeglich():
 	return bool(ordner) and not ordner.startswith(ABLAGE_INTERN) and not ordner.startswith("/data/")  # /data is flash of the box too
 
 
-def vorab_planen(sendungen):
+def vorab_planen(sendungen, sender=0):
 	"""Loading ahead: sendungen = [(title, description, start)]. Each title is searched once, its small images are made in
 	the formats this box uses and put into the store. A request from the screen always comes first.
 	Returns the number of titles. Without a store nothing is planned: the images would be gone at once."""
@@ -1126,28 +1290,60 @@ def vorab_planen(sendungen):
 		gesehen.add(titel)
 		for art, nr, masse in klein:
 			plan.append((titel, text or "", beginn, nr, zielname(titel, art, masse), masse))
-	stand["vorab"], stand["vorab_gesamt"], stand["vorab_fertig"] = plan, len(plan), 0
+	stand["vorab"], stand["vorab_gesamt"], stand["vorab_fertig"], stand["vorab_neu"], stand["vorab_da"] = plan, len(plan), 0, 0, 0
+	berichten(start=int(time()), sender=sender, titel=len(gesehen), bilder=len(plan), neu=0, ende=0, fertig=0, da=0, fortgesetzt=0, angehalten=0)
 	anstossen()
 	return len(gesehen)
 
 
+HALT = "/tmp/lumen-vorab-halt"  # touch this file and the run ahead stops
+RUHE = 20  # seconds loading ahead waits after the last request from the screen: zapping comes first
+
+
 def vorab_schritt():
-	"""One image ahead. It lands in the store only; the memory folder keeps its room for what is on screen."""
+	"""One image ahead. It lands in the store only; the memory folder keeps its room for what is on screen.
+	Searching, loading and scaling a picture keeps the box busy and made zapping slow: the run now stands still
+	while somebody zaps or scrolls, and rests after every picture as long as that picture took."""
+	if os.path.exists(HALT):  # asked from outside to stop: the run ends here and does not go on after the next start
+		stand["vorab"] = []
+		berichten(ende=int(time()), angehalten=1)
+		try:
+			os.remove(HALT)
+		except OSError:
+			pass
+		return
+	if time() - stand.get("aktiv", 0) < RUHE:
+		sleep(0.5)
+		return
 	try:
 		auftrag = stand["vorab"].pop(0)
 	except IndexError:
 		return
 	stand["vorab_fertig"] += 1
+	if time() - stand.get("bericht_zeit", 0) > 30:  # the page of the store reads this file: keep it moving
+		stand["bericht_zeit"] = time()
+		berichten(neu=stand.get("vorab_neu", 0), fertig=stand.get("vorab_fertig", 0), da=stand.get("vorab_da", 0))
 	ziel = auftrag[4]
 	try:
 		ordner = ablage()
 		if not ordner or ordner.startswith(ABLAGE_INTERN):
 			stand["vorab"] = []
 			return
-		if ohne.get(ziel, 0) > time() or os.path.exists(ziel) or os.path.exists(ordner + os.path.basename(ziel)):
+		if os.path.exists(ordner + os.path.basename(ziel)):
+			genutzt(ordner + os.path.basename(ziel))  # the programme still shows it: it stays
+			stand["vorab_da"] = stand.get("vorab_da", 0) + 1  # shown on the page of the store: a run that goes on skips what is there
+			return
+		if ohne.get(ziel, 0) > time() or os.path.exists(ziel):
 			return
 		stand["nebenbei"] = ziel
+		beginn = time()
 		erledigen(auftrag)
+		for _ in range(int(min(3.0, time() - beginn) * 10)):  # half the time is the box's own
+			if stand["wunsch"]:
+				break
+			sleep(0.1)
+		if os.path.exists(ordner + os.path.basename(ziel)):
+			stand["vorab_neu"] = stand.get("vorab_neu", 0) + 1
 		if stand["vorab_fertig"] % 40 == 0:
 			gemerkt_sichern()
 		for _ in range(3 if schluessel() else 15):  # TVmaze allows only 20 requests in 10 seconds
@@ -1163,11 +1359,20 @@ def vorab_schritt():
 		sleep(2)
 	finally:
 		stand["nebenbei"] = ""
+		if not stand["vorab"] and stand["vorab_gesamt"]:  # the last one: note the run, then clean the store
+			berichten(ende=int(time()), neu=stand.get("vorab_neu", 0))
+			print(f"[LumenPoster] loading ahead done: {stand.get('vorab_neu', 0)} new pictures")
+			aufraeumen()
 
 
 def arbeiten():
 	# One thread for everything: while scrolling fast only the last selected programme per widget counts
 	try:
+		try:  # this thread only: the interface always goes first
+			import threading
+			os.setpriority(os.PRIO_PROCESS, threading.get_native_id(), 10)
+		except Exception:
+			pass
 		gemerkt_laden()
 		while stand["wunsch"] or stand["voraus"] or stand["vorab"]:
 			if not stand["wunsch"]:
@@ -1222,6 +1427,10 @@ class LumenPoster(Renderer):
 		self.uhr.callback.append(self.nachsehen)
 		self.ruhe = eTimer()
 		self.ruhe.callback.append(self.vorausladen)
+		self.spaet = eTimer()
+		self.spaet.callback.append(self.auflegen)
+		self.neu = None
+		lebend.append(self)
 
 	def applySkin(self, desktop, parent):
 		rest = []
@@ -1252,7 +1461,18 @@ class LumenPoster(Renderer):
 		if ziel and ziel == self.ziel:
 			return
 		self.uhr.stop()
-		self.ziel = ziel
+		erstes, self.ziel, self.neu = not self.ziel, ziel, (titel, ziel, masse)
+		# A picture of the whole screen takes a moment to read and to draw. While the user steps through a list it would be read for
+		# every row passed and the list would stutter: the picture on screen stays until the selection rests, then the new one comes.
+		if masse[0] * masse[1] > VORAB_FLAECHE and not erstes and self.epgliste():
+			self.spaet.start(220, True)
+		else:
+			self.auflegen()
+
+	def auflegen(self):
+		if not self.neu or not self.instance:
+			return
+		titel, ziel, masse = self.neu
 		if ziel and os.path.exists(ziel):
 			self.zeigen(ziel)
 			return
@@ -1261,6 +1481,7 @@ class LumenPoster(Renderer):
 			text, beginn = self.sendung()
 			self.ersatz, self.warten = "" if self.eigen() else platzhalter(titel, text, masse), 0
 			stand["wunsch"][id(self)] = (titel, text, beginn, self.nummer(), ziel, masse)
+			stand["aktiv"] = time()  # somebody is zapping or scrolling: loading ahead waits
 			anstossen()
 			self.uhr.start(300)
 		elif ziel and not self.eigen():
@@ -1291,9 +1512,50 @@ class LumenPoster(Renderer):
 
 	def umgebung(self):
 		"""Starts the wait for a resting selection. What was planned around the previous one is dropped."""
-		if self.kanalliste():
+		if self.kanalliste() or self.epgliste():
 			stand["voraus"] = []
 			self.ruhe.start(800, True)
+
+	def epgliste(self):
+		"""The list of programmes of one channel (EPG of a channel) if this widget stands in that screen, otherwise None.
+		Its rows are (channel, event id, begin, duration, title); the lists of several channels are built differently and are left alone."""
+		try:
+			from Screens.InfoBar import InfoBar
+			quelle = self.source
+			while getattr(quelle, "source", None):
+				quelle = quelle.source
+			schirm = InfoBar.instance.session.current_dialog
+			if schirm["Event"] is not quelle:
+				return None
+			liste = schirm["list"]
+			zeile = liste.list[0]
+			return liste if isinstance(zeile[0], str) and isinstance(zeile[1], int) and isinstance(zeile[4], str) else None
+		except Exception:
+			return None
+
+	def voraus_epg(self, liste):
+		"""The images of the programmes that follow the marked one are made while it is read: stepping on then shows them at once
+		instead of after the search, the download and the scaling, four to five seconds on a Vu+ Uno 4K SE."""
+		zeilen, stelle = liste.list, liste.l.getCurrentSelectionIndex()
+		masse, nr, plan = self.masse(), self.nummer(), []
+		for schritt in EPG_NACHBARN:
+			if not 0 <= stelle + schritt < len(zeilen):
+				continue
+			zeile = zeilen[stelle + schritt]
+			titel = (zeile[4] or "").strip()
+			ziel = zielname(titel, self.wahl["art"], masse)
+			if not ziel or os.path.exists(ziel) or any(ziel == p[4] for p in plan):
+				continue
+			text = ""
+			try:  # the description tells the language and whether it is live sport
+				from ServiceReference import ServiceReference
+				ereignis = liste.getEventFromId(ServiceReference(zeile[0]), zeile[1])
+				text = beschreibung(ereignis) if ereignis else ""
+			except Exception:
+				pass
+			plan.append((titel, text, zeile[2] or 0, nr, ziel, masse))
+		stand["voraus"] = plan
+		anstossen()
 
 	def kanalliste(self):
 		"""The channel list if this widget belongs to it, otherwise None."""
@@ -1310,6 +1572,11 @@ class LumenPoster(Renderer):
 	def vorausladen(self):
 		try:
 			schirm = self.kanalliste()
+			if not schirm and self.instance:
+				liste = self.epgliste()
+				if liste:
+					self.voraus_epg(liste)
+				return
 			if not schirm or not schirm.shown or not self.instance:
 				return
 			liste, stelle = schirm.servicelist.getList(), schirm.servicelist.getCurrentIndex()
@@ -1335,9 +1602,9 @@ class LumenPoster(Renderer):
 
 	def onHide(self):
 		Renderer.onHide(self)
+		if self.kanalliste() or self.ruhe.isActive() or any(p[5] == self.masse() for p in stand["voraus"]):
+			stand["voraus"] = []  # also what was planned for the programme list that closes now
 		self.ruhe.stop()
-		if self.kanalliste():
-			stand["voraus"] = []
 
 	def nachsehen(self):
 		if os.path.exists(self.ziel):
@@ -1367,7 +1634,7 @@ class LumenPoster(Renderer):
 		self.instance.hide()
 
 	def zeigen(self, datei):
-		bild = os.path.exists(datei) and LoadPixmap(datei)
+		bild = os.path.exists(datei) and LoadPixmap(datei, cached=False)  # not into enigma's picture cache: every poster and backdrop ever shown stayed in memory there
 		if bild and self.instance:
 			self.instance.setPixmap(bild)
 			self.instance.show()
@@ -1375,5 +1642,8 @@ class LumenPoster(Renderer):
 	def preWidgetRemove(self, instance):
 		self.uhr.stop()
 		self.ruhe.stop()
+		self.spaet.stop()
+		if self in lebend:
+			lebend.remove(self)
 		stand["wunsch"].pop(id(self), None)
 		self.ziel = ""

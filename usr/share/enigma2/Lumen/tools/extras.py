@@ -105,12 +105,13 @@ def logos(ordner):
 
 
 def zweite_farbe(ordner):
-	"""Colours with a second accent (tools/optionen.py): the pill of the channel number takes it, next to the mark for now in the first."""
+	"""Colours with a second accent (tools/optionen.py): the pill of the channel number takes the accent of the other two-colour theme, next to the mark for now in the first."""
 	datei = ordner + "skin.xml"
 	text = open(datei, encoding="utf-8").read()
 	if 'name="lAccent2"' not in text:
 		return
-	neu = re.sub(r'(<widget\b[^>]*?backgroundColor=")lAccent("[^>]*>\s*<convert type="[^"]*">Number</convert>)', r"\1lAccent2\2", text)
+	ziel = "lAccent3" if 'name="lAccent3"' in text else "lAccent2"  # the third colour where the theme has one
+	neu = re.sub(r'(<widget\b[^>]*?backgroundColor=")lAccent("[^>]*>\s*<convert type="[^"]*">Number</convert>)', r"\1%s\2" % ziel, text)
 	if neu != text:
 		with open(datei, "w", encoding="utf-8") as f:
 			f.write(neu)

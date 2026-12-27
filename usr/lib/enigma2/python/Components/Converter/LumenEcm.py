@@ -4,9 +4,9 @@
 # Short1 to Short3 are the same values for the narrow tiles of the channel list.
 import os
 import re
-from time import monotonic
+from time import monotonic, time
 
-from enigma import eServiceCenter, eServiceReference, iServiceInformation
+from enigma import eServiceCenter, eServiceReference, eTimer, iServiceInformation
 
 from Components.Converter.Converter import Converter
 from Components.Converter.Poll import Poll
@@ -34,12 +34,96 @@ GEDULD = 10  # seconds until "Descrambling" turns into "Not descrambled"
 SPRACHEN = {"deu": "German", "ger": "German", "de": "German", "ita": "Italian", "it": "Italian", "eng": "English", "en": "English", "fra": "French", "fre": "French", "fr": "French", "spa": "Spanish", "rus": "Russian", "ara": "Arabic", "tur": "Turkish", "mis": "", "und": "", "mul": "Multilingual", "qaa": "Original"}
 lage = {"ref": "", "seit": 0.0, "alt": None, "stempel": None, "werte": {}, "gesperrt": False}
 gemerkt = {}  # last values per channel, so that they are there right after zapping
+je_paar = {}  # last values per (CAID, ECM PID), read along all the time
+wache = {"uhr": None, "stempel": None}
+
+
+def mitlesen():
+	"""With FCC the softcam descrambles the neighbours too, and all of them write the one file in turn. The info bar is only on
+	screen for seconds and met the file of its own channel by chance, so "Descrambled" stood there for a long time. This reads the
+	file once per second, on screen or not, and keeps the values under their CAID and ECM PID: a channel that was a neighbour before
+	has its values the moment it is zapped to."""
+	try:
+		stempel = os.stat(DATEI).st_mtime_ns
+		if stempel == wache["stempel"]:
+			return
+		wache["stempel"] = stempel
+		werte = {}
+		with open(DATEI, encoding="utf-8", errors="replace") as datei:
+			roh = datei.read()
+		for zeile in roh.splitlines():
+			name, trenner, wert = zeile.partition(":")
+			if trenner:
+				werte[name.strip().lower()] = wert.strip()
+		angleichen(werte, roh)
+		paar = (int(werte["caid"], 16), int(werte.get("pid", "0"), 16))
+		if paar[1]:
+			if len(je_paar) > 300:
+				je_paar.clear()
+			je_paar[paar] = dict(werte)  # with the time of the last key: it stays until the next one of this channel is measured
+	except (OSError, KeyError, ValueError):
+		pass
+
+
+def wachen():
+	if wache["uhr"] is None:
+		try:
+			wache["uhr"] = eTimer()
+			wache["uhr"].callback.append(mitlesen)
+			wache["uhr"].start(1000)
+		except Exception:
+			wache["uhr"] = False
+
+
+def vom_paar(eigene):
+	return next((je_paar[p] for p in (eigene or ()) if p in je_paar), {})
+
+
+def notiz(*teile):
+	"""Diagnosis, only while the file /tmp/lumen-ecm-debug exists: what the converter saw, one line each. Streams are never written."""
+	try:
+		if os.path.exists("/tmp/lumen-ecm-debug"):
+			with open("/tmp/lumen-ecm.log", "a", encoding="utf-8") as datei:
+				datei.write("%.1f %s\n" % (monotonic(), " | ".join(str(x) for x in teile)))
+	except OSError:
+		pass
+
+
+MODUL = {"stand": -99.0, "caids": frozenset()}
+
+
+def modul_caids():
+	"""The card systems of the CI modules that are plugged in and ready, asked again every ten seconds."""
+	if monotonic() - MODUL["stand"] > 10:
+		caids = set()
+		try:
+			from enigma import eDVBCI_UI, eDVBCIInterfaces
+			schaechte = eDVBCIInterfaces.getInstance()
+			for schacht in range(schaechte.getNumOfSlots()):
+				if eDVBCI_UI.getInstance().getState(schacht) == 2:
+					caids.update(int(c) for c in schaechte.readCICaIds(schacht))
+		except Exception as fehler:  # a receiver without a slot
+			notiz("ci", type(fehler).__name__)
+		MODUL.update(stand=monotonic(), caids=frozenset(caids))
+	return MODUL["caids"]
+
+
+def vom_modul(eigene):
+	"""A CI module descrambles without the softcam, so there is no file with values. The module itself says which systems it knows.
+	Only asked when the softcam has nothing for this channel and a picture is there."""
+	caid = next((c for c in sorted({p[0] for p in eigene or ()}) if c in modul_caids()), None)
+	if caid is None:
+		return {}
+	paket = next((name for name, caids in PAKETE.items() if caid in caids), "")
+	return {"caid": "%04X" % caid, "reader": "CI  ·  " + paket if paket else "CI", "from": _t("CI module"), "protocol": "CI"}
 
 
 def abgleichen(ref):
 	# New channel: the file still belongs to the old one and only counts again once it has been rewritten
 	if ref == lage["ref"]:
 		return
+	if not ist_stream(ref):
+		notiz("new ref", ref[:60], "before", "" if ist_stream(lage["ref"]) else lage["ref"][:60], "waited %.1f" % (monotonic() - lage["seit"]))
 	lage.update(ref=ref, seit=monotonic(), alt=lage["stempel"], gesperrt=False)
 	try:
 		eintrag = eServiceReference(ref)
@@ -75,7 +159,9 @@ def angleichen(werte, roh):
 		werte["ecm time"] = werte.get("response") or (treffer.group(1) if treffer else "")
 
 
-def lesen():
+def lesen(eigene=None):
+	"""eigene: the (CAID, ECM PID) pairs of the channel on screen. With FCC the softcam descrambles the neighbours too, and all of
+	them write the same file in turn: a file with the PID of another channel is not this channel's and is passed over."""
 	werte = {}
 	try:
 		stempel = os.stat(DATEI).st_mtime_ns
@@ -94,11 +180,49 @@ def lesen():
 		return {}
 	if not werte.get("caid"):
 		return {}  # half written, try again next time
+	if eigene:
+		try:
+			paar = (int(werte["caid"], 16), int(werte.get("pid", "0"), 16))
+		except ValueError:
+			paar = (0, 0)
+		if paar[1] and paar not in eigene:
+			return gemerkt.get(lage["ref"], {})  # written for a neighbour
 	lage.update(stempel=stempel, werte=werte)
 	if len(gemerkt) > 300:
 		gemerkt.clear()
-	gemerkt[lage["ref"]] = {k: v for k, v in werte.items() if k != "ecm time"}
+	gemerkt[lage["ref"]] = dict(werte)  # with the time of the last key: it stays until the next one of this channel is measured
 	return werte
+
+
+FRISCH = 20  # seconds: OSCam writes the file with every key change, so a file this young is from now
+
+
+def passend(info):
+	"""Right after zapping the file was not rewritten yet, although picture and sound are there: with FCC the channel was descrambled
+	before, and the softcam writes again only at the next key change. The file counts at once when it is young and its CAID and ECM
+	PID are among those of this channel. Otherwise empty, and the wait goes on as before."""
+	try:
+		if time() - os.stat(DATEI).st_mtime > FRISCH:
+			return {}
+		werte = {}
+		with open(DATEI, encoding="utf-8", errors="replace") as datei:
+			roh = datei.read()
+		for zeile in roh.splitlines():
+			name, trenner, wert = zeile.partition(":")
+			if trenner:
+				werte[name.strip().lower()] = wert.strip()
+		angleichen(werte, roh)
+		caid = int(werte.get("caid", ""), 16)
+		try:
+			pid = int(werte.get("pid", "0"), 16)
+		except ValueError:
+			pid = 0
+		paare = info.getInfoObject(iServiceInformation.sCAIDPIDs) or []
+		if not pid or not paare:  # without the PID the CAID alone would also fit the neighbour on the same platform
+			return {}
+		return werte if any(p[0] == caid and p[1] == pid for p in paare) else {}
+	except Exception:
+		return {}
 
 
 def verschluesselt(info):
@@ -113,13 +237,19 @@ def ist_stream(ref):
 	return "//" in ref or "%3a//" in ref.lower()
 
 
-VERKEHR = {"zeit": 0, "bytes": 0, "rate": None}
+VERKEHR = {"proben": [], "rate": None, "stand": 0, "ref": ""}
 
 
-def datenrate():
-	"""What the box receives over the network, in Mbit/s, measured over two seconds. For a stream that is its bit rate."""
+def datenrate(ref=""):
+	"""What the box receives over the network, in Mbit/s. For a stream that is its bit rate. Many streams arrive in bursts with
+	seconds of silence between them, so the rate is the mean of the last ten seconds, and a value stays for a quarter of a minute
+	when a reading fails. A new channel starts a new measurement."""
 	jetzt = monotonic()
-	if jetzt - VERKEHR["zeit"] >= 2:
+	proben = VERKEHR["proben"]
+	if ref != VERKEHR["ref"]:
+		VERKEHR.update(ref=ref, rate=None, stand=0)
+		del proben[:]
+	if not proben or jetzt - proben[-1][0] >= 2:
 		try:
 			summe = 0
 			with open("/proc/net/dev") as datei:
@@ -127,11 +257,18 @@ def datenrate():
 					name, _, rest = zeile.partition(":")
 					if not name.strip().startswith(("lo", "tun", "wg", "tap", "ppp", "sit", "ip6")):  # a tunnel would count twice
 						summe += int(rest.split()[0])
-			VERKEHR["rate"] = (summe - VERKEHR["bytes"]) * 8 / (jetzt - VERKEHR["zeit"]) / 1e6 if VERKEHR["zeit"] and jetzt - VERKEHR["zeit"] < 10 else None
-			VERKEHR.update(zeit=jetzt, bytes=summe)
+			if proben and jetzt - proben[-1][0] > 12:  # the infobar was closed: old samples say nothing about now
+				del proben[:]
+			proben.append((jetzt, summe))
+			while len(proben) > 2 and jetzt - proben[0][0] > 10:
+				proben.pop(0)
+			if len(proben) > 1 and proben[-1][0] - proben[0][0] >= 2:
+				rate = (proben[-1][1] - proben[0][1]) * 8 / (proben[-1][0] - proben[0][0]) / 1e6
+				if rate >= 0.1:
+					VERKEHR.update(rate=rate, stand=jetzt)
 		except (OSError, ValueError, IndexError):
-			VERKEHR["rate"] = None
-	return VERKEHR["rate"]
+			pass
+	return VERKEHR["rate"] if jetzt - VERKEHR["stand"] < 15 else None
 
 
 def bildformat(info):
@@ -262,15 +399,25 @@ def feld(art, werte, frei, stream, bild, ton):
 	if art == "Notice":
 		if frei:
 			return _t("IPTV stream" if stream else "Free to air")
-		return "" if werte else _t("Descrambling …" if monotonic() - lage["seit"] < GEDULD else "Not descrambled")
+		if werte:
+			return ""
+		if bild:  # the decoder shows a picture, so the keys are there; only the softcam has not written its file yet
+			return _t("Descrambled")
+		return _t("Descrambling …" if monotonic() - lage["seit"] < GEDULD else "Not descrambled")
 	if art in ("VideoAll", "AudioAll"):
 		return bild if art == "VideoAll" else ton
+	if art == "Lines":  # "1080i  ›  FHD": the lines of the picture and what they are called
+		fund = re.search(r"(\d+)([pi])$", bild or "")
+		if not fund:
+			return ""
+		hoch = int(fund.group(1))
+		return "%s%s  ›  %s" % (hoch, fund.group(2), "UHD" if hoch >= 2000 else "FHD" if hoch >= 1000 else "HD" if hoch >= 700 else "SD")
 	if art == "Video":
 		return bild if offen else ""
 	if art == "Audio":
 		return ton if offen else ""
 	if art == "Short1":
-		return _t("Stream" if stream else "Free") if frei else system(werte) or _t("Wait …" if monotonic() - lage["seit"] < GEDULD else "Locked")
+		return _t("Stream" if stream else "Free") if frei else system(werte) or (_t("Descrambled") if bild else _t("Wait …" if monotonic() - lage["seit"] < GEDULD else "Locked"))
 	if art == "Short2":
 		return bild if frei else text("Reader", werte)
 	if art == "Short3":
@@ -286,6 +433,7 @@ class LumenEcm(Poll, Converter):
 		self.zuletzt = -10.0
 		self.poll_interval = 300
 		self.poll_enabled = True
+		wachen()
 
 	def poll(self):
 		# Three times per second until the first values arrive, then once is enough.
@@ -315,18 +463,34 @@ class LumenEcm(Poll, Converter):
 		if self.type == "Transponder":
 			return transponder(info.getInfoObject(iServiceInformation.sTransponderData))
 		ref = info.getInfoString(iServiceInformation.sServiceref) or ""
+		if self.type == "NameOrbit":  # "Das Erste HD  ·  19,2° E": the channel and where it comes from, in one line
+			wo = "IPTV" if ist_stream(ref) else orbit(info.getInfoObject(iServiceInformation.sTransponderData))
+			name = (info.getName() or "").replace("\xc2\x86", "").replace("\xc2\x87", "").replace("\x86", "").replace("\x87", "").strip()
+			return "  ·  ".join(x for x in (name, wo) if x)
 		if self.type == "Orbit":
 			return "IPTV" if ist_stream(ref) else orbit(info.getInfoObject(iServiceInformation.sTransponderData))
 		if self.type == "Rate":  # a stream has no tuner: its bit rate stands in the place of the tuner letters
-			rate = datenrate() if ist_stream(ref) else None
+			rate = datenrate(ref) if ist_stream(ref) else None
 			return ("%.1f" % rate).replace(".", "." if _t("OFF") == "OFF" else ",") + " Mbit/s" if rate and rate >= 0.1 else ""
 		abgleichen(ref)
 		stream = ist_stream(ref)
 		frei = stream or not verschluesselt(info)
-		werte = {} if frei else lesen() or gemerkt.get(ref, {})
+		try:
+			eigene = {(p[0], p[1]) for p in (info.getInfoObject(iServiceInformation.sCAIDPIDs) or [])}
+		except Exception:
+			eigene = None
+		werte = {} if frei else lesen(eigene) or gemerkt.get(ref, {}) or passend(info) or vom_paar(eigene)
+		if not frei and not werte and monotonic() - lage["seit"] >= 3 and bildformat(info):  # the softcam gets three seconds to write its file
+			werte = vom_modul(eigene)
+		if not frei and not werte and self.type in ("Notice", "System", "Short1"):
+			try:
+				paare = [("%04X" % p[0], "%04X" % p[1]) for p in (info.getInfoObject(iServiceInformation.sCAIDPIDs) or [])]
+			except Exception as fehler:
+				paare = type(fehler).__name__
+			notiz("empty", self.type, "since %.1f" % (monotonic() - lage["seit"]), "stamp=alt" if lage["stempel"] == lage["alt"] else "stamp new", "pairs", paare)
 		if self.type == "Line":
 			return _t("Free to air") if frei else text("Line", werte) or _t("Scrambled, no ECM data")
-		immer = self.type in ("VideoAll", "AudioAll", "Icon8", "Icon9")  # these stand next to the ECM values, not in their place
+		immer = self.type in ("VideoAll", "AudioAll", "Lines", "Icon8", "Icon9")  # these stand next to the ECM values, not in their place
 		return feld(self.type, werte, frei, stream, bildformat(info) if immer or not werte else "", tonspur(service) if immer or not werte else "")
 
 	text = property(getText)

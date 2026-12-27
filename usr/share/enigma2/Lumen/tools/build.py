@@ -10,6 +10,7 @@ import optionen
 import plugin_screens
 import upscale
 import extras
+import varianten
 import aufloesung
 ORT = "/usr/share/enigma2"
 S = os.environ.get("LUMEN_SKINS", ORT)  # another folder, only for tests
@@ -137,6 +138,7 @@ def menuesymbole(ordner):
 menuesymbole(Z)
 optionen.nachziehen(Z, WAHL)
 extras.anwenden(Z)
+print("Elements of the infobar changed:", varianten.elemente(Z, WAHL))
 print("Resolution:", WAHL.get("resolution", "1440"), "screens marked:", aufloesung.anwenden(Z, WAHL))
 if optionen.laufschrift_anstossen():  # before OpenATV 8.1: running texts get the label that starts them again at every showing
 	anzahl = 0
@@ -149,3 +151,20 @@ if optionen.laufschrift_anstossen():  # before OpenATV 8.1: running texts get th
 	print("Running texts restarted at every showing:", anzahl)
 tot = [w + "/" + d for w, ds, fs in os.walk(S + "/Lumen") for d in ds + fs if not os.path.exists(w + "/" + d)]
 print("Broken links:", len(tot), *tot[:5])
+# Loading ahead makes the image formats the views have asked for. When other views are chosen, the old list goes:
+# the receiver then notes anew what the views in use show (Components/Renderer/LumenPoster.py, format_merken).
+ansichten = "|".join(str(WAHL.get(k, "")) for k in ("infobar", "secondinfobar", "channellist", "epg", "eventview", "resolution", "artwork", "number"))
+try:
+	alt = open(optionen.ETC + "/lumen_formats.views", encoding="utf-8").read()
+except OSError:
+	alt = ""
+if alt != ansichten:
+	try:
+		os.remove(optionen.ETC + "/lumen_formats.json")
+	except OSError:
+		pass
+	try:
+		open(optionen.ETC + "/lumen_formats.views", "w", encoding="utf-8").write(ansichten)
+		print("Views changed: image formats for loading ahead are noted anew")
+	except OSError:
+		pass

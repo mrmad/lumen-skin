@@ -21,6 +21,7 @@ except ImportError:  # test on a computer
 
 DAUER = 20  # seconds an answer is kept: several widgets ask, and the search through the whole EPG costs time
 _merker = {}
+LIVE = ("Audio", "VideoTech", "AudioCount", "Track", "Recording")
 
 
 def uhr(sekunden):
@@ -91,6 +92,27 @@ def tonspuren():
 	return "  ·  ".join(x for x in teile if x)
 
 
+CODECS = {0: "MPEG-2", 1: "H.264", 2: "H.263", 3: "VC-1", 4: "MPEG-4", 5: "VC-1 SM", 6: "MPEG-1", 7: "H.265", 8: "VP8", 9: "VP9", 10: "XviD", 16: "AVS", 17: "VP6", 20: "Spark", 40: "AVS2"}
+
+
+def bildtechnik():
+	"""Codec and frame rate of the picture: "H.264 · 50 fps"."""
+	from enigma import iServiceInformation
+	info = NavigationInstance.instance.getCurrentService().info()
+	art, rate = info.getInfo(iServiceInformation.sVideoType), info.getInfo(iServiceInformation.sFrameRate)
+	teile = [CODECS.get(art, "")]
+	if 1000 < rate < 240000:
+		teile.append("%d fps" % ((rate + 500) // 1000))
+	return "  ·  ".join(x for x in teile if x)
+
+
+def tonzaehler():
+	"""Which sound track plays: "1 / 2". Empty with a single track."""
+	spuren = NavigationInstance.instance.getCurrentService().audioTracks()
+	anzahl = spuren.getNumberOfTracks()
+	return "Audio  %d / %d" % (spuren.getCurrentTrack() + 1, anzahl) if anzahl > 1 else "Audio"
+
+
 def aufnahmen():
 	"""What the receiver records right now: "Channel  ·  Programme"."""
 	teile = []
@@ -147,6 +169,13 @@ def text(art, ref):
 		return (uhr(liste[nr][0]) if art.startswith("NextTime") else liste[nr][1]) if len(liste) > nr else ""
 	if art == "Audio":
 		return tonspuren()
+	if art == "VideoTech":
+		return bildtechnik()
+	if art == "AudioCount":
+		return tonzaehler()
+	if art == "Track":  # the track that plays: "Dolby  ·  German"
+		from Components.Converter.LumenEcm import tonspur
+		return tonspur(NavigationInstance.instance.getCurrentService())
 	if art == "Recording":
 		return aufnahmen()
 	if art in ("PrimeLabel", "PrimeTime", "PrimeTitle"):
@@ -186,6 +215,8 @@ class LumenGuide(Converter):
 			ref = ref and ref.toString()
 			if not ref:
 				return ""
+			if self.type in LIVE:  # what the receiver plays right now: asked every time, an answer from the moment of zapping would be the old channel's
+				return text(self.type, ref)
 			schluessel, jetzt = (self.type, ref), time()
 			if schluessel not in _merker or jetzt - _merker[schluessel][0] > DAUER:
 				if len(_merker) > 40:

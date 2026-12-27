@@ -74,17 +74,17 @@ def deuten(code, tag=True):
 	if code <= 1:
 		return (0 if tag else 1), ("Sunny" if tag else "Clear")
 	if code == 2:
-		return (2 if tag else 3), "Mostly sunny" if tag else "Cloudy"
+		return (2 if tag else 3), "Fair" if tag else "Cloudy"
 	if code == 3:
 		return 3, "Overcast"
 	if code in (45, 48):
 		return 4, "Fog"
 	if code in (56, 57, 66, 67):
-		return 5, "Freezing rain"
+		return 5, "Icy rain"
 	if code in (71, 73, 75, 77, 85, 86):
 		return 6, "Snow"
 	if code >= 95:
-		return 7, "Thunderstorm"
+		return 7, "Storm"
 	return 5, "Drizzle" if code < 60 else "Showers" if code in (80, 81, 82) else "Rain"
 
 

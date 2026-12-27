@@ -1,14 +1,17 @@
-# Lumen: setup assistant. Eleven pages: welcome, colour, infobar, progress, second infobar, channel list, programme
-# details, EPG, weather, posters, overview. Every page with a choice shows the picture of the marked choice.
+# Lumen: setup assistant. One step per screen, as a carousel: the picture of the marked choice stands large in the middle,
+# the neighbours small beside it, LEFT and RIGHT browse. The steps: welcome, resolution, style, colour, weather, posters,
+# overview. A style sets infobar, second infobar, channel list, programme details, EPG and progress together; the last
+# entry "Set it up yourself" opens the single steps for these instead.
 # The look changes only on the last page: "Apply" writes /etc/enigma2/lumen.json and builds the skin once.
 # The weather place and the TMDB key need no build and are saved as soon as they are entered. Both are optional.
-# Everything else stays at its default and is found in the settings. Green or OK goes on, red goes back,
-# EXIT leaves without a change. Opens once after the first installation, later under "More" in the settings.
+# Green or OK goes on, red goes back, EXIT leaves without a change. Opens once after the first installation, later
+# under "More" in the settings.
 import os
 
 from enigma import eConsoleAppContainer
 from Components.ActionMap import ActionMap
-from Components.MenuList import MenuList
+from Components.ProgressBar import ProgressBar
+from Components.Label import Label
 from Components.Pixmap import Pixmap
 from Components.Sources.StaticText import StaticText
 from Screens.MessageBox import MessageBox
@@ -20,22 +23,92 @@ from Screens.VirtualKeyBoard import VirtualKeyBoard
 
 from .plugin import BILDER, LUMEN, OrtWahl, optionen, ort_gesetzt, schluessel_gesetzt, schluessel_pruefen, schluessel_speichern, senderliste_ansicht, t, zweite_infobar_zeigen
 
-OHNE_WAHL = {"resolution": "infobar_A.jpg", "welcome": "channellist_A.jpg", "weather": "infobar_A.jpg", "poster": "secondinfobar_B.jpg"}
+from . import plugin as _geladen  # after an update without a restart this is still the plugin of the version before: take new names with a fallback
+
+SCHLUESSEL = getattr(_geladen, "SCHLUESSEL", "/etc/enigma2/lumen_tmdb.txt")
+SCHLUESSEL_FANART = getattr(_geladen, "SCHLUESSEL_FANART", "/etc/enigma2/lumen_fanart.txt")
+SCHLUESSEL_TVDB = getattr(_geladen, "SCHLUESSEL_TVDB", "/etc/enigma2/lumen_tvdb.txt")
+
+OHNE_WAHL = {"number": "infobar_A.jpg", "ecmbar": "infobar_A.jpg", "resolution": "infobar_A.jpg", "welcome": "channellist_A.jpg", "weather": "infobar_A.jpg", "poster": "secondinfobar_B.jpg"}
 
 
-def seiten():
-	a = t("Standard")
+# A style is a set of views that go together. Only views that exist as single choices too.
+STILE = {
+	"classic": {"infobar": "A", "secondinfobar": "A", "channellist": "A", "eventview": "A", "epg": "A", "progress": "bar"},
+	"cinema": {"infobar": "E", "secondinfobar": "D", "channellist": "A", "eventview": "C", "epg": "D", "progress": "both"},
+	"bigpicture": {"infobar": "H", "secondinfobar": "E", "channellist": "C", "eventview": "B", "epg": "B", "progress": "bar"},
+	"poster": {"infobar": "C", "secondinfobar": "B", "channellist": "A", "eventview": "A", "epg": "C", "progress": "bar"},
+}
+EINZELN = ("infobar", "number", "ecmbar", "progress", "secondinfobar", "channellist", "eventview", "epg")  # the steps behind "Set it up yourself"
+MIT_BILD = ("style", "colour") + EINZELN
+GEWAEHLT = ("resolution", "colour") + EINZELN  # pages whose marked entry is a value of lumen.json
+
+
+def stil_von(wahl):
+	for name, werte in STILE.items():
+		if all(wahl.get(k) == v for k, v in werte.items()):
+			return name
+	return "custom"
+
+
+# Which picture of the programme a view shows: "" none, "p" poster, "b" backdrop, "pb" both. Said on a sign above the preview.
+SENDUNGSBILD = {
+	"infobar": {"A": "", "B": "", "C": "p", "D": "b", "E": "b", "F": "b", "H": "", "I": "", "J": "b"},
+	"secondinfobar": {"A": "", "B": "p", "C": "b", "D": "b", "E": "p"},
+	"channellist": {"A": "p", "B": "", "C": "", "D": "p"},
+	"eventview": {"A": "pb", "B": "", "C": "b"},
+	"epg": {"A": "b", "B": "", "C": "p", "D": "b"},
+}
+
+
+def sendungsbild(art, wert):
+	"""(text, has a picture) for the sign, or None on pages where the question does not arise. A style is judged by its infobar."""
+	stil = art == "style" and wert in STILE
+	bild = SENDUNGSBILD.get("infobar" if stil else art, {}).get(STILE[wert]["infobar"] if stil else wert)
+	if bild is None:
+		return None
+	text = {"": t("Without a picture of the programme"), "p": t("With poster of the programme"), "b": t("With backdrop of the programme"), "pb": t("With poster and backdrop")}[bild]
+	return ("%s: %s" % (t("Infobar"), text) if stil else text), bool(bild)
+
+
+def stil_text():
+	return {
+		"classic": t("The standard views: clear bars, logo and clock. Only the channel list, the EPG and the details show pictures."),
+		"cinema": t("The backdrop of the programme in the infobar, the second infobar and the programme details."),
+		"bigpicture": t("As much of the picture as possible: a small card in the corner, the list without panels."),
+		"poster": t("Posters in the infobar, the second infobar and the EPG."),
+		"custom": t("Choose every view yourself, step by step."),
+	}
+
+
+def KEYS():
+	"""The keys the poster page asks for: entry, name, file, title of the keyboard."""
 	return [
+		("set", t("TMDB key"), SCHLUESSEL, t("Key from themoviedb.org (API key v3)")),
+		("tvdb", t("TheTVDB key"), SCHLUESSEL_TVDB, t("Key from thetvdb.com (API key v4)")),
+		("fanart", t("fanart.tv key"), SCHLUESSEL_FANART, t("Key from fanart.tv (personal API key)")),
+	]
+
+
+def seiten(einzeln=False):
+	a = t("Standard")
+	alle = [
 		("welcome", t("Welcome"), t("Lumen is installed and runs with its defaults. In a few steps you choose how it should look. Everything can be changed later under Extensions › Lumen."),
-			[("start", t("Let's go")), ("skip", t("Continue with the defaults"))]),
+			[("start", t("Let's go"))]),  # one entry only: a second one that closes the assistant was chosen by mistake while browsing
 		("resolution", t("Resolution"), t("Lumen is drawn in 2560x1440. Boxes that are slow with it can use 1920x1080."),
 			[("1440", t("2560x1440, as drawn")), ("1080", t("1920x1080, scaled down"))]) if optionen.darf_1440() else
 		("resolution", t("Resolution"), t("This image is %s. 2560x1440 needs OpenATV 8.1 or newer, so Lumen runs in 1920x1080 here.") % (" ".join(x for x in optionen.image()[:2] if x) or t("unknown")),
 			[("1080", t("1920x1080, scaled down"))]),
+		("style", t("Style"), t("How Lumen should look. One choice sets all views together."),
+			[("classic", t("Classic")), ("cinema", t("Cinema")), ("bigpicture", t("Big picture")), ("poster", t("Posters")), ("custom", t("Set it up yourself"))]),
 		("colour", t("Colour"), t("The accent colour of the selection, the symbols and the bars."),
 			[("amber", t("Amber")), ("blue", t("Blue")), ("mint", t("Mint")), ("violet", t("Violet")), ("coral", t("Coral")), ("turquoise", t("Turquoise")), ("ice", t("Ice grey")), ("rose", t("Rosé")), ("lime", t("Lime")), ("lucia", "Lucia"), ("jason", "Jason")]),
 		("infobar", t("Infobar"), t("What appears when you switch channels."),
-			[("A", a), ("B", t("Compact, one bar")), ("C", t("With poster and short text")), ("D", t("Standard with backdrop")), ("E", t("Backdrop, clock on the left")), ("F", t("Compact with backdrop")), ("H", t("Corner card"))]),
+			[("A", a), ("B", t("Compact, one bar")), ("C", t("With poster and short text")), ("D", t("Standard with backdrop")), ("E", t("Backdrop, clock on the left")), ("F", t("Compact with backdrop")), ("H", t("Corner card"))] + versuche_wenn_da()),
+		("number", t("Channel number"), t("Where the infobar shows the number of the channel."),
+			[("pill", t("Under the logo")), ("bar", t("In the bar above")), ("off", t("Off"))]),
+		("ecmbar", t("Bar with encryption, picture and network"), t("The narrow bar with encryption, picture, sound and network."),
+			[("top", t("Above the infobar")), ("bottom", t("Below the infobar")), ("off", t("Off"))]),
 		("progress", t("Progress in the infobar"), t("How the infobar shows how far the programme has run."),
 			[("bar", t("Thin bar")), ("area", t("Tinted area")), ("both", t("Area and bar"))]),
 		("secondinfobar", t("Second infobar"), t("What a second press of OK shows: now and next with the description."),
@@ -48,54 +121,80 @@ def seiten():
 			[("A", a), ("B", t("Wide list without image")), ("C", t("Portrait poster")), ("D", t("With backdrop"))]),
 		("weather", t("Weather"), t("For which place should Lumen show the weather? Without a place the weather stays empty, unless one is set in the OpenATV weather."),
 			[("next", t("Keep %s") % ort_gesetzt()), ("set", t("Enter the place"))] if ort_gesetzt() else [("set", t("Enter the place")), ("next", t("Continue without a place"))]),
-		("poster", t("Posters"), t("A key is already set. After a new image Lumen brings it back from its backup on your drive.") if schluessel_gesetzt() else t("Lumen finds posters for series and the public channels by itself. A free key from themoviedb.org adds films and ratings. It is optional."),
-			[("next", t("Keep the key that is set") if schluessel_gesetzt() else t("Continue without a key")), ("set", t("Enter a TMDB key"))]),
+		("poster", t("Posters"), t("Lumen finds posters for series and the public channels by itself. Free keys add more: TMDB brings films and ratings, TheTVDB daily shows, fanart.tv backdrops without lettering. All three are optional."),
+			[(art, name + ":  " + (t("set") if schluessel_gesetzt(ziel) else t("not set"))) for art, name, ziel, _ in KEYS()] + [("next", t("Continue"))]),
 		("summary", t("Overview"), t("Lumen is now built once with your choice, that takes about a minute. Then the interface restarts."),
 			[("apply", t("Apply and build"))]),
 	]
+	return [s for s in alle if einzeln or s[0] not in EINZELN]
 
 
 # the first choice the assistant offers after a first installation
-VORSCHLAG = {"progress": "area", "secondinfobar": "C", "eventview": "C", "epg": "D"}
+VORSCHLAG = "cinema"  # the style marked on the style page
+
+
+def schluessel_stand():
+	"""All three keys with their state in one line: shown on the poster page and in the overview."""
+	kurz = {"set": "TMDB", "tvdb": "TheTVDB", "fanart": "fanart.tv"}
+	return "  ·  ".join("%s:  %s" % (kurz.get(art, name), t("set") if schluessel_gesetzt(ziel) else t("not set")) for art, name, ziel, _ in KEYS())
+
+
+def versuche_wenn_da():
+	"""Right after an update the interface still runs the plugin of the version before; a name that is new there must not stop the assistant."""
+	from . import plugin
+	return getattr(plugin, "versuche", lambda gewaehlt="": [])()
 
 
 class LumenWizard(OrtWahl, Screen):
 	# the screen itself is in the skin (LumenWizard); this is only for a skin without it
 	skin = """
 	<screen name="LumenWizard" position="center,center" size="1600,900" title="Lumen">
-		<widget source="headline" render="Label" position="40,30" size="900,70" font="Regular;48" />
-		<widget source="step" render="Label" position="1300,30" size="260,70" font="Regular;36" halign="right" />
-		<widget source="text" render="Label" position="40,120" size="760,200" font="Regular;30" />
-		<widget name="list" position="40,340" size="760,440" itemHeight="60" font="Regular;34" />
-		<widget name="preview" position="840,120" size="720,405" alphatest="blend" scale="1" />
-		<widget source="hint" render="Label" position="840,550" size="720,240" font="Regular;28" />
-		<widget source="status" render="Label" position="840,800" size="720,50" font="Regular;30" />
-		<widget source="key_red" render="Label" position="40,830" size="300,44" font="Regular;30" />
-		<widget source="key_green" render="Label" position="360,830" size="300,44" font="Regular;30" />
-		<widget source="key_exit" render="Label" position="40,790" size="700,36" font="Regular;26" />
+		<widget name="bar" position="0,0" size="1600,6" />
+		<widget source="step" render="Label" position="40,20" size="700,36" font="Regular;28" />
+		<widget source="headline" render="Label" position="40,56" size="900,60" font="Regular;44" />
+		<widget name="prev" position="20,330" size="250,141" alphatest="blend" scale="1" />
+		<widget name="preview" position="300,130" size="1000,563" alphatest="blend" scale="1" />
+		<widget name="next" position="1330,330" size="250,141" alphatest="blend" scale="1" />
+		<widget source="hint" render="Label" position="340,170" size="920,480" font="Regular;28" />
+		<widget source="choice" render="Label" position="300,700" size="1000,60" font="Regular;44" halign="center" />
+		<widget source="text" render="Label" position="200,764" size="1200,36" font="Regular;26" halign="center" />
+		<widget source="count" render="Label" position="300,802" size="1000,30" font="Regular;24" halign="center" />
+		<widget source="status" render="Label" position="300,832" size="1000,30" font="Regular;24" halign="center" />
+		<widget source="key_red" render="Label" position="40,856" size="300,36" font="Regular;26" />
+		<widget source="key_green" render="Label" position="360,856" size="300,36" font="Regular;26" />
+		<widget source="key_exit" render="Label" position="800,856" size="760,36" font="Regular;24" halign="right" />
 	</screen>"""
 
 	def __init__(self, session, erstmals=False):
 		Screen.__init__(self, session)
 		self.setTitle(t("Set up Lumen"))
 		self.wahl = optionen.lesen()
-		if erstmals:  # after a first installation the new views are picked in advance; nothing changes before "Apply"
-			self.wahl.update(VORSCHLAG)
-		self.seiten = seiten()
+		# after a first installation the style page marks a suggestion; nothing changes before "Apply"
+		self.stil = VORSCHLAG if erstmals else stil_von(self.wahl)
+		self.seiten = seiten(self.stil == "custom")
 		self.nr = 0
+		self.punkte, self.pos = [], 0
 		self.laeuft = False
 		self.ausgabe = []
-		self["list"] = MenuList([])
-		self["preview"] = Pixmap()
-		for name in ("headline", "step", "text", "hint", "status", "key_red", "key_green"):
+		self["bar"] = ProgressBar()
+		for name in ("prev", "preview", "next"):
+			self[name] = Pixmap()
+		for name in ("sign_with", "sign_without"):
+			self[name] = Label("")
+		for name in ("headline", "step", "text", "hint", "status", "choice", "count", "key_red", "key_green"):
 			self[name] = StaticText("")
-		self["key_exit"] = StaticText("EXIT  " + t("Leave without a change"))
+		self["key_exit"] = StaticText("‹ ›  " + t("Browse") + "      EXIT  " + t("Leave without a change"))
 		self["actions"] = ActionMap(["OkCancelActions", "ColorActions", "DirectionActions"], {
 			"ok": self.weiter, "green": self.weiter, "red": self.zurueck, "cancel": self.schliessen,
-			"up": self["list"].up, "down": self["list"].down,
+			"left": lambda: self.blaettern(-1), "right": lambda: self.blaettern(1), "up": lambda: self.blaettern(-1), "down": lambda: self.blaettern(1),
 		}, -2)
-		self["list"].onSelectionChanged.append(self.vorschau)
 		self.onLayoutFinish.append(self.zeigen)
+
+	def blaettern(self, schritt):
+		if self.laeuft or len(self.punkte) < 2:
+			return
+		self.pos = (self.pos + schritt) % len(self.punkte)
+		self.vorschau()
 
 	def unveraendert(self):
 		return self.wahl == optionen.lesen() and os.path.exists(optionen.DATEI)
@@ -107,12 +206,19 @@ class LumenWizard(OrtWahl, Screen):
 			text = t("Your choice matches what is already built. Nothing has to be built, the weather place and the key are saved.")
 			punkte = [("apply", t("Done"))]
 		self["headline"].setText(titel)
-		self["step"].setText("%d / %d" % (self.nr + 1, len(self.seiten)))
-		self["text"].setText(text)
+		self["step"].setText(t("Step %d of %d") % (self.nr + 1, len(self.seiten)))
+		self["bar"].setValue((self.nr + 1) * 100 // len(self.seiten))
+		self.satz = text
 		self["status"].setText("")
-		self["list"].setList([(name, wert) for wert, name in punkte])
+		self.punkte = list(punkte)
 		werte = [wert for wert, _ in punkte]
-		self["list"].moveToIndex(werte.index(self.wahl[art]) if self.wahl.get(art) in werte else 0)
+		jetzt = self.stil if art == "style" else self.wahl.get(art)
+		self.pos = werte.index(jetzt) if jetzt in werte else 0
+		if art == "poster":
+			self["status"].setText(schluessel_stand())
+		if art == "poster":  # the page opens on the first key that is still missing, so that none of the three is overlooked
+			offen = [k[0] for k in KEYS() if not schluessel_gesetzt(k[2])]
+			self.pos = werte.index(offen[0] if offen else "next")
 		self["key_red"].setText(t("Later") if self.nr == 0 else t("Back"))
 		self["key_green"].setText(t("Start") if self.nr == 0 else t("Done") if fertig else t("Apply") if art == "summary" else t("Continue"))
 		self["hint"].setText(self.uebersicht() if art == "summary" else "")
@@ -120,31 +226,63 @@ class LumenWizard(OrtWahl, Screen):
 
 	def uebersicht(self):
 		zeilen = []
-		for art, titel, _, punkte in self.seiten:
+		for art, titel, _, punkte in seiten(True):
+			if art == "style":
+				zeilen.append("%s:  %s" % (titel, dict(punkte)[self.stil]))
+				continue
 			namen = dict(punkte)
-			if art in self.wahl and self.wahl[art] in namen:
+			if art in GEWAEHLT and self.wahl.get(art) in namen:
 				zeilen.append("%s:  %s" % (titel, namen[self.wahl[art]]))
 		zeilen.append("%s:  %s" % (t("Weather"), ort_gesetzt() or "–"))
-		zeilen.append("%s:  %s" % (t("TMDB key"), t("set") if schluessel_gesetzt() else "–"))
+		zeilen.append(schluessel_stand())  # one line for all three, so that the list fits its field
 		return "\n".join(zeilen)
 
+	def bild(self, art, wert):
+		if art in MIT_BILD:
+			return BILDER + "%s_%s.jpg" % (art, wert)
+		if art == "summary":
+			return BILDER + "colour_%s.jpg" % self.wahl["colour"]
+		return BILDER + OHNE_WAHL.get(art, "")
+
+	def gedimmt(self, datei):
+		"""A darkened copy for the neighbours, so that the choice in the middle stands out. Without Pillow the picture as it is."""
+		ziel = "/tmp/lumen-assistant/" + os.path.basename(datei)
+		try:
+			if os.path.isfile(ziel) and os.path.getmtime(ziel) >= os.path.getctime(datei):  # after an update the pictures are new
+				return ziel
+			from PIL import Image, ImageEnhance
+			os.makedirs("/tmp/lumen-assistant", exist_ok=True)
+			ImageEnhance.Brightness(Image.open(datei).convert("RGB")).enhance(0.38).save(ziel, quality=80)
+			return ziel
+		except Exception as fehler:
+			print("[Lumen] assistant", type(fehler).__name__)
+			return datei
+
 	def vorschau(self):
-		"""Picture of the marked choice; the overview shows the chosen colour."""
+		"""The marked choice large in the middle, its neighbours small beside it. Pages without pictures of their choices
+		show one picture of the skin; the overview shows its list in the place of the picture."""
 		try:
 			art = self.seiten[self.nr][0]
-			jetzt = self["list"].getCurrent()
-			datei = ""
-			if art in ("colour", "infobar", "progress", "secondinfobar", "channellist", "eventview", "epg") and jetzt:
-				datei = BILDER + "%s_%s.jpg" % (art, jetzt[1])
-			elif art == "summary":
-				datei = BILDER + "colour_%s.jpg" % self.wahl["colour"]
-			elif art in OHNE_WAHL:  # pages without a choice still show what Lumen looks like
-				datei = BILDER + OHNE_WAHL[art]
-			if datei and os.path.exists(datei):
-				self["preview"].instance.setPixmap(LoadPixmap(datei))
-				self["preview"].show()
-			else:
-				self["preview"].hide()
+			wert, name = self.punkte[self.pos]
+			self["choice"].setText(name)
+			satz = stil_text().get(wert, self.satz) if art == "style" else self.satz
+			if art == "poster" and wert != "next":  # say plainly what OK does with this key
+				ziel = [k[2] for k in KEYS() if k[0] == wert][0]
+				satz = t("A key is set. Type a new one to replace it.") if schluessel_gesetzt(ziel) else t("No key yet. OK opens the keyboard.")
+			self["text"].setText(satz)
+			schild = sendungsbild(art, wert)
+			for feld, an in (("sign_with", bool(schild and schild[1])), ("sign_without", bool(schild and not schild[1]))):
+				self[feld].setText(schild[0] if an else "")
+				self[feld].show() if an else self[feld].hide()
+			self["count"].setText("%d / %d" % (self.pos + 1, len(self.punkte)) if len(self.punkte) > 1 else "")
+			nachbarn = art in MIT_BILD and len(self.punkte) > 2
+			for feld, stelle in (("prev", self.pos - 1), ("preview", self.pos), ("next", self.pos + 1)):
+				datei = self.bild(art, self.punkte[stelle % len(self.punkte)][0])
+				if (feld == "preview" or nachbarn) and art != "summary" and os.path.isfile(datei):
+					self[feld].instance.setPixmap(LoadPixmap(datei if feld == "preview" else self.gedimmt(datei)))
+					self[feld].show()
+				else:
+					self[feld].hide()
 		except Exception as fehler:
 			print("[Lumen] assistant", type(fehler).__name__)
 
@@ -152,26 +290,35 @@ class LumenWizard(OrtWahl, Screen):
 		if self.laeuft:
 			return
 		art = self.seiten[self.nr][0]
-		jetzt = self["list"].getCurrent()
-		wert = jetzt[1] if jetzt else None
-		if art == "welcome" and wert == "skip":
-			self.close()
+		wert = self.punkte[self.pos][0] if self.punkte else None
+		if art == "style":
+			self.stil = wert
+			if wert in STILE:
+				self.wahl.update(STILE[wert])
+			self.seiten = seiten(wert == "custom")
+			self.nr += 1
+			self.zeigen()
 		elif art == "weather" and wert == "set":
 			self.ort_fragen()
-		elif art == "poster" and wert == "set":
-			self.session.openWithCallback(self.schluessel_getippt, VirtualKeyBoard, title=t("Key from themoviedb.org (API key v3)"), text="")
+		elif art == "poster" and wert != "next":
+			_, name, ziel, titel = [k for k in KEYS() if k[0] == wert][0]
+			if schluessel_gesetzt(ziel):
+				titel = t("A key is set. Type a new one to replace it.")
+			self.session.openWithCallback(lambda text: self.schluessel_getippt(text, name, ziel), VirtualKeyBoard, title=titel, text="")
 		elif art == "summary":
 			self.anwenden()
 		else:
-			if art in self.wahl and wert is not None:
+			if art in GEWAEHLT and art in self.wahl and wert is not None:
 				self.wahl[art] = wert
+				if art in EINZELN:
+					self.stil = stil_von(self.wahl) if stil_von(self.wahl) != "custom" else "custom"
 			self.nr += 1
 			self.zeigen()
 
 	def nach_eingabe(self, meldung):
 		# the page is built again so that its entries name the new state, then the next page follows
 		nr = self.nr
-		self.seiten = seiten()
+		self.seiten = seiten(self.stil == "custom")
 		self.nr = nr + 1
 		self.zeigen()
 		self["status"].setText(meldung)
@@ -180,18 +327,21 @@ class LumenWizard(OrtWahl, Screen):
 		if name:
 			self.nach_eingabe(t("Weather for %s") % name)
 
-	def schluessel_getippt(self, text):
+	def schluessel_getippt(self, text, name, ziel):
 		if text is None or not text.strip():
 			return
 		if not schluessel_pruefen(text):
-			self["status"].setText(t("That does not look like a TMDB key. Nothing was saved."))
+			self["status"].setText(t("That does not look like a key. Nothing was saved."))
 			return
 		try:
-			schluessel_speichern(schluessel_pruefen(text))
+			schluessel_speichern(schluessel_pruefen(text), ziel)
 		except OSError as fehler:
 			print("[Lumen] assistant", type(fehler).__name__)
 			return
-		self.nach_eingabe(t("TMDB key saved."))
+		# the page stays, so that the next key can follow; its entries now name the new state
+		self.seiten = seiten(self.stil == "custom")
+		self.zeigen()
+		self["status"].setText("%s:  %s" % (name, t("set")))
 
 	def zurueck(self):
 		if self.laeuft:

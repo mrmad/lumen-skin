@@ -11,8 +11,10 @@ from enigma import eConsoleAppContainer
 from Components.ActionMap import ActionMap
 from Components.ConfigList import ConfigListScreen
 from Components.config import ConfigSelection, ConfigYesNo, getConfigListEntry
+from Components.Label import Label
 from Components.Language import language
 from Components.Pixmap import Pixmap
+from Components.ProgressBar import ProgressBar
 from Components.Sources.StaticText import StaticText
 from Plugins.Plugin import PluginDescriptor
 from Screens.ChoiceBox import ChoiceBox
@@ -32,6 +34,16 @@ SCHLUESSEL = "/etc/enigma2/lumen_tmdb.txt"
 SCHLUESSEL_FANART = "/etc/enigma2/lumen_fanart.txt"  # optional: fanart.tv, backdrops without lettering
 SCHLUESSEL_TVDB = "/etc/enigma2/lumen_tvdb.txt"  # optional: thetvdb.com knows more daily shows than TMDB
 GESEHEN = optionen.ETC + "/lumen_update_seen.txt"
+def LABOR():
+	"""Views that are still trials are offered only with the switch file; a trial that is already chosen stays in the list."""
+	return os.path.exists(optionen.ETC + "/lumen-lab")
+
+
+def versuche(gewaehlt=""):
+	alle = [("I", t("Trial 1: standard, signal rings below")), ("J", t("Trial 2: new card, rings and backdrop"))]
+	return [paar for paar in alle if LABOR() or paar[0] == gewaehlt]
+
+
 ERSTMALS = optionen.ETC + "/lumen-assistant"  # left by install.sh after a first installation
 BILDER = os.path.dirname(os.path.abspath(__file__)) + "/previews/"
 
@@ -57,6 +69,108 @@ WORTE = {
 	"Standard with backdrop": ("Standard mit Hintergrundbild", "Standard con sfondo", "Estándar con fondo", "Standard avec arrière-plan", "Стандарт с фоном", "قياسي مع خلفية"),
 	"Backdrop, clock on the left": ("Hintergrundbild, Uhr links", "Sfondo, orologio a sinistra", "Fondo, reloj a la izquierda", "Arrière-plan, horloge à gauche", "Фон, часы слева", "خلفية، الساعة يسارًا"),
 	"Compact with backdrop": ("Kompakt mit Hintergrundbild", "Compatta con sfondo", "Compacta con fondo", "Compacte avec arrière-plan", "Компактная с фоном", "مضغوط مع خلفية"),
+	"Trial 1: standard, signal rings below": ("Test 1: Standard, Signal-Ringe unten", "Prova 1: standard, anelli segnale sotto", "Prueba 1: estándar, anillos de señal abajo", "Essai 1 : standard, anneaux de signal en bas", "Тест 1: стандарт, кольца сигнала внизу", "تجربة 1: قياسي مع حلقات الإشارة"),
+	"Style": ("Stil", "Stile", "Estilo", "Style", "Стиль", "النمط"),
+	"How Lumen should look. One choice sets all views together.": ("Wie Lumen aussehen soll. Eine Wahl stellt alle Ansichten zusammen ein.", "Come deve apparire Lumen. Una scelta imposta tutte le viste insieme.", "Cómo debe verse Lumen. Una elección ajusta todas las vistas a la vez.", "L'apparence de Lumen. Un choix règle toutes les vues ensemble.", "Как должен выглядеть Lumen. Один выбор настраивает все виды сразу.", "كيف يظهر Lumen. اختيار واحد يضبط كل العروض معاً."),
+	"Classic": ("Klassisch", "Classico", "Clásico", "Classique", "Классика", "كلاسيكي"),
+	"Cinema": ("Kino", "Cinema", "Cine", "Cinéma", "Кино", "سينما"),
+	"Big picture": ("Großes Bild", "Immagine grande", "Imagen grande", "Grande image", "Большая картинка", "صورة كبيرة"),
+	"Set it up yourself": ("Selbst einstellen", "Imposta da solo", "Ajustar uno mismo", "Régler soi-même", "Настроить самому", "اضبط بنفسك"),
+	"The standard views: clear bars, logo and clock. Only the channel list, the EPG and the details show pictures.": ("Die Standard-Ansichten: klare Leisten, Logo und Uhr. Bilder zeigen nur Senderliste, EPG und Sendungsinfo.", "Le viste standard: barre chiare, logo e orologio. Immagini solo in lista canali, EPG e dettagli.", "Las vistas estándar: barras claras, logo y reloj. Imágenes solo en la lista de canales, la EPG y los detalles.", "Les vues standard : barres claires, logo et horloge. Images seulement dans la liste, l'EPG et les détails.", "Стандартные виды: чёткие панели, логотип и часы. Картинки только в списке каналов, EPG и описании.", "العروض القياسية: أشرطة واضحة، شعار وساعة. الصور فقط في قائمة القنوات والدليل والتفاصيل."),
+	"Without a picture of the programme": ("Ohne Bild der Sendung", "Senza immagine del programma", "Sin imagen del programa", "Sans image de l'émission", "Без картинки передачи", "بلا صورة للبرنامج"),
+	"With poster of the programme": ("Mit Poster der Sendung", "Con locandina del programma", "Con póster del programa", "Avec affiche de l'émission", "С постером передачи", "مع ملصق البرنامج"),
+	"With backdrop of the programme": ("Mit Hintergrundbild der Sendung", "Con sfondo del programma", "Con fondo del programa", "Avec fond de l'émission", "С фоном передачи", "مع خلفية البرنامج"),
+	"With poster and backdrop": ("Mit Poster und Hintergrundbild", "Con locandina e sfondo", "Con póster y fondo", "Avec affiche et fond", "С постером и фоном", "مع ملصق وخلفية"),
+	"The backdrop of the programme in the infobar, the second infobar and the programme details.": ("Das Hintergrundbild der Sendung in Infoleiste, zweiter Infoleiste und Sendungsinfo.", "Lo sfondo del programma nella barra info, nella seconda barra e nei dettagli.", "El fondo del programa en la barra de info, la segunda barra y los detalles.", "L'arrière-plan de l'émission dans la barre d'infos, la seconde barre et les détails.", "Фон передачи в инфопанели, второй инфопанели и сведениях о передаче.", "خلفية البرنامج في شريط المعلومات والشريط الثاني وتفاصيل البرنامج."),
+	"As much of the picture as possible: a small card in the corner, the list without panels.": ("So viel Bild wie möglich: eine kleine Karte in der Ecke, die Liste ohne Felder daneben.", "Più immagine possibile: una piccola scheda nell'angolo, la lista senza pannelli.", "Toda la imagen posible: una tarjeta pequeña en la esquina, la lista sin paneles.", "Le plus d'image possible : une petite carte dans l'angle, la liste sans panneaux.", "Как можно больше картинки: маленькая карточка в углу, список без панелей.", "أكبر قدر من الصورة: بطاقة صغيرة في الزاوية وقائمة بلا لوحات."),
+	"Posters in the infobar, the second infobar and the EPG.": ("Poster in Infoleiste, zweiter Infoleiste und EPG.", "Locandine nella barra info, nella seconda barra e nell'EPG.", "Pósteres en la barra de info, la segunda barra y la EPG.", "Affiches dans la barre d'infos, la seconde barre et l'EPG.", "Постеры в инфопанели, второй инфопанели и EPG.", "ملصقات في شريط المعلومات والشريط الثاني ودليل البرامج."),
+	"Choose every view yourself, step by step.": ("Jede Ansicht selbst wählen, Schritt für Schritt.", "Scegli ogni vista da solo, passo dopo passo.", "Elige cada vista tú mismo, paso a paso.", "Choisir chaque vue soi-même, pas à pas.", "Выбрать каждый вид самому, шаг за шагом.", "اختر كل عرض بنفسك، خطوة بخطوة."),
+	"Step %d of %d": ("Schritt %d von %d", "Passo %d di %d", "Paso %d de %d", "Étape %d sur %d", "Шаг %d из %d", "الخطوة %d من %d"),
+	"Browse": ("blättern", "sfoglia", "hojear", "parcourir", "листать", "تصفح"),
+	"Lumen finds posters for series and the public channels by itself. Free keys add more: TMDB brings films and ratings, TheTVDB daily shows, fanart.tv backdrops without lettering. All three are optional.": ("Poster für Serien und die öffentlich-rechtlichen Sender findet Lumen von selbst. Kostenlose Schlüssel bringen mehr: TMDB Filme und Bewertungen, TheTVDB tägliche Sendungen, fanart.tv Hintergrundbilder ohne Schrift. Alle drei sind freiwillig.", "Lumen trova da solo le locandine di serie e canali pubblici. Chiavi gratuite aggiungono altro: TMDB film e voti, TheTVDB programmi quotidiani, fanart.tv sfondi senza scritte. Tutte e tre sono facoltative.", "Lumen encuentra solo los pósteres de series y canales públicos. Las claves gratuitas añaden más: TMDB películas y valoraciones, TheTVDB programas diarios, fanart.tv fondos sin texto. Las tres son opcionales.", "Lumen trouve seul les affiches des séries et des chaînes publiques. Des clés gratuites en ajoutent : TMDB films et notes, TheTVDB émissions quotidiennes, fanart.tv arrière-plans sans texte. Les trois sont facultatives.", "Lumen сам находит постеры сериалов и общественных каналов. Бесплатные ключи дают больше: TMDB фильмы и оценки, TheTVDB ежедневные передачи, fanart.tv фоны без надписей. Все три необязательны.", "يجد Lumen ملصقات المسلسلات والقنوات العامة بنفسه. المفاتيح المجانية تضيف المزيد: TMDB للأفلام والتقييمات، TheTVDB للبرامج اليومية، fanart.tv لخلفيات بلا كتابة. الثلاثة اختيارية."),
+	"That does not look like a key. Nothing was saved.": ("Das sieht nicht nach einem Schlüssel aus. Nichts gespeichert.", "Non sembra una chiave. Nulla è stato salvato.", "No parece una clave. No se guardó nada.", "Cela ne ressemble pas à une clé. Rien n'a été enregistré.", "Это не похоже на ключ. Ничего не сохранено.", "لا يبدو هذا مفتاحاً. لم يُحفظ شيء."),
+	"not set": ("nicht gesetzt", "non impostata", "no configurada", "non définie", "не задан", "غير مضبوط"),
+	"No key yet. OK opens the keyboard.": ("Noch kein Schlüssel. OK öffnet die Eingabe.", "Nessuna chiave. OK apre la tastiera.", "Aún sin clave. OK abre el teclado.", "Pas encore de clé. OK ouvre le clavier.", "Ключа пока нет. OK открывает клавиатуру.", "لا يوجد مفتاح بعد. OK يفتح لوحة المفاتيح."),
+	"Elements of the infobar": ("Elemente der Infoleiste", "Elementi della barra info", "Elementos de la barra de info", "Éléments de la barre d'infos", "Элементы инфопанели", "عناصر شريط المعلومات"),
+	"OK opens the list": ("OK öffnet die Liste", "OK apre l'elenco", "OK abre la lista", "OK ouvre la liste", "OK открывает список", "OK يفتح القائمة"),
+	"The elements take effect after saving.": ("Die Elemente wirken nach dem Speichern.", "Gli elementi valgono dopo il salvataggio.", "Los elementos se aplican al guardar.", "Les éléments s'appliquent après l'enregistrement.", "Элементы применяются после сохранения.", "تُطبَّق العناصر بعد الحفظ."),
+	"Channel number": ("Sendernummer", "Numero del canale", "Número de canal", "Numéro de chaîne", "Номер канала", "رقم القناة"),
+	"Bar with encryption, picture and network": ("Leiste mit Verschlüsselung, Bild und Netz", "Barra con codifica, immagine e rete", "Barra con cifrado, imagen y red", "Barre chiffrement, image et réseau", "Панель: шифрование, картинка, сеть", "شريط التشفير والصورة والشبكة"),
+	"Above the infobar": ("Über der Infoleiste", "Sopra la barra info", "Sobre la barra de info", "Au-dessus de la barre", "Над инфопанелью", "فوق شريط المعلومات"),
+	"Below the infobar": ("Unter der Infoleiste", "Sotto la barra info", "Bajo la barra de info", "Sous la barre", "Под инфопанелью", "تحت شريط المعلومات"),
+	"These switches apply to every view of the infobar. A view that does not have an element stays as it is. Nothing moves except the bar.": ("Diese Schalter gelten für jede Ansicht der Infoleiste. Hat eine Ansicht ein Element nicht, bleibt sie, wie sie ist. Verschoben wird nur die Leiste.", "Questi interruttori valgono per ogni vista della barra info. Una vista senza un elemento resta com'è. Si sposta solo la barra.", "Estos interruptores valen para cada vista de la barra. Una vista sin un elemento queda como está. Solo se mueve la barra.", "Ces réglages valent pour chaque vue de la barre d'infos. Une vue sans un élément reste telle quelle. Seule la barre se déplace.", "Эти переключатели действуют для каждого вида инфопанели. Вид без элемента остаётся как есть. Сдвигается только панель.", "هذه المفاتيح تسري على كل عرض لشريط المعلومات. العرض الذي ليس فيه عنصر يبقى كما هو. لا يتحرك إلا الشريط."),
+	"Whether the infobar shows the number of the channel under its logo.": ("Ob die Infoleiste die Nummer des Senders unter seinem Logo zeigt.", "Se la barra info mostra il numero del canale sotto il logo.", "Si la barra muestra el número del canal bajo su logo.", "Si la barre d'infos affiche le numéro de la chaîne sous son logo.", "Показывать ли номер канала под логотипом.", "هل يُظهر الشريط رقم القناة تحت شعارها."),
+	"The narrow bar with encryption, picture, sound and network.": ("Die schmale Leiste mit Verschlüsselung, Bild, Ton und Netz.", "La barra stretta con codifica, immagine, audio e rete.", "La barra estrecha con cifrado, imagen, sonido y red.", "La barre étroite avec chiffrement, image, son et réseau.", "Узкая панель: шифрование, картинка, звук, сеть.", "الشريط الضيق للتشفير والصورة والصوت والشبكة."),
+	"Show": ("Anzeigen", "Mostra", "Mostrar", "Afficher", "Показывать", "إظهار"),
+	"Hide": ("Ausblenden", "Nascondi", "Ocultar", "Masquer", "Скрыть", "إخفاء"),
+	"Under the logo": ("Unter dem Logo", "Sotto il logo", "Bajo el logo", "Sous le logo", "Под логотипом", "تحت الشعار"),
+	"In the bar above": ("In der Leiste", "Nella barra", "En la barra", "Dans la barre", "В панели", "في الشريط"),
+	"Where the infobar shows the number of the channel.": ("Wo die Infoleiste die Nummer des Senders zeigt.", "Dove la barra info mostra il numero del canale.", "Dónde muestra la barra el número del canal.", "Où la barre d'infos affiche le numéro de la chaîne.", "Где инфопанель показывает номер канала.", "أين يُظهر الشريط رقم القناة."),
+	"Trial 2: new card, rings and backdrop": ("Test 2: Neue Karte, Ringe und Bild", "Prova 2: nuova scheda, anelli e sfondo", "Prueba 2: tarjeta nueva, anillos y fondo", "Essai 2 : nouvelle carte, anneaux et image", "Тест 2: новая карточка, кольца и фон", "تجربة 2: بطاقة جديدة مع حلقات وصورة"),
+	"Picture store": ("Bildablage", "Archivio immagini", "Almacén de imágenes", "Réserve d'images", "Хранилище картинок", "مخزن الصور"),
+	"Remove unused pictures after": ("Unbenutzte Bilder löschen nach", "Rimuovi immagini non usate dopo", "Borrar imágenes sin uso tras", "Supprimer les images inutilisées après", "Удалять неиспользуемые через", "حذف الصور غير المستخدمة بعد"),
+	"%s days": ("%s Tagen", "%s giorni", "%s días", "%s jours", "%s дн.", "%s يومًا"),
+	"Largest size of the store": ("Größte Ablage", "Dimensione massima", "Tamaño máximo", "Taille maximale", "Наибольший размер", "أقصى حجم للمخزن"),
+	"Load now": ("Jetzt laden", "Carica ora", "Cargar ahora", "Charger", "Загрузить", "حمّل الآن"),
+	"Clean up now": ("Aufräumen", "Pulisci ora", "Limpiar", "Nettoyer", "Очистить", "نظّف الآن"),
+	"Delete all pictures": ("Alle Bilder löschen", "Elimina tutte le immagini", "Borrar todas las imágenes", "Supprimer toutes les images", "Удалить все картинки", "حذف كل الصور"),
+	"OK deletes, after asking": ("OK löscht, mit Nachfrage", "OK elimina, con conferma", "OK borra, con confirmación", "OK supprime, avec confirmation", "OK удаляет, с подтверждением", "OK يحذف بعد التأكيد"),
+	"Delete all %d pictures of the store (%s)? They are fetched again when they are needed.": ("Alle %d Bilder der Ablage löschen (%s)? Sie werden neu geholt, sobald sie gebraucht werden.", "Eliminare tutte le %d immagini (%s)? Verranno scaricate di nuovo quando servono.", "¿Borrar las %d imágenes (%s)? Se descargan de nuevo cuando hagan falta.", "Supprimer les %d images (%s) ? Elles seront rechargées au besoin.", "Удалить все %d картинок (%s)? Они загрузятся снова, когда понадобятся.", "حذف كل الصور (%d، %s)؟ ستُجلب من جديد عند الحاجة."),
+	"Deleting …": ("Lösche …", "Elimino …", "Borrando …", "Suppression …", "Удаляю …", "جارٍ الحذف …"),
+	"Loading ahead fetches the pictures of the coming programmes once a day, so they are there when you zap. A picture nobody asked for in the days set here is removed, the least used ones first when the store is full. The store never lies in the flash of the box at this size.": ("Das Vorab-Laden holt einmal am Tag die Bilder der kommenden Sendungen, damit sie beim Zappen schon da sind. Ein Bild, das in der eingestellten Zeit niemand gebraucht hat, wird gelöscht; ist die Ablage voll, gehen die am längsten unbenutzten zuerst. In dieser Größe liegt die Ablage nie im Flash der Box.", "Il caricamento anticipato scarica una volta al giorno le immagini dei prossimi programmi. Un'immagine non richiesta nei giorni impostati viene rimossa; se l'archivio è pieno, prima quelle meno usate. A questa dimensione l'archivio non sta mai nella flash del box.", "La carga anticipada descarga una vez al día las imágenes de los próximos programas. Una imagen que nadie pidió en los días fijados se borra; si el almacén está lleno, primero las menos usadas. Con este tamaño el almacén nunca está en la flash del receptor.", "Le préchargement récupère une fois par jour les images des programmes à venir. Une image que personne n'a demandée pendant les jours fixés est supprimée ; si la réserve est pleine, les moins utilisées d'abord. À cette taille, la réserve n'est jamais dans la flash du récepteur.", "Предзагрузка раз в день получает картинки ближайших передач. Картинка, которую никто не запрашивал заданное число дней, удаляется; при заполнении сначала уходят давно не использованные. При таком размере хранилище никогда не лежит во флеш-памяти.", "التحميل المسبق يجلب مرة يوميًا صور البرامج القادمة. الصورة التي لم يطلبها أحد خلال الأيام المحددة تُحذف، وعند امتلاء المخزن تُحذف الأقل استخدامًا أولًا. بهذا الحجم لا يكون المخزن أبدًا في ذاكرة الجهاز."),
+	"Store": ("Ablage", "Archivio", "Almacén", "Réserve", "Хранилище", "المخزن"),
+	"not available": ("nicht verfügbar", "non disponibile", "no disponible", "indisponible", "недоступно", "غير متاح"),
+	"No drive: pictures stay in memory only": ("Kein Laufwerk: Bilder nur im Arbeitsspeicher", "Nessun disco: immagini solo in memoria", "Sin unidad: imágenes solo en memoria", "Pas de disque : images en mémoire seulement", "Нет диска: картинки только в памяти", "لا يوجد قرص: الصور في الذاكرة فقط"),
+	"Pictures": ("Bilder", "Immagini", "Imágenes", "Images", "Картинки", "الصور"),
+	"of": ("von", "di", "de", "sur", "из", "من"),
+	"Loading ahead": ("Vorab-Laden", "Caricamento anticipato", "Carga anticipada", "Préchargement", "Предзагрузка", "التحميل المسبق"),
+	"running: %d of %d, %d new": ("läuft: %d von %d, %d neu", "in corso: %d di %d, %d nuove", "en curso: %d de %d, %d nuevas", "en cours : %d sur %d, %d nouvelles", "идёт: %d из %d, новых %d", "يعمل: %d من %d، %d جديدة"),
+	"Last run": ("Letzter Lauf", "Ultima esecuzione", "Última ejecución", "Dernier passage", "Последний запуск", "آخر تشغيل"),
+	"%d channels, %d titles": ("%d Sender, %d Titel", "%d canali, %d titoli", "%d canales, %d títulos", "%d chaînes, %d titres", "%d каналов, %d названий", "%d قناة، %d عنوانًا"),
+	"Newly loaded": ("Neu geladen", "Nuove", "Nuevas", "Nouvelles", "Загружено новых", "جديدة"),
+	"%d pictures, done %s": ("%d Bilder, fertig %s", "%d immagini, finito %s", "%d imágenes, fin %s", "%d images, fini %s", "%d картинок, готово %s", "%d صورة، انتهى %s"),
+	"Not finished: the box was restarted or switched off. It goes on by itself a few minutes after the start.": ("Nicht fertig: Die Box wurde neu gestartet oder ausgeschaltet. Es geht wenige Minuten nach dem Start von selbst weiter.", "Non terminato: il box è stato riavviato o spento. Riprende da solo pochi minuti dopo l'avvio.", "Sin terminar: el receptor se reinició o se apagó. Continúa solo unos minutos después del arranque.", "Inachevé : le récepteur a été redémarré ou éteint. Il reprend tout seul quelques minutes après le démarrage.", "Не завершено: ресивер был перезапущен или выключен. Продолжится само через несколько минут после запуска.", "لم يكتمل: أُعيد تشغيل الجهاز أو أُطفئ. يُستأنف تلقائياً بعد دقائق من التشغيل."),
+	"interrupted": ("abgebrochen oder läuft nicht mehr", "interrotto", "interrumpido", "interrompu", "прервано", "توقف"),
+	"none noted yet": ("noch keiner festgehalten", "nessuna ancora", "ninguna aún", "aucun pour l'instant", "пока нет", "لا شيء بعد"),
+	"Next run": ("Nächster Lauf", "Prossima esecuzione", "Próxima ejecución", "Prochain passage", "Следующий запуск", "التشغيل القادم"),
+	"today": ("heute", "oggi", "hoy", "aujourd'hui", "сегодня", "اليوم"),
+	"tomorrow": ("morgen", "domani", "mañana", "demain", "завтра", "غدًا"),
+	"Last cleaned": ("Zuletzt gelöscht", "Ultima pulizia", "Última limpieza", "Dernier nettoyage", "Последняя очистка", "آخر تنظيف"),
+	"%d pictures, %s": ("%d Bilder, %s", "%d immagini, %s", "%d imágenes, %s", "%d images, %s", "%d картинок, %s", "%d صورة، %s"),
+	"checked %s, nothing to remove": ("geprüft %s, nichts zu löschen", "controllato %s, niente da rimuovere", "revisado %s, nada que borrar", "vérifié %s, rien à supprimer", "проверено %s, удалять нечего", "فُحص %s، لا شيء للحذف"),
+	"not yet": ("noch nicht", "non ancora", "aún no", "pas encore", "ещё нет", "ليس بعد"),
+	"Saved": ("Gespeichert", "Salvato", "Guardado", "Enregistré", "Сохранено", "تم الحفظ"),
+	"Cleaning up …": ("Räume auf …", "Pulizia …", "Limpiando …", "Nettoyage …", "Очистка …", "جارٍ التنظيف …"),
+	"Removed: %d pictures, %d MB": ("Gelöscht: %d Bilder, %d MB", "Rimosse: %d immagini, %d MB", "Borradas: %d imágenes, %d MB", "Supprimées : %d images, %d Mo", "Удалено: %d картинок, %d МБ", "حُذفت: %d صورة، %d م.ب"),
+	"Shown is what this infobar has: %s.": ("Gezeigt wird, was diese Infoleiste hat: %s.", "È mostrato ciò che ha questa barra: %s.", "Se muestra lo que tiene esta barra: %s.", "Est affiché ce que cette barre possède : %s.", "Показано то, что есть в этой панели: %s.", "يظهر ما يحتويه هذا الشريط: %s."),
+	"Another infobar can offer other rows. What is not listed here keeps its setting.": ("Eine andere Infoleiste kann andere Zeilen anbieten. Was hier nicht steht, behält seine Einstellung.", "Un'altra barra può offrire altre righe. Ciò che non è elencato mantiene la sua impostazione.", "Otra barra puede ofrecer otras filas. Lo que no aparece conserva su ajuste.", "Une autre barre peut proposer d'autres lignes. Ce qui n'est pas listé garde son réglage.", "Другая панель может предлагать другие строки. Чего здесь нет, сохраняет свою настройку.", "شريط آخر قد يعرض صفوفًا أخرى. ما لا يظهر هنا يحتفظ بإعداده."),
+	"Pictures of the programme": ("Bilder der Sendung", "Immagini del programma", "Imágenes del programa", "Images du programme", "Картинки передачи", "صور البرنامج"),
+	"Backdrop": ("Hintergrundbild", "Sfondo", "Fondo", "Arrière-plan", "Фон", "خلفية"),
+	"Poster instead of the logo": ("Poster statt Senderlogo", "Poster al posto del logo", "Póster en lugar del logo", "Affiche à la place du logo", "Постер вместо логотипа", "ملصق بدل الشعار"),
+	"Backdrop and poster": ("Hintergrundbild und Poster", "Sfondo e poster", "Fondo y póster", "Arrière-plan et affiche", "Фон и постер", "خلفية وملصق"),
+	"None": ("Keine", "Nessuna", "Ninguna", "Aucune", "Нет", "بدون"),
+	"Loading ahead fetches the pictures of the coming programmes once a day, so they are there when you zap.": ("Das Vorab-Laden holt einmal am Tag die Bilder der kommenden Sendungen. So sind sie beim Zappen schon da.", "Il caricamento anticipato scarica una volta al giorno le immagini dei prossimi programmi, così sono pronte quando cambi canale.", "La carga anticipada descarga una vez al día las imágenes de los próximos programas, para que estén listas al zapear.", "Le préchargement récupère une fois par jour les images des programmes à venir : elles sont là quand vous zappez.", "Предзагрузка раз в день получает картинки ближайших передач, чтобы они были готовы при переключении.", "التحميل المسبق يجلب مرة يوميًا صور البرامج القادمة لتكون جاهزة عند التنقل."),
+	"A picture nobody needed in the time set is removed. When the store is full, the ones unused longest go first.": ("Ein Bild, das in der eingestellten Zeit niemand gebraucht hat, wird gelöscht. Ist die Ablage voll, gehen die am längsten unbenutzten zuerst.", "Un'immagine non usata nel tempo impostato viene rimossa. Se l'archivio è pieno, prima quelle inutilizzate da più tempo.", "Una imagen que nadie necesitó en el tiempo fijado se borra. Si el almacén está lleno, primero las que llevan más sin usarse.", "Une image dont personne n'a eu besoin pendant la durée fixée est supprimée. Si la réserve est pleine, les plus anciennes inutilisées partent d'abord.", "Картинка, не понадобившаяся за заданное время, удаляется. Если хранилище заполнено, первыми уходят дольше всего не использованные.", "الصورة التي لم يحتجها أحد خلال المدة المحددة تُحذف. عند امتلاء المخزن تُحذف الأقدم استخدامًا أولًا."),
+	"A store of this size never lies in the flash of the box.": ("Eine Ablage dieser Größe liegt nie im Flash der Box.", "Un archivio di queste dimensioni non sta mai nella flash del box.", "Un almacén de este tamaño nunca está en la flash del receptor.", "Une réserve de cette taille n'est jamais dans la flash du récepteur.", "Хранилище такого размера никогда не лежит во флеш-памяти.", "مخزن بهذا الحجم لا يكون أبدًا في ذاكرة الجهاز."),
+	"no drive": ("kein Laufwerk", "nessun disco", "sin unidad", "pas de disque", "нет диска", "لا يوجد قرص"),
+	"Used": ("Belegt", "Occupato", "Ocupado", "Occupé", "Занято", "المستخدم"),
+	"Loading ahead fetches the pictures of the coming programmes at the hour set, as often as chosen. So they are there when you zap.": ("Das Vorab-Laden holt zur eingestellten Stunde die Bilder der kommenden Sendungen, so oft wie gewählt. So sind sie beim Zappen schon da.", "Il caricamento anticipato scarica all'ora impostata le immagini dei prossimi programmi, con la frequenza scelta. Così sono pronte quando cambi canale.", "La carga anticipada descarga a la hora fijada las imágenes de los próximos programas, con la frecuencia elegida. Así están listas al zapear.", "Le préchargement récupère à l'heure réglée les images des programmes à venir, à la fréquence choisie. Elles sont là quand vous zappez.", "Предзагрузка в заданный час получает картинки ближайших передач с выбранной частотой. Они готовы при переключении.", "التحميل المسبق يجلب في الساعة المحددة صور البرامج القادمة بالتكرار المختار، لتكون جاهزة عند التنقل."),
+	"Running: %d of %d pictures checked, %d already there, %d newly loaded.": ("Läuft: %d von %d Bildern geprüft, %d schon vorhanden, %d neu geladen.", "In corso: %d di %d immagini controllate, %d già presenti, %d nuove.", "En curso: %d de %d imágenes revisadas, %d ya presentes, %d nuevas.", "En cours : %d images sur %d vérifiées, %d déjà présentes, %d nouvelles.", "Идёт: проверено %d из %d картинок, уже есть %d, новых %d.", "يعمل: فُحصت %d من %d صورة، %d موجودة، %d جديدة."),
+	"Running: %d of %d pictures checked, %d newly loaded.": ("Läuft: %d von %d Bildern geprüft, %d neu geladen.", "In corso: %d di %d immagini controllate, %d nuove.", "En curso: %d de %d imágenes revisadas, %d nuevas.", "En cours : %d images sur %d vérifiées, %d nouvelles.", "Идёт: проверено %d из %d картинок, новых %d.", "يعمل: فُحصت %d من %d صورة، %d جديدة."),
+	"%d new pictures, done at %s": ("%d neue Bilder, fertig um %s", "%d immagini nuove, finito alle %s", "%d imágenes nuevas, terminado a las %s", "%d nouvelles images, terminé à %s", "%d новых картинок, готово в %s", "%d صورة جديدة، انتهى في %s"),
+	"Not finished: the box was restarted or switched off.": ("Nicht beendet: Die Box wurde neu gestartet oder ausgeschaltet.", "Non terminato: il box è stato riavviato o spento.", "No terminado: el receptor se reinició o apagó.", "Non terminé : le récepteur a été redémarré ou éteint.", "Не завершено: приёмник был перезапущен или выключен.", "لم يكتمل: أُعيد تشغيل الجهاز أو أُطفئ."),
+	"No run noted yet. Yellow starts one now.": ("Noch kein Lauf festgehalten. Gelb startet jetzt einen.", "Nessuna esecuzione registrata. Il giallo ne avvia una.", "Aún no hay ejecuciones. El amarillo inicia una.", "Aucun passage noté. Le jaune en lance un.", "Запусков ещё не было. Жёлтая кнопка запускает.", "لا تشغيل مسجل بعد. الأصفر يبدأ واحدًا الآن."),
+	"Cleaning up": ("Aufräumen", "Pulizia", "Limpieza", "Nettoyage", "Очистка", "التنظيف"),
+	"Last removed %s:  %d pictures, %s": ("Zuletzt gelöscht %s:  %d Bilder, %s", "Ultima rimozione %s:  %d immagini, %s", "Último borrado %s:  %d imágenes, %s", "Dernière suppression %s :  %d images, %s", "Последнее удаление %s:  %d картинок, %s", "آخر حذف %s:  %d صورة، %s"),
+	"Last checked %s": ("Zuletzt geprüft %s", "Ultimo controllo %s", "Última revisión %s", "Dernière vérification %s", "Последняя проверка %s", "آخر فحص %s"),
+	"Last checked %s:  nothing to remove.": ("Zuletzt geprüft %s:  nichts zu löschen.", "Ultimo controllo %s:  niente da rimuovere.", "Última revisión %s:  nada que borrar.", "Dernière vérification %s :  rien à supprimer.", "Последняя проверка %s:  удалять нечего.", "آخر فحص %s:  لا شيء للحذف."),
+	"Not checked yet. It runs after every loading ahead, or with Blue.": ("Noch nicht geprüft. Aufgeräumt wird nach jedem Vorab-Laden oder mit Blau.", "Non ancora controllato. Avviene dopo ogni caricamento o con il blu.", "Aún sin revisar. Se hace tras cada carga o con el azul.", "Pas encore vérifié. Cela se fait après chaque préchargement ou avec le bleu.", "Ещё не проверялось. Выполняется после каждой предзагрузки или синей кнопкой.", "لم يُفحص بعد. يعمل بعد كل تحميل مسبق أو بالأزرق."),
+	"Started: pictures for %d programmes.": ("Gestartet: Bilder für %d Sendungen.", "Avviato: immagini per %d programmi.", "Iniciado: imágenes para %d programas.", "Lancé : images pour %d programmes.", "Запущено: картинки для %d передач.", "بدأ: صور لـ %d برنامجًا."),
+	"It runs in the background, also when you leave this page. A notice appears when it is done.": ("Das läuft im Hintergrund weiter, auch wenn du die Seite verlässt. Am Ende erscheint eine kurze Meldung.", "Continua in background anche se lasci la pagina. Alla fine appare un avviso.", "Sigue en segundo plano aunque salgas de la página. Al terminar aparece un aviso.", "Cela continue en arrière-plan même si vous quittez la page. Un message s'affiche à la fin.", "Работает в фоне, даже если закрыть страницу. В конце появится сообщение.", "يستمر في الخلفية حتى لو غادرت الصفحة. تظهر رسالة عند الانتهاء."),
+	"Loading ahead is done: %d new pictures.": ("Vorab-Laden fertig: %d neue Bilder.", "Caricamento anticipato terminato: %d immagini nuove.", "Carga anticipada terminada: %d imágenes nuevas.", "Préchargement terminé : %d nouvelles images.", "Предзагрузка завершена: новых картинок %d.", "انتهى التحميل المسبق: %d صورة جديدة."),
+	"Nothing to remove: every picture was needed in the time set, and the store is below its limit.": ("Nichts zu löschen: Jedes Bild wurde in der eingestellten Zeit gebraucht, und die Ablage liegt unter ihrer Grenze.", "Niente da rimuovere: ogni immagine è stata usata nel tempo impostato e l'archivio è sotto il limite.", "Nada que borrar: cada imagen se usó en el tiempo fijado y el almacén está bajo su límite.", "Rien à supprimer : chaque image a servi pendant la durée fixée et la réserve est sous sa limite.", "Удалять нечего: все картинки были нужны в заданное время, и хранилище ниже предела.", "لا شيء للحذف: كل صورة استُخدمت خلال المدة المحددة والمخزن دون حدّه."),
+	"About %d min left.": ("Noch etwa %d Min.", "Ancora circa %d min.", "Quedan unos %d min.", "Encore environ %d min.", "Осталось около %d мин.", "بقي نحو %d دقيقة."),
+	"About %d h left.": ("Noch etwa %d Std.", "Ancora circa %d h.", "Quedan unas %d h.", "Encore environ %d h.", "Осталось около %d ч.", "بقي نحو %d ساعة."),
 	"Corner card": ("Eck-Karte", "Scheda d'angolo", "Tarjeta de esquina", "Carte d'angle", "Угловая карточка", "بطاقة زاوية"),
 	"Poster page at the right edge": ("Plakat-Seite am rechten Rand", "Pagina locandina sul bordo destro", "Página de póster en el borde derecho", "Page affiche au bord droit", "Страница с постером у правого края", "صفحة ملصق على الحافة اليمنى"),
 	"With poster and short text": ("Mit Poster und Kurztext", "Con locandina e testo", "Con póster y texto", "Avec affiche et texte", "С постером и текстом", "مع ملصق ونص"),
@@ -138,11 +252,24 @@ WORTE = {
 	"Load pictures ahead": ("Bilder vorab laden", "Carica le immagini in anticipo", "Cargar las imágenes por adelantado", "Charger les images à l’avance", "Загружать картинки заранее", "تحميل الصور مسبقًا"),
 	"Bouquets for loading ahead": ("Bouquets für das Vorab-Laden", "Bouquet per il caricamento anticipato", "Bouquets para la carga anticipada", "Bouquets pour le chargement à l’avance", "Букеты для загрузки заранее", "الباقات للتحميل المسبق"),
 	"Only the bouquet on screen": ("Nur das Bouquet auf dem Bildschirm", "Solo il bouquet a schermo", "Solo el bouquet en pantalla", "Seulement le bouquet à l’écran", "Только букет на экране", "الباقة المعروضة فقط"),
+	"Bouquets to load ahead": ("Bouquets zum Vorausladen", "Bouquet da precaricare", "Bouquets a precargar", "Bouquets à précharger", "Букеты для загрузки", "الباقات للتحميل المسبق"),
+	"The current one": ("Nur das aktuelle", "Solo quello attuale", "Solo el actual", "Seulement l'actuel", "Только текущий", "الحالية فقط"),
+	"All": ("Alle", "Tutti", "Todos", "Tous", "Все", "الكل"),
+	"%d chosen": ("%d gewählt", "%d scelti", "%d elegidos", "%d choisis", "выбрано: %d", "%d مختارة"),
 	"All bouquets": ("Alle Bouquets", "Tutti i bouquet", "Todos los bouquets", "Tous les bouquets", "Все букеты", "كل الباقات"),
 	"Done": ("Fertig", "Fatto", "Listo", "Terminé", "Готово", "تم"),
 	"Tall, with backdrop and guide": ("Hoch, mit Hintergrundbild und Programm", "Alta, con sfondo e guida", "Alta, con fondo y guía", "Haute, avec arrière-plan et guide", "Высокая, с фоном и программой", "مرتفع، مع خلفية ودليل"),
 	"Weather in the infobars": ("Wetter in den Infoleisten", "Meteo nelle barre info", "Tiempo en las barras de info", "Météo dans les barres d’info", "Погода в инфопанелях", "الطقس في أشرطة المعلومات"),
 	"Load pictures ahead now": ("Bilder jetzt vorab laden", "Carica ora le immagini in anticipo", "Cargar ahora las imágenes por adelantado", "Charger les images à l’avance maintenant", "Загрузить картинки заранее сейчас", "تحميل الصور مسبقًا الآن"),
+	"Load ahead how often": ("Wie oft vorausladen", "Ogni quanto caricare in anticipo", "Con qué frecuencia cargar por adelantado", "Fréquence du chargement anticipé", "Как часто загружать заранее", "عدد مرات التحميل المسبق"),
+	"Every day": ("Jeden Tag", "Ogni giorno", "Cada día", "Chaque jour", "Каждый день", "كل يوم"),
+	"Every %s days": ("Alle %s Tage", "Ogni %s giorni", "Cada %s días", "Tous les %s jours", "Каждые %s дн.", "كل %s أيام"),
+	"Once a week": ("Einmal pro Woche", "Una volta a settimana", "Una vez por semana", "Une fois par semaine", "Раз в неделю", "مرة في الأسبوع"),
+	"1 day": ("1 Tag", "1 giorno", "1 día", "1 jour", "1 дня", "يوم واحد"),
+	"All rows are back at the standard. Green applies it.": ("Alle Zeilen stehen wieder auf Standard. Grün übernimmt es.", "Tutte le righe sono tornate allo standard. Il verde lo applica.", "Todas las filas vuelven al estándar. El verde lo aplica.", "Toutes les lignes sont revenues au standard. Le vert l'applique.", "Все строки снова стандартные. Зелёная применяет.", "عادت كل الصفوف إلى الوضع القياسي. الأخضر يطبّقه."),
+	"Lumen: search poster again": ("Lumen: Poster neu suchen", "Lumen: cerca di nuovo il poster", "Lumen: buscar póster de nuevo", "Lumen : chercher l'affiche à nouveau", "Lumen: искать постер заново", "Lumen: البحث عن الملصق مجددًا"),
+	"Searching pictures again for: %s": ("Bilder werden neu gesucht für: %s", "Nuova ricerca immagini per: %s", "Buscando imágenes de nuevo para: %s", "Nouvelle recherche d'images pour : %s", "Повторный поиск изображений: %s", "إعادة البحث عن الصور لـ: %s"),
+	"This channel has no programme data, so there is nothing to search for.": ("Dieser Sender hat keine Programmdaten, es gibt nichts zu suchen.", "Questo canale non ha dati sul programma, non c'è nulla da cercare.", "Este canal no tiene datos de programa, no hay nada que buscar.", "Cette chaîne n'a pas de données de programme, rien à chercher.", "У этого канала нет данных о программе, искать нечего.", "لا توجد بيانات برنامج لهذه القناة، فلا يوجد ما يُبحث عنه."),
 	"Daily at %s": ("Täglich um %s", "Ogni giorno alle %s", "Cada día a las %s", "Chaque jour à %s", "Ежедневно в %s", "يوميًا عند %s"),
 	"Pictures for %d programmes are loaded in the background. That can take a while.": ("Bilder für %d Sendungen werden im Hintergrund geladen. Das kann eine Weile dauern.", "Le immagini di %d programmi vengono caricate in background. Può richiedere un po’.", "Las imágenes de %d programas se cargan en segundo plano. Puede tardar un rato.", "Les images de %d émissions sont chargées en arrière-plan. Cela peut prendre un moment.", "Картинки для %d передач загружаются в фоне. Это может занять время.", "يجري تحميل صور %d برنامجًا في الخلفية. قد يستغرق ذلك بعض الوقت."),
 	"Nothing to load: no programme data for this bouquet.": ("Nichts zu laden: keine Programmdaten für dieses Bouquet.", "Niente da caricare: nessun dato di programma per questo bouquet.", "Nada que cargar: no hay datos de programación para este bouquet.", "Rien à charger : pas de données de programme pour ce bouquet.", "Нечего загружать: нет программы для этого букета.", "لا شيء للتحميل: لا توجد بيانات برامج لهذه الباقة."),
@@ -158,7 +285,6 @@ WORTE = {
 	"Thin bar": ("Dünner Balken", "Barra sottile", "Barra fina", "Barre fine", "Тонкая полоса", "شريط رفيع"),
 	"Area and bar": ("Fläche und Balken", "Area e barra", "Área y barra", "Zone et barre", "Область и полоса", "منطقة وشريط"),
 	"Tinted area": ("Getönte Fläche", "Area colorata", "Área teñida", "Zone teintée", "Цветная область", "منطقة ملونة"),
-	"Use xtraEvent pictures too": ("Auch Bilder von xtraEvent nutzen", "Usa anche le immagini di xtraEvent", "Usar también imágenes de xtraEvent", "Utiliser aussi les images de xtraEvent", "Также картинки xtraEvent", "استخدام صور xtraEvent أيضا"),
 	"With live TV": ("Mit Live-Bild", "Con TV in diretta", "Con TV en directo", "Avec TV en direct", "С живым ТВ", "مع بث مباشر"),
 	"Only the list": ("Nur die Liste", "Solo la lista", "Solo la lista", "Liste seule", "Только список", "القائمة فقط"),
 	"Look for updates by itself": ("Selbst nach Updates suchen", "Cerca aggiornamenti", "Buscar actualizaciones", "Chercher les mises à jour", "Искать обновления", "البحث عن تحديثات"),
@@ -199,6 +325,36 @@ WORTE = {
 	"TheTVDB key": ("TheTVDB-Schlüssel", "Chiave TheTVDB", "Clave TheTVDB", "Clé TheTVDB", "Ключ TheTVDB", "مفتاح TheTVDB"),
 	"Remove the TheTVDB key": ("TheTVDB-Schlüssel entfernen", "Rimuovi chiave TheTVDB", "Quitar clave TheTVDB", "Supprimer la clé TheTVDB", "Удалить ключ TheTVDB", "إزالة مفتاح TheTVDB"),
 	"Key from thetvdb.com (API key v4)": ("Schlüssel von thetvdb.com (API-Schlüssel v4)", "Chiave da thetvdb.com (API v4)", "Clave de thetvdb.com (API v4)", "Clé de thetvdb.com (API v4)", "Ключ thetvdb.com (API v4)", "مفتاح من thetvdb.com"),
+	"Appearance": ("Aussehen", "Aspetto", "Aspecto", "Apparence", "Внешний вид", "المظهر"),
+	"Views": ("Ansichten", "Viste", "Vistas", "Vues", "Виды", "العروض"),
+	"Drive": ("Laufwerk", "Unità", "Unidad", "Lecteur", "Диск", "القرص"),
+	"Installed": ("Installiert", "Installata", "Instalada", "Installée", "Установлено", "المثبّت"),
+	"Search": ("Suche", "Ricerca", "Búsqueda", "Recherche", "Поиск", "البحث"),
+	"daily": ("täglich", "ogni giorno", "a diario", "chaque jour", "ежедневно", "يوميًا"),
+	"never": ("nie", "mai", "nunca", "jamais", "никогда", "أبدًا"),
+	"Space in the store": ("Platz in der Ablage", "Spazio nell'archivio", "Espacio en el almacén", "Place dans le stock", "Место в хранилище", "المساحة في المخزن"),
+	"newly loaded": ("neu geladen", "nuove", "nuevas", "nouvelles", "новых", "جديدة"),
+	"TMDB key set": ("TMDB-Schlüssel gesetzt", "Chiave TMDB impostata", "Clave TMDB puesta", "Clé TMDB définie", "Ключ TMDB задан", "مفتاح TMDB مضبوط"),
+	"No TMDB key: series via TVmaze only": ("Kein TMDB-Schlüssel: Serien nur über TVmaze", "Nessuna chiave TMDB: serie solo via TVmaze", "Sin clave TMDB: series solo vía TVmaze", "Pas de clé TMDB : séries via TVmaze seulement", "Нет ключа TMDB: сериалы только через TVmaze", "لا مفتاح TMDB: المسلسلات عبر TVmaze فقط"),
+	"The accent colour of bars, marks and buttons. The picture shows it on the infobar.": ("Die Akzentfarbe für Balken, Markierungen und Tasten. Das Bild zeigt sie an der Infoleiste.", "Il colore d'accento di barre, selezioni e tasti. L'immagine lo mostra sulla infobar.", "El color de acento de barras, marcas y botones. La imagen lo muestra en la infobar.", "La couleur d'accent des barres, sélections et touches. L'image la montre sur l'infobar.", "Акцентный цвет полос, выделения и кнопок. На картинке он показан на инфопанели.", "لون التمييز للأشرطة والتحديد والأزرار. الصورة تعرضه على شريط المعلومات."),
+	"The size the skin is drawn in. 2560x1440 is sharper; 1920x1080 is for boxes that do not start with the large size.": ("Die Größe, in der der Skin gezeichnet wird. 2560x1440 ist schärfer; 1920x1080 ist für Boxen, die mit der großen Größe nicht starten.", "La dimensione in cui è disegnato lo skin. 2560x1440 è più nitido; 1920x1080 è per i box che non partono con la dimensione grande.", "El tamaño en que se dibuja el skin. 2560x1440 es más nítido; 1920x1080 es para receptores que no arrancan con el tamaño grande.", "La taille dans laquelle le skin est dessiné. 2560x1440 est plus net ; 1920x1080 est pour les box qui ne démarrent pas avec la grande taille.", "Размер, в котором рисуется скин. 2560x1440 чётче; 1920x1080 для ресиверов, которые не запускаются с большим размером.", "الحجم الذي يُرسم به المظهر. 2560x1440 أوضح؛ 1920x1080 للأجهزة التي لا تبدأ بالحجم الكبير."),
+	"How much of the TV picture shows through the panels.": ("Wie stark das Fernsehbild durch die Flächen scheint.", "Quanto l'immagine TV traspare dai pannelli.", "Cuánto se ve la imagen de TV a través de los paneles.", "À quel point l'image TV transparaît à travers les panneaux.", "Насколько ТВ-картинка просвечивает сквозь панели.", "مقدار ظهور صورة التلفاز عبر اللوحات."),
+	"The bar that appears when you zap or press OK.": ("Die Leiste, die beim Umschalten oder mit OK erscheint.", "La barra che appare quando cambi canale o premi OK.", "La barra que aparece al cambiar de canal o pulsar OK.", "La barre qui apparaît quand vous zappez ou appuyez sur OK.", "Панель, которая появляется при переключении или по OK.", "الشريط الذي يظهر عند تغيير القناة أو ضغط OK."),
+	"How the infobar shows how far the programme is: as a thin bar, as a tinted area or both.": ("Wie die Infoleiste zeigt, wie weit die Sendung ist: als dünner Balken, als getönte Fläche oder beides.", "Come la infobar mostra a che punto è il programma: barra sottile, area colorata o entrambe.", "Cómo muestra la infobar el avance del programa: barra fina, área teñida o ambas.", "Comment l'infobar montre l'avancement de l'émission : barre fine, zone teintée ou les deux.", "Как инфопанель показывает ход передачи: тонкой полосой, тонированной областью или обоими.", "كيف يعرض شريط المعلومات تقدّم البرنامج: شريط رفيع أو مساحة ملوّنة أو كلاهما."),
+	"The second page of the infobar, on pressing OK twice.": ("Die zweite Seite der Infoleiste, mit zweimal OK.", "La seconda pagina della infobar, premendo OK due volte.", "La segunda página de la infobar, pulsando OK dos veces.", "La deuxième page de l'infobar, en appuyant deux fois sur OK.", "Вторая страница инфопанели, по двойному OK.", "الصفحة الثانية لشريط المعلومات، بضغط OK مرتين."),
+	"The page with the full description of a programme.": ("Die Seite mit der vollen Beschreibung einer Sendung.", "La pagina con la descrizione completa di un programma.", "La página con la descripción completa de un programa.", "La page avec la description complète d'une émission.", "Страница с полным описанием передачи.", "الصفحة التي فيها الوصف الكامل للبرنامج."),
+	"The programme list of one channel.": ("Die Programmliste eines Senders.", "L'elenco dei programmi di un canale.", "La lista de programas de un canal.", "La liste des émissions d'une chaîne.", "Список передач одного канала.", "قائمة برامج قناة واحدة."),
+	"The channel list with what is on now.": ("Die Senderliste mit dem, was gerade läuft.", "L'elenco canali con ciò che è in onda.", "La lista de canales con lo que se emite ahora.", "La liste des chaînes avec ce qui passe en ce moment.", "Список каналов с тем, что идёт сейчас.", "قائمة القنوات مع ما يُعرض الآن."),
+	"What the right side shows while a folder is marked in the channel list.": ("Was die rechte Seite zeigt, solange in der Senderliste ein Ordner markiert ist.", "Cosa mostra il lato destro mentre nell'elenco canali è selezionata una cartella.", "Lo que muestra el lado derecho mientras hay una carpeta marcada en la lista de canales.", "Ce que montre le côté droit quand un dossier est sélectionné dans la liste des chaînes.", "Что показывает правая сторона, пока в списке каналов выделена папка.", "ما يعرضه الجانب الأيمن عند تحديد مجلد في قائمة القنوات."),
+	"Which parts the infobar shows: weather, rating, channel number, decryption line and more. OK opens the list.": ("Welche Teile die Infoleiste zeigt: Wetter, Bewertung, Sendernummer, Entschlüsselungszeile und mehr. OK öffnet die Liste.", "Quali parti mostra la infobar: meteo, voto, numero canale, riga di decodifica e altro. OK apre l'elenco.", "Qué partes muestra la infobar: tiempo, valoración, número de canal, línea de descifrado y más. OK abre la lista.", "Quelles parties montre l'infobar : météo, note, numéro de chaîne, ligne de décryptage et plus. OK ouvre la liste.", "Какие части показывает инфопанель: погода, рейтинг, номер канала, строка декодирования и другое. OK открывает список.", "أي أجزاء يعرضها شريط المعلومات: الطقس والتقييم ورقم القناة وسطر فك التشفير وغيرها. OK يفتح القائمة."),
+	"Lumen looks for a new version once a day and tells you. Nothing is installed without you.": ("Lumen sucht einmal am Tag nach einer neuen Version und meldet sie. Installiert wird nichts ohne dich.", "Lumen cerca una nuova versione una volta al giorno e ti avvisa. Niente viene installato senza di te.", "Lumen busca una versión nueva una vez al día y te avisa. Nada se instala sin ti.", "Lumen cherche une nouvelle version une fois par jour et vous prévient. Rien n'est installé sans vous.", "Lumen раз в день ищет новую версию и сообщает. Без вас ничего не устанавливается.", "يبحث Lumen عن إصدار جديد مرة يوميًا ويخبرك. لا يُثبَّت شيء دونك."),
+	"Where posters and backdrops are kept, so they are there right after a restart. OK opens the picture store.": ("Wo Poster und Hintergrundbilder liegen, damit sie nach einem Neustart sofort da sind. OK öffnet die Bildablage.", "Dove stanno poster e sfondi, così ci sono subito dopo un riavvio. OK apre l'archivio immagini.", "Dónde se guardan pósteres y fondos, para que estén tras un reinicio. OK abre el almacén de imágenes.", "Où sont gardés affiches et arrière-plans, pour qu'ils soient là dès le redémarrage. OK ouvre le stock d'images.", "Где хранятся постеры и фоны, чтобы они были сразу после перезапуска. OK открывает хранилище картинок.", "أين تُحفظ الملصقات والخلفيات لتكون حاضرة بعد إعادة التشغيل. OK يفتح مخزن الصور."),
+	"At this hour Lumen fetches the pictures of the coming programmes, so they are there when you zap.": ("Zu dieser Stunde holt Lumen die Bilder der kommenden Sendungen, damit sie beim Zappen schon da sind.", "A quest'ora Lumen scarica le immagini dei prossimi programmi, così ci sono quando cambi canale.", "A esta hora Lumen descarga las imágenes de los próximos programas, para que estén al cambiar de canal.", "À cette heure Lumen récupère les images des émissions à venir, pour qu'elles soient là quand vous zappez.", "В этот час Lumen загружает картинки ближайших передач, чтобы они были готовы при переключении.", "في هذه الساعة يجلب Lumen صور البرامج القادمة لتكون حاضرة عند التنقل."),
+	"How often that run happens. Less often means it reads further ahead in the EPG at once.": ("Wie oft dieser Lauf stattfindet. Seltener heißt: Er liest auf einmal weiter ins EPG voraus.", "Ogni quanto avviene questa esecuzione. Più di rado significa che legge più avanti nell'EPG in una volta.", "Cada cuánto ocurre esta ejecución. Menos a menudo significa que lee más adelante en la EPG de una vez.", "À quelle fréquence a lieu ce passage. Moins souvent signifie qu'il lit plus loin dans l'EPG en une fois.", "Как часто идёт этот проход. Реже значит: он за раз читает EPG дальше вперёд.", "كم مرة يجري هذا التشغيل. الأقل تكرارًا يعني أنه يقرأ أبعد في الدليل دفعة واحدة."),
+	"On": ("An", "Acceso", "Encendido", "Activé", "Вкл", "تشغيل"),
+	"Yellow": ("Gelb", "Giallo", "Amarillo", "Jaune", "Жёлтая", "الأصفر"),
+	"looks for a new version now": ("sucht jetzt nach einer neuen Version", "cerca ora una nuova versione", "busca ahora una versión nueva", "cherche maintenant une nouvelle version", "ищет новую версию сейчас", "يبحث الآن عن إصدار جديد"),
+	"OK opens it: clean up, size, start a run": ("OK öffnet sie: aufräumen, Größe, Lauf starten", "OK lo apre: pulizia, dimensione, avvio", "OK lo abre: limpiar, tamaño, iniciar", "OK l'ouvre : nettoyer, taille, lancer", "OK открывает: очистка, размер, запуск", "OK يفتحه: تنظيف، الحجم، بدء تشغيل"),
 	"TMDB key": ("TMDB-Schlüssel", "Chiave TMDB", "Clave TMDB", "Clé TMDB", "Ключ TMDB", "مفتاح TMDB"),
 	"More": ("Mehr", "Altro", "Más", "Plus", "Ещё", "المزيد"),
 	"Update": ("Update", "Aggiorna", "Actualizar", "Mise à jour", "Обновить", "تحديث"),
@@ -247,6 +403,18 @@ WORTE = {
 		"Виды применяются после сохранения. Без ключа TMDB только сериалы (TVmaze) и каналы ARD.",
 		"تُطبَّق العروض بعد الحفظ. بدون مفتاح TMDB: المسلسلات وقنوات ARD فقط."),
 }
+
+
+def standard_zeigen(felder):
+	"""Marks the curated choice in every selection, so that someone who tried the others finds the way back."""
+	for k, _, feld in felder:
+		try:
+			vor = optionen.VORGABE.get(k)
+			wahl = feld.choices.choices if isinstance(feld, ConfigSelection) else None
+			if isinstance(vor, str) and isinstance(wahl, list) and any(isinstance(w, tuple) and w[0] == vor for w in wahl):
+				feld.setChoices([(w[0], w[1] + ("   (%s)" % t("Standard") if w[0] == vor and w[1] != t("Standard") else "")) for w in wahl], default=feld.value)
+		except Exception as fehler:
+			print("[Lumen] default mark", type(fehler).__name__)
 
 
 def t(text):
@@ -491,6 +659,343 @@ class SuchFenster(MessageBox):
 			print("[Lumen] search window", type(fehler).__name__)
 
 
+ELEMENTE = ("number", "ecmbar", "weather", "badges", "rating", "artwork")
+
+
+ELEMENT_IN = {"artwork": "J", "ecmbar": "ACDE", "weather": "ACDHIJ", "badges": "ACDEIJ", "rating": "ACDEI"}  # element -> the infobars that have it
+NUMMER_IN = {"pill": "ABDEFI", "bar": "ADE", "off": "ABDEFI"}  # place of the number -> the infobars that can show it there
+
+
+class LumenElemente(ConfigListScreen, Screen):
+	"""What the infobar shows. One list instead of a switch per view, and only the rows the chosen infobar has: a view without the
+	reception bar offers no place for it, a view built in one piece offers no place for the number. What is not shown keeps its value.
+	Uses the screen of the settings."""
+
+	def __init__(self, session, werte, infobar="A", name=""):
+		Screen.__init__(self, session)
+		self.skinName = ["LumenSettings"]
+		self.setTitle(t("Elements of the infobar"))
+		self.felder = [
+			("number", t("Channel number"), ConfigSelection(default=werte["number"], choices=[("pill", t("Under the logo")), ("bar", t("In the bar above")), ("off", t("Off"))])),
+			("ecmbar", t("Bar with encryption, picture and network"), ConfigSelection(default=werte["ecmbar"], choices=[("top", t("Above the infobar")), ("bottom", t("Below the infobar")), ("off", t("Off"))])),
+			("artwork", t("Pictures of the programme"), ConfigSelection(default=werte["artwork"], choices=[("backdrop", t("Backdrop")), ("poster", t("Poster instead of the logo")), ("both", t("Backdrop and poster")), ("off", t("None"))])),
+			("weather", t("Weather in the infobars"), ConfigYesNo(default=werte["weather"])),
+			("badges", t("Picture and sound marks"), ConfigSelection(default=werte["badges"], choices=[("icons", t("Symbols")), ("pills", t("Text pills"))])),
+			("rating", t("Rating and age at the title"), ConfigYesNo(default=werte["rating"])),
+		]
+		self.alle = dict(werte)
+		orte = [(k, n) for k, n in self.felder[0][2].choices.choices if infobar in NUMMER_IN[k]]
+		self.felder = [f for f in self.felder if infobar in ELEMENT_IN.get(f[0], "")]
+		if orte:
+			self.felder.insert(0, ("number", t("Channel number"), ConfigSelection(default=werte["number"] if werte["number"] in dict(orte) else orte[0][0], choices=orte)))
+		standard_zeigen(self.felder)
+		ConfigListScreen.__init__(self, [getConfigListEntry(name, feld) for _, name, feld in self.felder], session=session)
+		self["zeile"] = Label("")  # the screen of the settings: its name, pill and facts exist here too
+		self["wert"] = Label("")
+		self["keys"] = StaticText("")
+		for n in FAKTEN:
+			self[n] = ProgressBar() if n == "platz" else Label("")
+		self["key_red"] = StaticText(t("Back"))
+		self["key_green"] = StaticText(t("Apply"))
+		self["key_yellow"] = StaticText(t("Standard"))
+		self["key_blue"] = StaticText("")
+		self["status"] = StaticText("")
+		self["hint"] = StaticText((t("Shown is what this infobar has: %s.") % name + "  " if name else "") + t("Another infobar can offer other rows. What is not listed here keeps its setting."))
+		self["preview"] = Pixmap()
+		self["actions"] = ActionMap(["SetupActions", "ColorActions"], {
+			"cancel": lambda: self.close(None), "red": lambda: self.close(None), "green": self.fertig, "save": self.fertig, "ok": self.fertig,
+			"yellow": self.standard,
+		}, -2)
+		self["config"].onSelectionChanged.append(self.vorschau)
+		if hasattr(self, "onChangedEntry"):
+			self.onChangedEntry.append(self.vorschau)
+		self.onLayoutFinish.append(self.vorschau)
+
+	def vorschau(self, *_):
+		try:
+			if self["wert"].instance is None:
+				return
+			art, name, feld = self.felder[self["config"].getCurrentIndex()]
+			wert = feld.value
+			for n in FAKTEN:
+				self[n].hide()
+			self["zeile"].setText(name)
+			LumenSettings.pille(self, (t("On") if wert else t("Off")) if isinstance(wert, bool) else feld.getText().split("   (")[0])
+			if isinstance(wert, bool):
+				wert = "on" if wert else "off"
+			datei = BILDER + "%s_%s.jpg" % (art, wert)
+			if os.path.exists(datei):
+				self["preview"].instance.setPixmap(LoadPixmap(datei))
+				self["preview"].show()
+			else:
+				self["preview"].hide()
+		except Exception as fehler:
+			print("[Lumen] elements", type(fehler).__name__)
+
+	def standard(self):
+		"""Yellow: every row back to the curated choice. Nothing is saved before "Apply"."""
+		for k, _, feld in self.felder:
+			vor = optionen.VORGABE.get(k)
+			if isinstance(feld, ConfigSelection) and feld.choices.find(vor) is None:
+				continue  # this infobar does not offer the usual place: its own first choice stays
+			feld.value = vor
+		self["config"].setList(self["config"].getList())
+		self["status"].setText(t("All rows are back at the standard. Green applies it."))
+		self.vorschau()
+
+	def fertig(self):
+		self.alle.update({k: f.value for k, _, f in self.felder})
+		self.close(self.alle)
+
+
+class LumenAblage(ConfigListScreen, Screen):
+	"""The picture store: three settings on the left. On the right what the store holds (three tiles), what loading ahead did or is
+	doing (with a bar), what cleaning removed, the answer to the last key, and a short explanation. The settings are saved here;
+	the right side is read again every few seconds."""
+
+	TEXTE = ("kopf_a", "zahl_a", "unter_a", "kopf_b", "zahl_b", "unter_b", "kopf_c", "zahl_c", "unter_c", "titel_lauf", "text_lauf", "titel_raum", "text_raum")
+
+	def __init__(self, session):
+		Screen.__init__(self, session)
+		self.skinName = ["LumenStore"]
+		self.setTitle(t("Picture store"))
+		wahl = optionen.lesen()
+		self.felder = [
+			("preload", t("Load pictures ahead"), ConfigSelection(default=wahl.get("preload", "off"), choices=[("off", t("Off"))] + [(str(h), t("Daily at %s") % ("%02d:00" % h)) for h in range(24)])),
+			("preloaddays", t("Load ahead how often"), ConfigSelection(default=wahl.get("preloaddays", "3"), choices=[("1", t("Every day")), ("3", t("Every %s days") % 3), ("7", t("Once a week"))])),
+			("_bouquets", t("Bouquets to load ahead"), ConfigSelection(default="x", choices=[("x", bouquet_text())])),
+			("keep", t("Remove unused pictures after"), ConfigSelection(default=wahl.get("keep", "1"), choices=[(n, t("1 day") if n == "1" else t("%s days") % n) for n in optionen.WAHL["keep"]])),
+			("storelimit", t("Largest size of the store"), ConfigSelection(default=wahl.get("storelimit", "10"), choices=[(n, "%s GB" % n) for n in optionen.WAHL["storelimit"]])),
+			("_clear", t("Delete all pictures"), ConfigSelection(default="x", choices=[("x", t("OK deletes, after asking"))])),
+		]
+		standard_zeigen(self.felder)
+		ConfigListScreen.__init__(self, [getConfigListEntry(name, feld) for _, name, feld in self.felder], session=session)
+		from Components.ProgressBar import ProgressBar
+		self["key_red"] = StaticText(t("Back"))
+		self["key_green"] = StaticText(t("Save"))
+		self["key_yellow"] = StaticText(t("Load now"))
+		self["key_blue"] = StaticText(t("Clean up now"))
+		self["status"] = StaticText("")
+		self["hint"] = StaticText("\n\n".join((
+			t("Loading ahead fetches the pictures of the coming programmes at the hour set, as often as chosen. So they are there when you zap."),
+			t("A picture nobody needed in the time set is removed. When the store is full, the ones unused longest go first."),
+			t("A store of this size never lies in the flash of the box."))))
+		for name in self.TEXTE:
+			self[name] = StaticText("")
+		self["platz"] = ProgressBar()
+		self["lauf"] = ProgressBar()
+		self["actions"] = ActionMap(["SetupActions", "ColorActions"], {
+			"cancel": self.zurueck, "red": self.zurueck, "green": self.sichern, "save": self.sichern, "yellow": self.laden, "blue": self.raeumen, "ok": self.ok,
+		}, -2)
+		from enigma import eTimer
+		self.takt = eTimer()
+		self.takt.callback.append(self.neu_lesen)
+		self.onLayoutFinish.append(self.anfang)
+		self.onClose.append(self.takt.stop)
+		if hasattr(self, "onChangedEntry"):
+			self.onChangedEntry.append(self.neu_lesen)
+
+	def anfang(self):
+		self.neu_lesen()
+		self.takt.start(3000, False)
+
+	def bouquets_zeigen(self):
+		"""The row of the bouquets says what is chosen; it is read again after the chooser closed."""
+		try:
+			feld = [f for k, _, f in self.felder if k == "_bouquets"][0]
+			text = bouquet_text()
+			if feld.choices.choices != [("x", text)]:
+				feld.setChoices([("x", text)], default="x")
+				self["config"].setList(self["config"].getList())
+		except Exception as fehler:
+			print("[Lumen] picture store", type(fehler).__name__)
+
+	def neu_lesen(self, *_):
+		from time import localtime, strftime
+		self.bouquets_zeigen()
+		try:
+			from Components.Renderer import LumenPoster
+			s = LumenPoster.ablage_stand()
+		except Exception as fehler:
+			print("[Lumen] picture store", type(fehler).__name__)
+			return
+		heute = strftime("%d.%m.")
+		wann = lambda z: (strftime("%H:%M", localtime(z)) if strftime("%d.%m.", localtime(z)) == heute else strftime("%d.%m. %H:%M", localtime(z))) if z else "–"
+		gb = lambda b: ("%.1f GB" % (b / 1024 ** 3)).replace(".", "." if t("OFF") == "OFF" else ",") if b >= 1024 ** 3 else "%d MB" % (b // 1048576)
+		setzen = lambda name, wert: self[name].setText(wert)
+		b = s["bericht"]
+		# tiles
+		setzen("kopf_a", t("Pictures"))
+		setzen("zahl_a", str(s["bilder"]) if s["ordner"] else "–")
+		setzen("unter_a", s["ordner"].replace("/lumen-skin/images/", "") if s["ordner"] else t("no drive"))
+		setzen("kopf_b", t("Used"))
+		setzen("zahl_b", gb(s["bytes"]) if s["ordner"] else "–")
+		setzen("unter_b", ("%s %s" % (t("of"), gb(s["grenze"]))) if s["ordner"] else "")
+		self["platz"].setValue(min(100, s["bytes"] * 100 // s["grenze"]) if s["grenze"] else 0)
+		stunde = self.felder[0][2].value
+		setzen("kopf_c", t("Next run"))
+		if stunde == "off":
+			setzen("zahl_c", t("Off"))
+			setzen("unter_c", "")
+		else:
+			setzen("zahl_c", "%02d:00" % int(stunde))
+			setzen("unter_c", t("today") if localtime().tm_hour < int(stunde) and optionen_tag() != strftime("%Y-%m-%d") else t("tomorrow"))
+		# loading ahead
+		setzen("titel_lauf", t("Loading ahead"))
+		if s["laeuft"]:
+			self["lauf"].setValue(s["fertig"] * 100 // max(1, s["gesamt"]))
+			from time import time
+			rest = ""
+			if b.get("start") and s["fertig"] > 50:  # an estimate from the pace so far; pictures already in the store go fast, new ones slowly
+				minuten = int((time() - b["start"]) / s["fertig"] * (s["gesamt"] - s["fertig"]) / 60) + 1
+				rest = "  " + (t("About %d min left.") % minuten if minuten < 90 else t("About %d h left.") % ((minuten + 30) // 60))
+			setzen("text_lauf", t("Running: %d of %d pictures checked, %d already there, %d newly loaded.") % (s["fertig"], s["gesamt"], s.get("da", 0), s["neu"]) + rest + ("\n" + t("%d channels, %d titles") % (b.get("sender", 0), b.get("titel", 0)) if b.get("titel") else ""))
+		elif b.get("start"):
+			self["lauf"].setValue(100 if b.get("ende") else 0)
+			setzen("text_lauf", ("%s %s:  %s" % (t("Last run"), wann(b["start"]), t("%d channels, %d titles") % (b.get("sender", 0), b.get("titel", 0))) if b.get("titel") else "%s %s" % (t("Last run"), wann(b["start"]))) + "\n" + ((t("%d new pictures, done at %s") % (b.get("neu", 0), wann(b["ende"]))) if b.get("ende") else t("Not finished: the box was restarted or switched off. It goes on by itself a few minutes after the start.")))
+		else:
+			self["lauf"].setValue(0)
+			setzen("text_lauf", t("No run noted yet. Yellow starts one now."))
+		# cleaning
+		setzen("titel_raum", t("Cleaning up"))
+		if b.get("aufgeraeumt"):
+			setzen("text_raum", t("Last removed %s:  %d pictures, %s") % (wann(b["aufgeraeumt"]), b.get("entfernt", 0), gb(b.get("frei", 0))) + ("\n" + t("Last checked %s") % wann(b["geprueft"]) if b.get("geprueft", 0) > b["aufgeraeumt"] else ""))
+		elif b.get("geprueft"):
+			setzen("text_raum", t("Last checked %s:  nothing to remove.") % wann(b["geprueft"]))
+		else:
+			setzen("text_raum", t("Not checked yet. It runs after every loading ahead, or with Blue."))
+
+	def werte(self):
+		return {k: f.value for k, _, f in self.felder if not k.startswith("_")}
+
+	def ok(self):
+		"""OK on the row 'Delete all pictures' asks and deletes; on the other rows it does nothing."""
+		try:
+			zeile = self.felder[self["config"].getCurrentIndex()][0]
+			if zeile == "_clear":
+				self.alles_fragen()
+			elif zeile == "_bouquets":
+				self.vorab_bouquets()
+		except Exception as fehler:
+			print("[Lumen] picture store", type(fehler).__name__)
+
+	def sichern(self, schliessen=True):
+		wahl = optionen.lesen()
+		wahl.update(self.werte())
+		try:
+			from Components.Renderer import LumenPoster
+			if wahl["preload"] != "off" and not LumenPoster.vorab_moeglich():
+				wahl["preload"] = "off"
+				self.felder[0][2].value = "off"
+				self["config"].setList(self["config"].getList())
+				self["status"].setText(t(OHNE_LAUFWERK))
+				schliessen = False
+			optionen.schreiben(wahl)
+			LumenPoster.platte["zahl_zeit"] = 0  # the new numbers count at once
+		except Exception as fehler:
+			print("[Lumen] picture store", type(fehler).__name__)
+		if schliessen:
+			self.close(self.werte())
+
+	def zurueck(self):
+		self.close(None)
+
+	def laden(self):
+		self.sichern(False)
+		anzahl = vorab_laden()
+		if anzahl > 0:
+			vorab_melden()
+		self["status"].setText(t(OHNE_LAUFWERK) if anzahl < 0 else (t("Started: pictures for %d programmes.") % anzahl + "\n" + t("It runs in the background, also when you leave this page. A notice appears when it is done.")) if anzahl else t("Nothing to load: no programme data for this bouquet."))
+		self.neu_lesen()
+
+	def raeumen(self):
+		self.sichern(False)
+		self["status"].setText(t("Cleaning up …"))
+		from threading import Thread
+
+		def lauf():
+			try:
+				from Components.Renderer import LumenPoster
+				entfernt, frei = LumenPoster.aufraeumen()
+				self.ergebnis = (t("Removed: %d pictures, %d MB") % (entfernt, frei // 1048576)) if entfernt else t("Nothing to remove: every picture was needed in the time set, and the store is below its limit.")
+			except Exception as fehler:
+				self.ergebnis = type(fehler).__name__
+		self.ergebnis = None
+		Thread(target=lauf, daemon=True).start()
+		from enigma import eTimer
+		self.pruef = eTimer()
+		self.pruef.callback.append(self.geraeumt)
+		self.pruef.start(500, False)
+		self.onClose.append(self.pruef.stop)
+
+	def alles_fragen(self):
+		"""MENU: empty the store, but only after a clear yes. The answer defaults to no."""
+		try:
+			from Components.Renderer import LumenPoster
+			s = LumenPoster.ablage_stand()
+		except Exception as fehler:
+			print("[Lumen] picture store", type(fehler).__name__)
+			return
+		if not s.get("bilder"):
+			self["status"].setText(t("Nothing to remove: every picture was needed in the time set, and the store is below its limit.").split(":")[0] + ".")
+			return
+		groesse = "%d MB" % (s.get("bytes", 0) // 1048576)
+		self.session.openWithCallback(self.alles_loeschen, MessageBox, t("Delete all %d pictures of the store (%s)? They are fetched again when they are needed.") % (s["bilder"], groesse), MessageBox.TYPE_YESNO, default=False)
+
+	def alles_loeschen(self, ja):
+		if not ja:
+			return
+		self["status"].setText(t("Deleting …"))
+		from threading import Thread
+
+		def lauf():
+			try:
+				from Components.Renderer import LumenPoster
+				entfernt, frei = LumenPoster.alles_loeschen()
+				self.ergebnis = t("Removed: %d pictures, %d MB") % (entfernt, frei // 1048576)
+			except Exception as fehler:
+				self.ergebnis = type(fehler).__name__
+		self.ergebnis = None
+		Thread(target=lauf, daemon=True).start()
+		from enigma import eTimer
+		self.pruef = eTimer()
+		self.pruef.callback.append(self.geraeumt)
+		self.pruef.start(500, False)
+		self.onClose.append(self.pruef.stop)
+
+	def geraeumt(self):
+		if self.ergebnis is not None:
+			self.pruef.stop()
+			self["status"].setText(self.ergebnis)
+			self.neu_lesen()
+
+
+def optionen_tag():
+	"""The day loading ahead last ran by the clock, so the page can say whether today's run is still to come."""
+	return vorab_tag.get("tag", "")
+
+
+ERKLAERT = {  # one sentence per row of the settings, shown beside the list
+	"colour": "The accent colour of bars, marks and buttons. The picture shows it on the infobar.",
+	"resolution": "The size the skin is drawn in. 2560x1440 is sharper; 1920x1080 is for boxes that do not start with the large size.",
+	"glass": "How much of the TV picture shows through the panels.",
+	"infobar": "The bar that appears when you zap or press OK.",
+	"progress": "How the infobar shows how far the programme is: as a thin bar, as a tinted area or both.",
+	"secondinfobar": "The second page of the infobar, on pressing OK twice.",
+	"eventview": "The page with the full description of a programme.",
+	"epg": "The programme list of one channel.",
+	"channellist": "The channel list with what is on now.",
+	"folders": "What the right side shows while a folder is marked in the channel list.",
+	"_elements": "Which parts the infobar shows: weather, rating, channel number, decryption line and more. OK opens the list.",
+	"updates": "Lumen looks for a new version once a day and tells you. Nothing is installed without you.",
+	"posters": "Where posters and backdrops are kept, so they are there right after a restart. OK opens the picture store.",
+	"preload": "At this hour Lumen fetches the pictures of the coming programmes, so they are there when you zap.",
+	"preloaddays": "How often that run happens. Less often means it reads further ahead in the EPG at once.",
+}
+GRUPPEN = {"colour": "Appearance", "infobar": "Views", "posters": "Pictures", "updates": "Skin"}  # heading above the row named
+FAKTEN = ["decke", "platz_text", "platz_zahl", "platz", "wahl_marke"] + ["%s_%s" % (a, b) for a in ("kachel", "kopf", "zahl", "unter") for b in "abc"] + ["wahl_%s%d" % (a, i) for a in ("", "n_", "t_") for i in range(5)]
+
+
 class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 	skin = """
 	<screen name="LumenSettings" position="center,center" size="2400,1080" resolution="2560,1440" title="Lumen" flags="wfNoBorder" backgroundColor="#00101117">
@@ -518,36 +1023,48 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 		wahl = optionen.lesen()
 		A = t("Standard")
 		ablagen, self.ablage_text = laufwerke(wahl.get("posters", "auto"))
+		self.ablagen = list(ablagen)
 		self.felder = [
 			("colour", t("Colour"), ConfigSelection(default=wahl["colour"], choices=[("amber", t("Amber")), ("blue", t("Blue")), ("mint", t("Mint")), ("violet", t("Violet")), ("coral", t("Coral")), ("turquoise", t("Turquoise")), ("ice", t("Ice grey")), ("rose", t("Rosé")), ("lime", t("Lime")), ("lucia", "Lucia"), ("jason", "Jason")])),
 			("resolution", t("Resolution"), ConfigSelection(default=wahl.get("resolution", "1440"), choices=([("1440", t("2560x1440, as drawn"))] if optionen.darf_1440() else []) + [("1080", t("1920x1080, scaled down"))])),
 			("glass", t("Glass"), ConfigSelection(default=wahl["glass"], choices=[("light", t("Light")), ("medium", t("Medium")), ("strong", t("Opaque"))])),
-			("infobar", t("Infobar"), ConfigSelection(default=wahl["infobar"], choices=[("A", A), ("B", t("Compact, one bar")), ("C", t("With poster and short text"))] + [("D", t("Standard with backdrop")), ("E", t("Backdrop, clock on the left")), ("F", t("Compact with backdrop")), ("H", t("Corner card"))])),
+			("infobar", t("Infobar"), ConfigSelection(default=wahl["infobar"], choices=[("A", A), ("B", t("Compact, one bar")), ("C", t("With poster and short text"))] + [("D", t("Standard with backdrop")), ("E", t("Backdrop, clock on the left")), ("F", t("Compact with backdrop")), ("H", t("Corner card"))] + versuche(wahl["infobar"]))),
 			("progress", t("Progress in the infobar"), ConfigSelection(default=wahl.get("progress", "bar"), choices=[("bar", t("Thin bar")), ("area", t("Tinted area")), ("both", t("Area and bar"))])),
 			("secondinfobar", t("Second infobar"), ConfigSelection(default=wahl["secondinfobar"], choices=[("A", A), ("B", t("With posters")), ("C", t("With backdrop")), ("D", t("Tall, with backdrop and guide")), ("E", t("Poster page at the right edge"))])),
 			("eventview", t("Programme details"), ConfigSelection(default=wahl["eventview"], choices=[("A", A), ("B", t("Text only")), ("C", t("With backdrop"))])),
 			("epg", t("EPG of one channel"), ConfigSelection(default=wahl["epg"], choices=[("A", A), ("B", t("Wide list without image")), ("C", t("Portrait poster")), ("D", t("With backdrop"))])),
 			("channellist", t("Channel list"), ConfigSelection(default=wahl["channellist"], choices=[("A", A), ("B", t("Without poster")), ("C", t("Only the list")), ("D", t("With live TV"))])),
 			("folders", t("Marked folder"), ConfigSelection(default=wahl["folders"], choices=[("list", t("Only the list")), ("content", t("With its channels"))])),
-			("picons", t("Picons"), ConfigSelection(default=wahl["picons"], choices=[("free", t("Free")), ("tile", t("On a light tile"))])),
-			("badges", t("Picture and sound marks"), ConfigSelection(default=wahl["badges"], choices=[("icons", t("Symbols")), ("pills", t("Text pills"))])),
-			("rating", t("Rating and age at the title"), ConfigYesNo(default=wahl["rating"])),
-			("weather", t("Weather in the infobars"), ConfigYesNo(default=wahl.get("weather", True))),
-			("updates", t("Look for updates by itself"), ConfigYesNo(default=wahl["updates"])),
-			("xtra", t("Use xtraEvent pictures too"), ConfigYesNo(default=wahl.get("xtra", False))),
+			("_elements", t("Elements of the infobar"), ConfigSelection(default="x", choices=[("x", t("OK opens the list"))])),
 			("posters", t("Poster storage"), ConfigSelection(default=wahl.get("posters", "auto"), choices=ablagen)),
 			("preload", t("Load pictures ahead"), ConfigSelection(default=wahl.get("preload", "off"), choices=[("off", t("Off"))] + [(str(h), t("Daily at %s") % ("%02d:00" % h)) for h in range(24)])),
+			("preloaddays", t("Load ahead how often"), ConfigSelection(default=wahl.get("preloaddays", "3"), choices=[("1", t("Every day")), ("3", t("Every %s days") % 3), ("7", t("Once a week"))])),
+			("updates", t("Look for updates by itself"), ConfigYesNo(default=wahl["updates"])),
 		]
-		ConfigListScreen.__init__(self, [getConfigListEntry(name, feld) for _, name, feld in self.felder], session=session)
+		self.elemente = {k: wahl.get(k, optionen.VORGABE[k]) for k in ELEMENTE}  # set in a list of their own, saved with the rest
+		self.ablage = {k: wahl.get(k, optionen.VORGABE[k]) for k in ("keep", "storelimit")}  # set on the page of the picture store
+		standard_zeigen(self.felder)
+		liste = []
+		for art, name, feld in self.felder:
+			if art in GRUPPEN:
+				liste.append((t(GRUPPEN[art]).upper(),))  # a heading: the marker never rests on it
+			liste.append(getConfigListEntry(name, feld))
+		ConfigListScreen.__init__(self, liste, session=session)
+		self["zeile"] = Label("")
+		self["wert"] = Label("")
+		self["keys"] = StaticText("")
+		for name in FAKTEN:
+			self[name] = ProgressBar() if name == "platz" else Label("")
+		self.letzte = 1
 		self["key_red"] = StaticText(t("Close"))
 		self["key_green"] = StaticText(t("Save"))
 		self["key_yellow"] = StaticText(t("Update"))
 		self["key_blue"] = StaticText(t("More"))
 		self["status"] = StaticText("")
-		self["hint"] = StaticText(t("The views take effect after saving. Posters: without a TMDB key Lumen finds series (TVmaze) and the public channels (ARD guide), films only with the key."))
+		self["hint"] = StaticText("")
 		self["actions"] = ActionMap(["SetupActions", "ColorActions"], {
 			"cancel": self.schliessen, "red": self.schliessen, "green": self.speichern,
-			"yellow": self.update, "blue": self.mehr, "save": self.speichern,
+			"yellow": self.update, "blue": self.mehr, "save": self.speichern, "ok": self.ok,
 		}, -2)
 		self["preview"] = Pixmap()
 		self.laeuft = False
@@ -565,27 +1082,155 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 		self.such_takt.start(2000)
 		self.onClose.append(self.such_takt.stop)
 
+	def ok(self):
+		art = self.zeile()[0]
+		if not self.laeuft and art in ("posters", "preload", "preloaddays"):
+			self.session.openWithCallback(self.ablage_fertig, LumenAblage)
+			return
+		if not self.laeuft and art == "_elements":
+			leiste = next(f for k, _, f in self.felder if k == "infobar")
+			self.session.openWithCallback(self.elemente_gewaehlt, LumenElemente, self.elemente, leiste.value, leiste.getText().split("   (")[0])
+
+	def elemente_gewaehlt(self, werte):
+		if werte:
+			self.elemente = werte
+			self["status"].setText(t("The elements take effect after saving."))
+
+	def zeile(self):
+		"""(key, name, field) of the marked row; three empty values on a heading."""
+		jetzt = self["config"].getCurrent()
+		if isinstance(jetzt, tuple) and len(jetzt) >= 2:
+			for eintrag in self.felder:
+				if eintrag[2] is jetzt[1]:
+					return eintrag
+		return "", "", None
+
 	def vorschau(self):
-		"""Picture of the chosen view; the colour is shown on the infobar."""
+		"""The right side for the marked row: its name, the choice as a pill, a picture of the view or the facts, one sentence."""
 		try:
-			art, _, feld = self.felder[self["config"].getCurrentIndex()]
+			if self["wert"].instance is None:  # called before the window is laid out
+				return
+			art, name, feld = self.zeile()
+			nr = self["config"].getCurrentIndex()
+			if feld is None:  # a heading: on to the next row in the direction of travel
+				ende = len(self["config"].getList()) - 1
+				self["config"].setCurrentIndex(ende if nr == 0 and self.letzte == 1 else nr + 1 if nr >= self.letzte or nr == 0 else nr - 1)
+				return
+			self.letzte = nr
 			wert = feld.value
 			if isinstance(wert, bool):
 				wert = "on" if wert else "off"
-			datei = BILDER + "%s_%s.jpg" % (art, wert)
-			if os.path.exists(datei):
-				self["preview"].instance.setPixmap(LoadPixmap(datei))
+			self["zeile"].setText(name)
+			self.pille("" if art == "_elements" else (t("On") if feld.value else t("Off")) if isinstance(feld.value, bool) else feld.getText().split("   (")[0])
+			self["hint"].setText(t(ERKLAERT.get(art, "")))
+			bild = BILDER + ("infobar_%s.jpg" % next(f for k, _, f in self.felder if k == "infobar").value if art == "_elements" else "%s_%s.jpg" % (art, wert))
+			fakten = self.fakten(art, feld)
+			for n in FAKTEN:
+				self[n].hide()
+			if fakten:
+				self["preview"].hide()
+				self["decke"].show()
+				for b, (kopf, zahl, unter) in zip("abc", fakten["kacheln"]):
+					for n, text in (("kachel", ""), ("kopf", kopf.upper()), ("zahl", zahl), ("unter", unter)):
+						self["%s_%s" % (n, b)].setText(text)
+						self["%s_%s" % (n, b)].show()
+				if "platz" in fakten:
+					self["platz_text"].setText(t("Space in the store"))
+					self["platz_zahl"].setText("%d %%" % fakten["platz"])
+					self["platz"].setValue(fakten["platz"])
+					for n in ("platz_text", "platz_zahl", "platz"):
+						self[n].show()
+				from enigma import ePoint
+				if not hasattr(self, "wahl_orte"):
+					self.wahl_orte = {w % i: (self[w % i].instance.position().x(), self[w % i].instance.position().y()) for w in ("wahl_%d", "wahl_n_%d", "wahl_t_%d") for i in range(5)}
+					self.wahl_hub = self.wahl_orte["wahl_0"][1] - self["platz_text"].instance.position().y()
+					self.wahl_oben = self.wahl_orte["wahl_0"][1] - self["kachel_a"].instance.position().y()
+				hub = 0 if "platz" in fakten else self.wahl_hub if fakten["kacheln"] else self.wahl_oben  # no fill level: the lines move up into its place
+				for n, (x, y) in self.wahl_orte.items():
+					self[n].instance.move(ePoint(x, y - hub))
+				for i, (n, text, an) in enumerate(fakten.get("wahl", ())[:5]):
+					self["wahl_n_%d" % i].setText(n)
+					self["wahl_t_%d" % i].setText(text)
+					for w in ("wahl_%d", "wahl_n_%d", "wahl_t_%d"):
+						self[w % i].show()
+					if an:
+						ort, hoch = self["wahl_%d" % i].instance.position(), self["wahl_%d" % i].instance.size().height()
+						marke = self["wahl_marke"].instance
+						marke.move(ePoint(ort.x() + marke.size().width(), ort.y() + (hoch - marke.size().height()) // 2))
+						self["wahl_marke"].show()
+			elif os.path.exists(bild):
+				self["preview"].instance.setPixmap(LoadPixmap(bild))
 				self["preview"].show()
 			else:
 				self["preview"].hide()
-			if art == "posters":  # say where the posters go: kind of drive, path, free space
-				self["status"].setText(self.ablage_text.get(wert, wert))
-				self.bei_ablage = True
-			elif getattr(self, "bei_ablage", False):
-				self.bei_ablage = False
-				self.zeigen()
 		except Exception as fehler:
-			print("[Lumen] preview", type(fehler).__name__)
+			print("[Lumen] preview", type(fehler).__name__, fehler)
+
+	def pille(self, text):
+		"""The chosen value on the accent colour, as wide as its words, at the right edge."""
+		from enigma import ePoint, eSize
+		feld = self["wert"].instance
+		if not hasattr(self, "pillen_ort"):
+			self.pillen_ort = (feld.position().x() + feld.size().width(), feld.position().y(), feld.size().width(), feld.size().height())
+		rechts, oben, breit, hoch = self.pillen_ort
+		feld.resize(eSize(breit, hoch))
+		self["wert"].setText(text)
+		if not (text or "").strip():  # a row without a value of its own shows no empty pill
+			self["wert"].hide()
+			self["zeile"].instance.resize(eSize(max(10, rechts - self["zeile"].instance.position().x()), self["zeile"].instance.size().height()))
+			return
+		self["wert"].show()
+		weite = min(breit, feld.calculateSize().width() + hoch)
+		feld.resize(eSize(weite, hoch))
+		feld.move(ePoint(rechts - weite, oben))
+		name = self["zeile"].instance  # the row's name gets all the room left of the pill
+		name.resize(eSize(max(10, rechts - weite - hoch // 2 - name.position().x()), name.size().height()))
+
+	def fakten(self, art, feld):
+		"""Rows without a picture of their own get figures: None, or tiles (heading, figure, line below), a fill level, the choices."""
+		from time import localtime, strftime
+		if art == "updates":
+			return {"kacheln": [(t("Installed"), optionen.version(), "Lumen"), (t("Search"), t("On") if feld.value else t("Off"), t("daily") if feld.value else "")],
+				"wahl": [(t("Yellow"), t("looks for a new version now"), False)]}
+		if art == "_elements":  # what the chosen infobar shows now, in place of a picture
+			leiste = next(f for k, _, f in self.felder if k == "infobar").value
+			namen = {"number": "Channel number", "ecmbar": "Bar with encryption, picture and network", "artwork": "Pictures of the programme", "weather": "Weather in the infobars", "badges": "Picture and sound marks", "rating": "Rating and age at the title"}
+			werte = {"pill": "Under the logo", "bar": "In the bar above", "off": "Off", "top": "Above the infobar", "bottom": "Below the infobar", "backdrop": "Backdrop", "poster": "Poster instead of the logo", "both": "Backdrop and poster", "icons": "Symbols", "pills": "Text pills", True: "On", False: "Off"}
+			zeilen = [(t(namen[k]), t(werte.get(self.elemente.get(k), str(self.elemente.get(k)))), False) for k in ELEMENTE if k in namen and leiste in (NUMMER_IN.get(self.elemente.get(k), "") if k == "number" else ELEMENT_IN.get(k, ""))]
+			return {"kacheln": [], "wahl": zeilen} if zeilen and not os.path.exists(BILDER + "infobar_%s.jpg" % leiste) else None
+		if art not in ("posters", "preload", "preloaddays"):
+			return None
+		try:
+			from Components.Renderer import LumenPoster
+			s = LumenPoster.ablage_stand()
+		except Exception as fehler:
+			print("[Lumen] facts", type(fehler).__name__)
+			return None
+		komma = lambda text: text.replace(".", "." if t("OFF") == "OFF" else ",")
+		gb = lambda b: komma("%.1f GB" % (b / 1024 ** 3)) if b >= 1024 ** 3 else "%d MB" % (b // 1048576)
+		heute = strftime("%d.%m.")
+		wann = lambda z: (strftime("%H:%M", localtime(z)) if strftime("%d.%m.", localtime(z)) == heute else strftime("%d.%m. %H:%M", localtime(z))) if z else t("never")
+		bilder = (t("Pictures"), str(s["bilder"]) if s["ordner"] else "–", s["ordner"].replace("/lumen-skin/images/", "") if s["ordner"] else t("no drive"))
+		belegt = (t("Used"), gb(s["bytes"]) if s["ordner"] else "–", ("%s %s" % (t("of"), gb(s["grenze"]))) if s["ordner"] and s["grenze"] else "")
+		if art == "posters":
+			namen = dict(self.ablagen)
+			kurz = lambda w: self.ablage_text.get(w, "").split(":  ", 1)[-1] if w == "auto" else self.ablage_text.get(w, "").split("  ·  ", 1)[-1] if "  ·  " in self.ablage_text.get(w, "") else self.ablage_text.get(w, "").split(", ", 1)[-1] if w == "off" else ""
+			werte = [w for w, _ in self.ablagen]
+			ab = max(0, min(werte.index(feld.value) - 2, len(werte) - 5)) if feld.value in werte else 0
+			lang = self.ablage_text.get(feld.value, "").split(":  ", 1)[-1].split("  ·  ")[0]  # what this choice stores on: "Hard disk /media/hdd"
+			laufwerk = (t("Drive"), lang.split(" /")[0], "/" + lang.split(" /", 1)[1]) if " /" in lang else (t("Drive"), "Flash" if feld.value == "internal" else "RAM", kurz(feld.value).split("  ·  ")[0])
+			return {"kacheln": [laufwerk, belegt, bilder],
+				"platz": min(100, s["bytes"] * 100 // s["grenze"]) if s["grenze"] else 0,
+				"wahl": [(namen[w], kurz(w), w == feld.value) for w in werte[ab:ab + 5]]}
+		b = s["bericht"]
+		stunde = next(f for k, _, f in self.felder if k == "preload").value
+		naechster = (t("Next run"), t("Off"), "") if stunde == "off" else (t("Next run"), "%02d:00" % int(stunde), t("today") if localtime().tm_hour < int(stunde) and optionen_tag() != strftime("%Y-%m-%d") else t("tomorrow"))
+		letzter = (t("Last run"), wann(b.get("ende") or b.get("start")), ("%d %s" % (b.get("neu", 0), t("newly loaded"))) if b.get("start") else "")
+		zeilen = [(t("Used"), " ".join(belegt[1:]), False)] if s["ordner"] else []
+		if b.get("start"):
+			zeilen.insert(0, (t("Last run"), ("%s  ·  %s" % (wann(b["start"]), t("%d channels, %d titles") % (b.get("sender", 0), b.get("titel", 0)))) if b.get("titel") else wann(b["start"]), False))
+		zeilen.append((t("Picture store"), t("OK opens it: clean up, size, start a run"), False))
+		return {"kacheln": [naechster, letzter, bilder], "wahl": zeilen}
 
 	def such_stand(self):
 		try:
@@ -598,8 +1243,10 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			print("[Lumen] search line", type(fehler).__name__)
 
 	def zeigen(self, text=""):
-		quellen = "   ·   Metadata provided by TheTVDB (thetvdb.com)" if schluessel_gesetzt(SCHLUESSEL_TVDB) else ""  # their terms ask for this line
-		self["status"].setText(text or self.nachsuche_text() or t("TMDB key") + ": " + (t("set") if schluessel_gesetzt() else t("not set, series via TVmaze only")) + quellen)
+		quellen = "\nMetadata provided by TheTVDB (thetvdb.com)" if schluessel_gesetzt(SCHLUESSEL_TVDB) else ""  # their terms ask for this line
+		stand = "   ·   ".join("%s: %s" % (name, t("set") if schluessel_gesetzt(ziel) else t("not set")) for name, ziel in (("TMDB", SCHLUESSEL), ("TheTVDB", SCHLUESSEL_TVDB), ("fanart.tv", SCHLUESSEL_FANART)))
+		self["keys"].setText(stand + quellen)
+		self["status"].setText(text or self.nachsuche_text() or "")
 
 	def nachsuche_text(self):
 		"""How far the search for missing posters is, or its result for ten minutes after the end."""
@@ -631,7 +1278,9 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 	def speichern(self):
 		if self.laeuft:
 			return
-		wahl = {k: f.value for k, _, f in self.felder}
+		wahl = {k: f.value for k, _, f in self.felder if not k.startswith("_")}
+		wahl.update(self.elemente)
+		wahl.update(self.ablage)
 		if wahl == optionen.lesen() and os.path.exists(optionen.DATEI):
 			self.close()
 			return
@@ -649,13 +1298,6 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 		senderliste_ansicht(wahl["channellist"], alt.get("channellist"))
 		if wahl["secondinfobar"] != alt.get("secondinfobar"):
 			zweite_infobar_zeigen()
-		if wahl.get("xtra") != alt.get("xtra"):
-			try:
-				from Components.Renderer import LumenPoster
-				LumenPoster.xtra["gefragt"] = 0
-				LumenPoster.vergessen()  # images already drawn from the other source go
-			except Exception as fehler:
-				print("[Lumen] xtra", type(fehler).__name__)
 		if os.path.exists(LUMEN + "skin_base.lumen.xml") and all(wahl[k] == alt.get(k) for k in wahl if k not in optionen.OHNE_BAU):
 			self.close()  # only the update search or the poster store changed: nothing to build
 			return
@@ -743,10 +1385,19 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 		self.zeigen("...")
 		im_hintergrund(neueste, self.verglichen)
 
+	def ablage_fertig(self, werte=None):
+		"""The page of the picture store saves by itself; here its values are taken over so that saving these settings keeps them."""
+		wahl = optionen.lesen()
+		self.ablage = {k: wahl[k] for k in ("keep", "storelimit")}
+		for k, _, feld in self.felder:
+			if k in ("preload", "preloaddays"):
+				feld.value = wahl.get(k, optionen.VORGABE[k])
+		self["config"].invalidateCurrent()
+
 	def mehr(self):
 		if self.laeuft:
 			return
-		punkte = [(t("Tonight at 20:15"), "abend"), (t("Setup assistant"), "assistent"), (t("Load pictures ahead now"), "vorab"), (t("Bouquets for loading ahead"), "vorab_wahl"), (t("Weather place") + ((":  " + ort_gesetzt()) if ort_gesetzt() else ""), "wetter"), (t("TMDB key"), "tmdb"), (t("TheTVDB key") + ((":  " + t("set")) if schluessel_gesetzt(SCHLUESSEL_TVDB) else ""), "tvdb"), (t("Search again for posters not found"), "poster"), (t("Back up the settings now"), "sichern")]
+		punkte = [(t("Tonight at 20:15"), "abend"), (t("Setup assistant"), "assistent"), (t("Picture store"), "ablage"), (t("Load pictures ahead now"), "vorab"), (t("Bouquets for loading ahead"), "vorab_wahl"), (t("Weather place") + ((":  " + ort_gesetzt()) if ort_gesetzt() else ""), "wetter"), (t("TMDB key"), "tmdb"), (t("TheTVDB key") + ((":  " + t("set")) if schluessel_gesetzt(SCHLUESSEL_TVDB) else ""), "tvdb"), (t("Search again for posters not found"), "poster"), (t("Back up the settings now"), "sichern")]
 		if optionen.laufwerk() and os.path.isfile(optionen.laufwerk() + "lumen.json"):
 			punkte.append((t("Load the backed-up settings"), "laden"))
 		if schluessel_gesetzt():
@@ -775,8 +1426,12 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			self.close()
 		elif punkt[1] == "vorab_wahl":
 			self.vorab_bouquets()
+		elif punkt[1] == "ablage":
+			self.session.openWithCallback(self.ablage_fertig, LumenAblage)
 		elif punkt[1] == "vorab":
 			anzahl = vorab_laden()
+			if anzahl > 0:
+				vorab_melden()
 			if anzahl < 0:
 				self.session.open(MessageBox, t(OHNE_LAUFWERK), MessageBox.TYPE_INFO, timeout=12)
 			else:
@@ -810,7 +1465,9 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			optionen.zurueckholen(immer=True)
 			wahl = optionen.lesen()
 			for k, _, f in self.felder:
-				f.value = wahl[k]
+				if not k.startswith("_"):
+					f.value = wahl[k]
+			self.elemente = {k: wahl.get(k, optionen.VORGABE[k]) for k in ELEMENTE}
 			self["config"].list = self["config"].list  # show the loaded values; green applies them
 			self.zeigen()
 			self.vorschau()
@@ -969,6 +1626,19 @@ VORAB_SENDER = 6000  # at most this many channels, a guard against endless lists
 vorab_tag = {"tag": ""}
 
 
+def bouquet_text():
+	"""What loading ahead covers, in a few words for the row of the picture store."""
+	wahl = vorab_wahl()
+	if not wahl:
+		return t("The current one")
+	if "*" in wahl:
+		return t("All")
+	return t("%d chosen") % len(wahl)
+
+
+LumenAblage.vorab_bouquets = LumenSettings.vorab_bouquets  # the same chooser as under "More" in the settings
+LumenAblage.vorab_bouquet_gewaehlt = LumenSettings.vorab_bouquet_gewaehlt
+
 VORAB_WAHL = "/etc/enigma2/lumen_ahead.json"  # [] = the bouquet on screen, ["*"] = all, otherwise the file names of the chosen bouquets
 
 
@@ -1039,11 +1709,13 @@ def vorab_laden():
 			if "*" in wahl or datei in wahl:
 				dazu(bouquet)
 		epg, jetzt, sendungen = eEPGCache.getInstance(), int(time()), []
+		tage = int(optionen.lesen().get("preloaddays", "3"))
+		stunden = VORAB_STUNDEN if tage == 1 else tage * 24  # a run every few days has to reach as far as the next one
 		for s in sender:
-			for eintrag in epg.lookupEvent(["TBSE", (s.toString(), 0, jetzt, VORAB_STUNDEN * 60)]) or []:
+			for eintrag in epg.lookupEvent(["TBSE", (s.toString(), 0, jetzt, stunden * 60)]) or []:
 				titel, beginn, kurz, lang = eintrag
 				sendungen.append((titel, "%s %s" % (kurz or "", (lang or "")[:300]), beginn or 0))
-		anzahl = LumenPoster.vorab_planen(sendungen)
+		anzahl = LumenPoster.vorab_planen(sendungen, len(sender))
 		print("[Lumen] loading ahead: %d channels, %d titles" % (len(sender), anzahl))
 		return anzahl
 	except Exception as fehler:
@@ -1051,14 +1723,66 @@ def vorab_laden():
 		return 0
 
 
+melder = {"takt": None}
+
+
+def vorab_fertig():
+	try:
+		from Components.Renderer import LumenPoster
+		if LumenPoster.stand["vorab"]:
+			return
+		melder["takt"].stop()
+		Notifications.AddPopup(t("Loading ahead is done: %d new pictures.") % LumenPoster.stand.get("vorab_neu", 0), MessageBox.TYPE_INFO, 8, "LumenVorab")
+	except Exception as fehler:
+		print("[Lumen] loading ahead", type(fehler).__name__)
+		melder["takt"].stop()
+
+
+def vorab_melden():
+	"""After a run started by hand: a small notice when it is done, wherever the user is by then. The nightly run stays silent."""
+	from enigma import eTimer
+	if melder["takt"] is None:
+		melder["takt"] = eTimer()
+		melder["takt"].callback.append(vorab_fertig)
+	melder["takt"].start(10000, False)
+
+
+def vorab_fortsetzen():
+	"""Once after every start: a run that the restart or switching off cut short goes on. The pictures it already made are in the
+	store and the titles it already searched are noted, so going through the list again only costs the rest."""
+	if vorab_tag.get("geprueft"):
+		return
+	vorab_tag["geprueft"] = True
+	try:
+		from time import time
+		from Components.Renderer import LumenPoster
+		b = LumenPoster.bericht_lesen()
+		if not b.get("start") or b.get("ende") or time() - b["start"] > 2 * 86400 or LumenPoster.stand["vorab"]:
+			return
+		schon = int(b.get("neu", 0))
+		if vorab_laden() > 0:
+			LumenPoster.stand["vorab_neu"] = schon
+			LumenPoster.berichten(start=b["start"], neu=schon, fortgesetzt=int(time()))
+			print("[Lumen] loading ahead: unfinished run goes on")
+	except Exception as fehler:
+		print("[Lumen] loading ahead", type(fehler).__name__)
+
+
 def vorab_uhr():
 	"""Every few minutes: is it the hour set for loading ahead, and has it not run today?"""
+	vorab_fortsetzen()
 	try:
-		from time import localtime, strftime
-		stunde = optionen.lesen().get("preload", "off")
+		from time import localtime, strftime, time
+		wahl = optionen.lesen()
+		stunde = wahl.get("preload", "off")
 		heute = strftime("%Y-%m-%d")
 		if stunde != "off" and int(stunde) == localtime().tm_hour and vorab_tag["tag"] != heute:
 			vorab_tag["tag"] = heute
+			from Components.Renderer import LumenPoster
+			# every 3 days or once a week: the day of the last run lies beside the pictures, so it outlasts a restart
+			if int(time()) - LumenPoster.bericht_lesen().get("geplant", 0) < int(wahl.get("preloaddays", "3")) * 86400 - 7200:
+				return
+			LumenPoster.berichten(geplant=int(time()))
 			vorab_laden()
 	except Exception as fehler:
 		print("[Lumen] loading ahead", type(fehler).__name__)
@@ -1127,8 +1851,26 @@ def heute_abend(session, **kwargs):
 	session.open(LumenTonight)
 
 
+def poster_suchen(session, service=None, **kwargs):
+	"""Channel list, MENU: search the pictures of the programme that runs on the marked channel again."""
+	try:
+		from enigma import eServiceCenter
+		from Components.Renderer import LumenPoster
+		info = service and eServiceCenter.getInstance().info(service)
+		ereignis = info and info.getEvent(service)
+		titel = ((ereignis and ereignis.getEventName()) or "").strip()
+		if not titel:
+			Notifications.AddPopup(t("This channel has no programme data, so there is nothing to search for."), MessageBox.TYPE_INFO, 6, "LumenPoster")
+			return
+		LumenPoster.titel_neu_suchen(titel)
+		Notifications.AddPopup(t("Searching pictures again for: %s") % titel, MessageBox.TYPE_INFO, 5, "LumenPoster")
+	except Exception as fehler:
+		print("[Lumen] poster search", type(fehler).__name__)
+
+
 def Plugins(**kwargs):
 	return [
+		PluginDescriptor(name=t("Lumen: search poster again"), description="Lumen", where=PluginDescriptor.WHERE_CHANNEL_CONTEXT_MENU, fnc=poster_suchen),
 		PluginDescriptor(name="Lumen", description=t("Lumen settings"), where=PluginDescriptor.WHERE_PLUGINMENU, icon="plugin.png", fnc=main),
 		PluginDescriptor(name=t("Tonight at 20:15"), description="Lumen", where=[PluginDescriptor.WHERE_PLUGINMENU, PluginDescriptor.WHERE_EVENTINFO], icon="plugin.png", fnc=heute_abend),
 		PluginDescriptor(where=PluginDescriptor.WHERE_SESSIONSTART, fnc=autostart),

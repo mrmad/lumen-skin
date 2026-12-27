@@ -10,7 +10,7 @@ In vielen Skins ist die Senderliste eine Tabelle mit schlechter Laune. Bei Lumen
 
 - Gebaut für **OpenATV 8.1** in **2560x1440**. Seit 2.0 läuft Lumen auch in **1920x1080** und damit auf OpenATV 8.0 und auf Receivern, die keine Skins in 2560x1440 anbieten. Der Installer nimmt, was die Box darstellen kann. Entwickelt auf einer Vu+ Uno 4K SE und seit 1.5 zusätzlich auf einer Dreambox One getestet. Rückmeldungen von anderen Boxen stehen unter [Bestätigte Receiver](#bestätigte-receiver).
 - Auf anderen Images nicht getestet. MetrixHD, auf dem dieser Skin aufbaut, darf nur mit OpenATV benutzt werden.
-- 1920x1080 ist neu in 2.0 und bisher auf einer Box getestet, einer Vu+ Uno 4K SE mit OpenATV 8.0. 1280x720 wird nicht unterstützt.
+- 1920x1080 ist auf einer Vu+ Uno 4K SE mit OpenATV 8.0 getestet; ein Nutzer meldet, dass es auf einer Zgemma H9 Twin SE läuft. 1280x720 wird nicht unterstützt.
 - OpenATV 8.1 war zum Zeitpunkt der Entwicklung noch Beta. Sichere vorher deine Einstellungen.
 
 ## Bestätigte Receiver
@@ -19,13 +19,14 @@ Receiver, auf denen Lumen nachweislich läuft. Alles andere ist ungetestet, nich
 
 | Receiver | Image | Lumen | Bestätigt durch |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (Beta) | 2.0 | meine eigene Box, täglich in Benutzung |
+| Vu+ Uno 4K SE | OpenATV 8.1 (Beta) | 2.2 | meine eigene Box, täglich in Benutzung |
 | Vu+ Uno 4K SE | OpenATV 8.0 | 2.0, 1920x1080 | meine eigene Box, zweites Image |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | Rückmeldung im Forum-Thread |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | Rückmeldung im Forum-Thread |
 | Dreambox One | OpenATV 8.1.0 Beta, Build vom 18. Dezember 2026 | 1.2 | Rückmeldung im Forum-Thread |
 | Dreambox Two | OpenATV 8.1 | 1.3 | Rückmeldung im Forum-Thread |
 | GigaBlue UHD Quad 4K Pro | OpenATV 8.1 | 1.4 | Rückmeldung im Forum-Thread |
+| Zgemma H9 Twin SE | OpenATV 8.1 | 1920x1080 | Rückmeldung im Forum-Thread |
 
 Läuft es bei dir auf einer anderen Box? Schreib Receiver, Image-Build und Lumen-Version in den [Forum-Thread](https://www.linuxsat-support.com/thread/164515-lumen-skin-for-openatv-wqhd-fhd/), dann trage ich sie ein.
 
@@ -40,12 +41,26 @@ Läuft es bei dir auf einer anderen Box? Schreib Receiver, Image-Build und Lumen
 - Eigene Symbole und Farbtasten, ein Bootlogo und dasselbe Bild beim Neustarten und Abschalten.
 - Ansichten mit Hintergrundbild: das Bild der Sendung hinter der zweiten Infoleiste, der Sendungsinfo und dem EPG eines Senders.
 - Bilder auch für Magazine, Nachrichten und Shows, die Filmdatenbanken nicht kennen, direkt von den Sendern deines Landes.
-- Auf Wunsch lädt Lumen die Bilder der nächsten zwölf Stunden vorab, dann sind sie beim Blättern schon da.
+- Auf Wunsch lädt Lumen die Bilder der kommenden Sendungen vorab, dann sind sie beim Blättern schon da.
 - Ein kleines Einstellungsmenü: elf Farben, Glasstärke, die Auflösung und ein paar Ansichten. Mit Absicht wenige Optionen. Tausend davon machen einen Skin nicht besser, nur voller.
+
+## Neu in 2.2
+
+- **Einstellungen** in Gruppen. Jede Zeile hat eine Vorschau und einen Satz, der sie erklärt, und der Standard ist markiert.
+- **Einrichtungsassistent** mit sieben Schritten statt dreizehn: einen fertigen Stil nehmen oder jede Ansicht selbst einstellen. Ein Schild sagt, ob eine Ansicht ein Poster, ein Hintergrundbild oder kein Bild der Sendung zeigt.
+- **Aufnahmen** mit breitem Hintergrundbild, Poster, Dauer, Größe und Beschreibung, in der Liste von OpenATV und im Enhanced Movie Center.
+- **Bildablage** auf eigener Seite: wie viele Bilder, wie viel Platz, der letzte Lauf, und alle Bilder löschen.
+- **Vorausladen** jeden Tag, alle 3 Tage oder einmal die Woche, für die Bouquets deiner Wahl. Ein unterbrochener Lauf geht nach einem Neustart weiter.
+- **Postersuche** zuerst in der Sprache des Senders. Fehlt ein Bild, in der Senderliste MENU drücken und „Lumen: Poster neu suchen“ wählen.
+- **Elemente der Infoleiste** in einer Liste: Wetter, Marken, Bewertung, Sendernummer und die Leiste mit Entschlüsselung, Bild und Netz.
+- **Weniger Speicher:** Gezeigte Bilder bleiben nicht mehr in enigma2 liegen. Die Bildsuche pausiert, während du umschaltest.
+- **HiSilicon-Receiver** wie die Zgemma H9 bekommen von selbst 1920x1080, weil 2560x1440 dort unter OpenATV 8.1.0 nicht startet.
+
+Die ganze Liste steht im [Changelog](../CHANGELOG.md) (Englisch).
 
 ## Ansichten
 
-Alle Aufnahmen kommen direkt von meiner Vu+ Uno 4K SE. Nur die VPN-Daten sind geschwärzt.
+Die Aufnahmen kommen direkt von meiner Vu+ Uno 4K SE, nur die VPN-Daten sind geschwärzt. Die Bilder der Einstellungen, des Assistenten und der Aufnahmeliste stammen von einem Testsystem.
 
 ### Infobar
 
@@ -143,7 +158,7 @@ Die Erweiterungen liegen als Kacheln mit ihrem Logo nebeneinander. Wer kein eige
 | | |
 |---|---|
 | ![Erweiterungen](images/extensions.jpg)<br>Erweiterungen | ![ARD Mediathek](images/ard-mediathek.jpg)<br>ARD Mediathek |
-| ![Enhanced Movie Center](images/emc.jpg)<br>Enhanced Movie Center | ![Lumen-Einstellungen](images/lumen-settings.jpg)<br>Lumen-Einstellungen |
+| ![Aufnahmen](images/recordings.jpg)<br>Aufnahmen | ![Lumen-Einstellungen](images/lumen-settings.jpg)<br>Lumen-Einstellungen |
 
 ### Starten, Neustarten, Abschalten
 
@@ -166,7 +181,7 @@ Das Skript prüft Image und Auflösung und installiert fehlende Pakete aus dem O
 Auf der [Release-Seite](https://github.com/mrmad/lumen-skin/releases) liegt auch eine IPK-Datei. Nach `/tmp` auf den Receiver kopieren und ausführen:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.0_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.2_all.ipk
 ```
 
 Das IPK baut den Skin, startet aber nichts neu und schaltet den Skin nicht um. Wähle Lumen danach in der Skin-Auswahl und stelle „Senderliste / Bildschirm“ auf „List and event details“ und „Senderliste / Liste“ auf „Picture list with remaining time“. Zum Entfernen erst einen anderen Skin wählen, dann `opkg remove enigma2-plugin-skins-lumen` ausführen.
@@ -187,15 +202,14 @@ Unter **Erweiterungen › Lumen** lässt sich einstellen:
 | EPG eines Senders | Standard · Breite Liste ohne Bild · Hochformat-Poster · Mit Hintergrundbild |
 | Senderliste | Standard · Ohne Poster · Nur die Liste · Mit Live-Bild |
 | Markierter Ordner | Nur die Liste · Mit seinen Sendern (Name, Anzahl und was auf den ersten zehn läuft) |
-| Picons | Frei · Auf heller Kachel (für dunkle Logos) |
-| Bild- und Tonsymbole | Symbole · Plaketten mit Text |
+| Elemente der Infoleiste | Sendernummer (unter dem Logo, in der Leiste, aus) · Leiste mit Entschlüsselung, Bild und Netz (darüber, darunter, aus) · Wetter · Bild- und Tonmarken (Symbole oder Plaketten mit Text) · Bewertung und FSK am Titel. Angeboten wird nur, was die gewählte Infoleiste hat |
 | Poster-Ablage | Automatisch (Stick, Karte oder SSD, nie eine drehende Festplatte) · Interner Speicher · Nur Arbeitsspeicher · ein Laufwerk deiner Wahl |
-| Bewertung und FSK am Titel | Ja / Nein (Bewertung aus der Postersuche, FSK vom Sender) |
 | Selbst nach Updates suchen | Ja / Nein |
-| Auch Bilder von xtraEvent nutzen | Ja / Nein |
 | Bilder vorab laden | Aus · täglich zu einer Stunde deiner Wahl (nur mit Festplatte, SSD oder USB-Stick als Poster-Ablage) |
+| Wie oft vorausladen | Jeden Tag · Alle 3 Tage · Einmal die Woche |
+| Bildablage (OK auf der Zeile „Poster-Ablage“) | Bouquets zum Vorausladen · Unbenutzte Bilder löschen nach 1 bis 60 Tagen · Größte Ablage 2, 5, 10 oder 20 GB · Alle Bilder löschen |
 
-Jede Auswahl zeigt als Vorschau ein echtes Bildschirmfoto von der Box. Grün speichert. Danach baut die Box den Skin neu, das dauert etwa eine Minute, und die Oberfläche startet neu. Jeder Bau beginnt bei den Dateien, mit denen der Skin kam, Standard und Amber sind also jederzeit wieder da. Die Auswahl steht in `/etc/enigma2/lumen.json` und übersteht Updates. Zum Umfärben der Bilder braucht es `python3-pillow`, ohne wechseln nur Texte und Linien die Farbe.
+Jede Ansicht zeigt neben der Liste eine Vorschau, und jede Zeile einen Satz, der sie erklärt. Grün speichert. Danach baut die Box den Skin neu, das dauert etwa eine Minute, und die Oberfläche startet neu. Jeder Bau beginnt bei den Dateien, mit denen der Skin kam, Standard und Amber sind also jederzeit wieder da. Die Auswahl steht in `/etc/enigma2/lumen.json` und übersteht Updates. Zum Umfärben der Bilder braucht es `python3-pillow`, ohne wechseln nur Texte und Linien die Farbe.
 
 Gelb sucht nach einer neuen Version. Blau öffnet **Mehr**: Heute Abend um 20:15, den Einrichtungsassistenten, Bilder jetzt vorab laden, den Wetter-Ort, die Schlüssel für TMDB, TheTVDB und fanart.tv, die neue Suche nach nicht gefundenen Postern sowie Sichern und Laden deiner Einstellungen.
 
@@ -205,7 +219,7 @@ Unter Blau steht auch **Heute Abend um 20:15**: die Sendungen der ersten TV-Favo
 
 Bei einer Sendung, die noch nicht läuft, bietet OK drei Dinge an: jetzt umschalten, zum Beginn erinnern oder aufnehmen. Die drei bestbewerteten Sendungen des Abends tragen eine Marke, Blau stellt die Bestbewerteten nach vorn.
 
-**Einrichtungsassistent.** Nach einer Erstinstallation mit dem Installationsbefehl öffnet sich einmal ein kurzer Assistent: Farbe, Infoleiste und Senderliste, jeweils mit echtem Screenshot, danach wird einmal gebaut. Später steht er unter Blau in den Einstellungen. Er fragt auch nach dem Wetter-Ort und, wenn du magst, nach einem TMDB-Schlüssel. Beides ist freiwillig. Seit 1.5 fragt er auch nach dem Fortschritt in der Infoleiste, der zweiten Infoleiste, der Sendungsinfo und dem EPG. Nach einer Erstinstallation sind die neuen Ansichten mit Hintergrundbild schon vorausgewählt.
+**Einrichtungsassistent.** Nach einer Erstinstallation mit dem Installationsbefehl öffnet er sich einmal: Auflösung, Stil, Farbe, Wetter-Ort, die Schlüssel für Poster, danach wird einmal gebaut. Ein Stil stellt alle Ansichten zusammen ein (Klassisch, Kino, Großes Bild, Poster); „Selbst einstellen“ geht jede Ansicht einzeln durch. Ein Schild über der Vorschau sagt, ob die Ansicht ein Poster, ein Hintergrundbild oder kein Bild der Sendung zeigt. Wetter-Ort und Schlüssel sind freiwillig. Später steht der Assistent unter Blau in den Einstellungen.
 
 ![Einrichtungsassistent](images/assistant.jpg)
 
@@ -242,12 +256,11 @@ Ein zusätzliches Plugin braucht es nicht, die Suche steckt im Skin. Woher die B
 
 | Quelle | Braucht | Liefert |
 |---|---|---|
-| xtraEvent | das Plugin xtraEvent, falls installiert | was es schon gespeichert hat; Lumen schaut dort zuerst, ohne Suche |
 | TVmaze | nichts | Serien |
 | ARD-Programm | nichts | Öffentlich-Rechtliche (Liste unten) |
 | TMDB | kostenlosen Schlüssel von themoviedb.org | Filme und Serien, mehr Treffer |
 
-Ohne Schlüssel gibt es Bilder für Serien und die Öffentlich-Rechtlichen, für Filme und den Rest erscheint eine Titelkarte in der Farbe des Genres. Den Schlüssel unter Erweiterungen › Lumen › Gelb eintragen oder ihn bzw. das Lese-Token in eine Datei schreiben:
+Ohne Schlüssel gibt es Bilder für Serien und die Öffentlich-Rechtlichen, für Filme und den Rest erscheint eine Titelkarte in der Farbe des Genres. Den Schlüssel im Einrichtungsassistenten oder unter Erweiterungen › Lumen › Blau eintragen oder ihn bzw. das Lese-Token in eine Datei schreiben:
 
 ```sh
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
@@ -257,7 +270,7 @@ Neu in 2.1: Ein eigener Schlüssel von fanart.tv, einzutragen unter Erweiterunge
 
 Seit 1.5 kommen zwei Quellen dazu. Die Sender selbst und die Programmlisten der Länder liefern Bilder für Magazine, Nachrichten und Shows, ohne Schlüssel: fernsehserien.de (Deutschland, Österreich, Schweiz), SRF, RTS und RSI, RaiPlay und Mediaset Infinity, BBC, RTVE. Ein eigener Schlüssel von thetvdb.com ist freiwillig und wird unter Erweiterungen › Lumen › Mehr eingetragen oder genauso in `/etc/enigma2/lumen_tvdb.txt` abgelegt. Es zählt nur der exakte Titel, und ein Bild mit dem Logo einer Sendung wird nie beschnitten.
 
-Übertragen werden nur Sendungstitel, nie der Sender. Bleibst du in der Senderliste etwa eine Sekunde auf einem Sender, werden auch die Bilder für bis zu sieben Sender drumherum geladen. Deren aktuelle Sendungstitel werden dann ebenfalls übertragen. Hängt eine Festplatte oder ein USB-Stick mit mindestens 1 GB freiem Platz am Receiver, werden gefundene Bilder dort im Ordner `lumen-skin` gespeichert (höchstens 500 MB, 60 Tage lang) und überstehen einen Neustart. Im selben Ordner liegen die Suchergebnisse, Treffer 30 Tage und erfolglose Suchen 3 Tage lang. Ohne Laufwerk bleiben sie nur im Arbeitsspeicher. Solange gesucht wird, siehst du einen Platzhalter. Für Das Erste, die Dritten, arte, 3sat, KiKA, phoenix, ZDFneo und ZDFinfo kommen die Bilder aus dem Programm der ARD, das einmal je Tag geladen wird. Nötig ist `python3-pillow`.
+Übertragen werden nur Sendungstitel, nie der Sender. Bleibst du in der Senderliste etwa eine Sekunde auf einem Sender, werden auch die Bilder für bis zu sieben Sender drumherum geladen. Deren aktuelle Sendungstitel werden dann ebenfalls übertragen. Hängt eine Festplatte oder ein USB-Stick mit mindestens 1 GB freiem Platz am Receiver, werden gefundene Bilder dort im Ordner `lumen-skin` gespeichert (höchstens 10 GB und nie mehr als das halbe Laufwerk; Bilder, die niemand brauchte, verschwinden nach 1 Tag, mit Vorausladen nach dessen Abstand plus einem Tag; beides ist einstellbar) und überstehen einen Neustart. Im selben Ordner liegen die Suchergebnisse, Treffer 30 Tage und erfolglose Suchen 3 Tage lang. Ohne Laufwerk bleiben sie nur im Arbeitsspeicher. Solange gesucht wird, siehst du einen Platzhalter. Für Das Erste, die Dritten, arte, 3sat, KiKA, phoenix, ZDFneo und ZDFinfo kommen die Bilder aus dem Programm der ARD, das einmal je Tag geladen wird. Nötig ist `python3-pillow`.
 
 ## Wetter, VPN und Empfang
 

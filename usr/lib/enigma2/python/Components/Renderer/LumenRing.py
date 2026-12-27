@@ -35,13 +35,15 @@ class LumenRing(Renderer):
 
 	def __init__(self):
 		Renderer.__init__(self)
-		self.seite, self.breite, self.prozent = 0, 14, -1
+		self.seite, self.breite, self.prozent, self.nur_tuner = 0, 14, -1, False
 
 	def applySkin(self, desktop, parent):
 		rest = []
 		for name, wert in self.skinAttributes:
 			if name == "width":
 				self.breite = int(wert)
+			elif name == "tunerOnly":  # signal rings: a stream has no tuner, the ring goes
+				self.nur_tuner = wert == "1"
 			else:
 				if name == "size":
 					self.seite = min(int(z) for z in wert.split(","))
@@ -55,6 +57,12 @@ class LumenRing(Renderer):
 		if not self.instance or not self.seite:
 			return
 		try:
+			if self.nur_tuner:
+				from Components.Converter.LumenTuned import stream_laeuft
+				if stream_laeuft():
+					self.prozent = -1
+					self.instance.hide()
+					return
 			wert, bereich = (0, 100) if what[0] == self.CHANGED_CLEAR else (self.source.value or 0, self.source.range or 100)
 			prozent = max(0, min(100, int(wert * 100 // bereich)))
 			if prozent != self.prozent:

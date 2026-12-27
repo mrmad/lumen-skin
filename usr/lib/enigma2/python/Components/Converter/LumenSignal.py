@@ -16,9 +16,12 @@ class LumenSignal(Converter):
 		try:
 			ref = NavigationInstance.instance.getCurrentlyPlayingServiceReference()
 			if ref and ist_stream(ref.toString()):
-				return self.ersatz
+				return "" if self.ersatz in ("Digits", "Empty") else self.ersatz
 		except Exception as fehler:
 			print("[LumenSignal]", fehler)
-		return self.source.text
+		wert = self.source.text
+		if self.ersatz == "Digits":  # "99 %" inside a ring: the number alone
+			return "".join(z for z in (wert or "") if z.isdigit())
+		return wert
 
 	text = property(getText)

@@ -27,16 +27,17 @@ FARBEN = {
 	"jason": ("ff6ec7", "b0307c", "2c7f96", "7fd0e0", "6a2a7a", "4fd6e8"),  # neon pink into turquoise
 }
 VORGABE = {"colour": "amber", "infobar": "A", "secondinfobar": "A", "eventview": "A", "epg": "A", "channellist": "A", "folders": "list",
-	"glass": "medium", "picons": "free", "badges": "icons", "progress": "bar", "rating": True, "weather": True, "updates": True, "xtra": False, "posters": "auto", "preload": "off", "resolution": "1440"}
-WAHL = {"colour": tuple(FARBEN), "infobar": ("A", "B", "C", "D", "E", "F", "H"), "secondinfobar": ("A", "B", "C", "D", "E"), "eventview": ("A", "B", "C"), "epg": ("A", "B", "C", "D"),
-	"channellist": ("A", "B", "C", "D"), "folders": ("content", "list"), "glass": ("light", "medium", "strong"), "picons": ("free", "tile"), "badges": ("icons", "pills"), "progress": ("bar", "area", "both"),
-	"preload": ("off",) + tuple(str(h) for h in range(24)), "resolution": ("1440", "1080")}
-SCHALTER = ("rating", "updates", "xtra", "weather")
-# "xtra": also use the pictures xtraEvent has collected. Off by default: its picture search returns anything for sport and shows
+	"glass": "medium", "badges": "icons", "progress": "bar", "rating": True, "weather": True, "number": "pill", "ecmbar": "top", "artwork": "backdrop", "updates": True, "posters": "auto", "preload": "off", "preloaddays": "3", "keep": "1", "storelimit": "10", "resolution": "1440"}
+WAHL = {"colour": tuple(FARBEN), "infobar": ("A", "B", "C", "D", "E", "F", "H", "I", "J"), "secondinfobar": ("A", "B", "C", "D", "E"), "eventview": ("A", "B", "C"), "epg": ("A", "B", "C", "D"),
+	"channellist": ("A", "B", "C", "D"), "folders": ("content", "list"), "glass": ("light", "medium", "strong"), "badges": ("icons", "pills"), "progress": ("bar", "area", "both"), "ecmbar": ("top", "bottom", "off"), "number": ("pill", "bar", "off"), "artwork": ("backdrop", "poster", "both", "off"),
+	"preload": ("off",) + tuple(str(h) for h in range(24)), "preloaddays": ("1", "3", "7"), "keep": ("1", "3", "7", "14", "30", "60"), "storelimit": ("2", "5", "10", "20"), "resolution": ("1440", "1080")}
+SCHALTER = ("rating", "updates", "weather")
 # "channellist" D: list with live TV, a screen of its own; the plugin sets OpenATV's "Channel Selection Screen" for it
 # "posters": where the poster store lives. "auto" (stick, card or SSD, never a spinning disk), "off" (memory only), "internal" (the box's flash) or a mount point
 # "preload": load the pictures of the coming programmes ahead, every day at this full hour ("off" or "0" to "23")
-OHNE_BAU = ("updates", "posters", "xtra", "preload")  # changing these needs no rebuild of the skin
+# "preloaddays": load ahead every day, every 3 days or once a week; the programme is then read that many days ahead
+# "keep": days after which a picture nobody asked for leaves the store; "storelimit": most the store may hold on a drive, in GB
+OHNE_BAU = ("updates", "posters", "preload", "preloaddays", "keep", "storelimit")  # changing these needs no rebuild of the skin
 # transparency of the glass panels (first byte: 00 opaque, ff invisible)
 GLAS = {"light": ("58", "60"), "medium": ("12", "1a"), "strong": ("00", "00")}
 ORIGINAL = ("skin.xml", "channellist.xml", "graphics", "VERSION")
@@ -67,16 +68,18 @@ def image():
 					werte[name.strip()] = wert.strip().strip("'\"")
 	except OSError:
 		pass
-	return werte.get("distro", "").lower(), werte.get("imageversion", ""), werte.get("wqhdskin", "")
+	return werte.get("distro", "").lower(), werte.get("imageversion", ""), werte.get("wqhdskin", ""), werte.get("socfamily", "").lower()
 
 
 def darf_1440():
 	"""2560x1440 only where it is tested: OpenATV from 8.1 on. The test builds on the Mac (LUMEN_ETC set, no enigma.info) count as 8.1."""
 	if "LUMEN_ETC" in os.environ and "LUMEN_INFO" not in os.environ:
 		return True
-	distro, stand, wqhd = image()
+	distro, stand, wqhd, chip = image()
 	zahl = re.match(r"(\d+)\.(\d+)", stand)
-	return distro == "openatv" and wqhd == "True" and bool(zahl) and (int(zahl.group(1)), int(zahl.group(2))) >= (8, 1)
+	# HiSilicon boxes report wqhdskin=True too, but a Zgemma H9 Twin SE (hisi3798mv200, 890 MB) built in 2560x1440 stopped at the
+	# startup screen without a crash log (forum, 27.12.2026). They get 1920x1080.
+	return distro == "openatv" and wqhd == "True" and not chip.startswith("hisi") and bool(zahl) and (int(zahl.group(1)), int(zahl.group(2))) >= (8, 1)
 
 
 def laufschrift_anstossen():
@@ -323,13 +326,17 @@ def zweite_farbe(z, farbe):
 		return
 	skin = open(z + "skin.xml", encoding="utf-8").read()
 	skin, n = re.subn(r'(<color name="lAccent" value="[^"]*" />)', r'\1\n\t\t<color name="lAccent2" value="#00%s" />' % zweite, skin, count=1)
+	# the channel number takes the second accent of the other two-colour theme, so it stands apart from both colours here
+	dritte = next((f[5] for name, f in FARBEN.items() if name != farbe and len(f) > 5 and f[5] and f[5] != zweite), None)
+	if dritte:
+		skin = skin.replace('<color name="lAccent2" value="#00%s" />' % zweite, '<color name="lAccent2" value="#00%s" />\n\t\t<color name="lAccent3" value="#00%s" />' % (zweite, dritte), 1)
 
 	def rechts(m):
 		ort = re.search(r'position="(\d+),', m.group(0))
 		return m.group(0).replace('"lAccent"', '"lAccent2"') if ort and int(ort.group(1)) >= 1500 else m.group(0)
 
-	# These themes set titles, clock and channel number in a poster face. Fonts of your own win: put them on the box as
-	# /etc/enigma2/lumen-fonts/title.ttf (titles, clock, numbers on pills) and text.ttf (everything else); they are not part of the skin.
+	# These themes set titles and channel number in a poster face. Fonts of your own win: put them on the box as
+	# /etc/enigma2/lumen-fonts/title.ttf (titles, numbers on pills) and text.ttf (everything else); they are not part of the skin.
 	eigene = ETC + "/lumen-fonts/"
 	if not os.path.exists(ETC + "/lumen-lab"):  # own faces are an optional extra behind a switch file; the themes keep the fonts of the skin
 		pass
@@ -337,6 +344,9 @@ def zweite_farbe(z, farbe):
 		skin = re.sub(r'filename="[^"]*" name="LTitle"', 'filename="%stitle.ttf" name="LTitle"' % eigene, skin)
 	elif os.path.exists(z + "fonts/passion_one.ttf"):
 		skin = skin.replace('fonts/sora.ttf" name="LTitle"', 'fonts/passion_one.ttf" name="LTitle"')
+	if 'fonts/sora.ttf" name="LTitle"' not in skin:  # the clock keeps the smooth face of the skin
+		skin = re.sub(r'(\t*)(<font filename="[^"]*" name="LTitle"[^>]*/>)', lambda m: m.group(0) + '\n' + m.group(1) + '<font filename="%sfonts/sora.ttf" name="LClock" scale="100" />' % "/usr/share/enigma2/Lumen/", skin, count=1)
+		skin = re.sub(r'<widget source="global\.CurrentTime"[^>]*>\s*<convert type="ClockToText">Default</convert>', lambda m: m.group(0).replace('font="LTitle;', 'font="LClock;'), skin)
 	if os.path.exists(ETC + "/lumen-lab") and os.path.exists(eigene + "text.ttf"):
 		skin = re.sub(r'filename="[^"]*" name="(LText|LNumber)"', lambda m: 'filename="%stext.ttf" name="%s"' % (eigene, m.group(1)), skin)
 	for name in ("InfoBar", "SecondInfoBar"):

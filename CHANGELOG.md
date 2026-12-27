@@ -1,5 +1,61 @@
 # Changelog
 
+## 2.2 (2026-12-27)
+
+### New
+
+- Settings redesigned: grouped rows, with a preview and a short explanation for each one
+- Every choice marks its default with "(Standard)"
+- Elements of the infobar: one list for weather, marks, rating, channel number and the encryption bar
+- Picture store on its own page, with progress and time left while loading ahead, the choice of bouquets and "Delete all pictures"
+- Loading ahead every day, every 3 days or once a week. An interrupted run resumes after a restart and can be stopped
+- Unused pictures can be deleted after 1 day already; the store tidies up before it is full
+- EPG of one channel: the next backdrops load in the background
+- EPG "With backdrop": logo of the programme above the title
+- Channel list: MENU › "Lumen: search poster again"
+- Channel list: "Tonight" shows tomorrow's programme after 20:15
+- Recordings, in the list of OpenATV and in Enhanced Movie Center: narrow list, wide backdrop with the title, poster, length, size and description
+- Setup assistant: seven steps instead of thirteen, with ready style sets. A sign tells for every view whether it shows a poster, a backdrop or no picture
+- Setup assistant and settings show whether the keys for TMDB, TheTVDB and fanart.tv are set
+- Poster search asks in the language of the programme's description first, then in the language of the receiver
+- Channel number: under the logo, in the bar above or off, each with its preview
+- Settings show 2560x1440 and 1920x1080 side by side
+- Channel numbers with five or more digits are no longer cut off
+- REC mark in the corner card
+- Styling added for messages that had none
+
+### Changed
+
+- All preview pictures are new, on one plain background instead of changing TV pictures
+- Defaults: unused pictures go after 1 day, loading ahead runs every 3 days. While loading ahead is on, pictures stay at least one day longer than that interval
+- Lucia and Jason: the channel number has a colour of its own
+- Less memory: pictures that were shown no longer stay in the cache of enigma2
+- The picture search pauses while you zap and runs at low priority
+- Backdrops load once the selection rests, not for every row passed
+- With FCC the decryption time shows at once and stays
+- Progress bars in the infobars have no dark track
+- Top line of the infobar: even gaps between symbol and text, new thermometer symbol
+- Bitrate of streams is averaged over 10 seconds
+- HiSilicon receivers (Zgemma H9 and relatives) build in 1920x1080; 2560x1440 does not start there on OpenATV 8.1.0
+- Shorter weather words in English, French, Italian, Spanish and Russian
+
+### Fixed
+
+- Infobar: the decryption line was incomplete on some channels
+- EPG of one channel: dark text on the marked row
+- Setup assistant: text over the row of keys, wrong value in the weather switch, old preview pictures at the sides after an update
+- Setup assistant no longer crashes when it is opened after an update without a restart
+- Installing the same version again now builds the new files
+- Settings: the line with the state of the keys was cut off
+- Loading ahead did not start at the chosen hour
+- The report of the picture search lost its count and its start time
+- Russian: the pill "СЕЙЧАС" was too narrow
+
+### Removed
+
+- Option to use the pictures of xtraEvent
+- Option "Picons: free / on a light tile", it had no effect
+
 ## 2.1 (2026-12-26)
 
 ### New

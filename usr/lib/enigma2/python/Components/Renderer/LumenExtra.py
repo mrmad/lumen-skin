@@ -403,7 +403,7 @@ class LumenExtra(Wartend, Renderer):
 	def zeigen(self, daten):
 		da = {"logo": daten.get("logo"), "chips": daten.get("marken"), "stream": daten.get("dienste")}.get(self.art, self.nr <= len(daten.get("namen", [])))
 		datei = bild(self.titel, self.art, self.nr, self.breite, self.hoehe, daten) if da else ""
-		pixel = datei and LoadPixmap(datei)
+		pixel = datei and LoadPixmap(datei, cached=False)  # not into enigma's picture cache: every poster and backdrop ever shown stayed in memory there
 		if pixel:
 			self.instance.setPixmap(pixel)
 			self.instance.show()
