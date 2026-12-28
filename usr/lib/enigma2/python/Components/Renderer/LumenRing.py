@@ -63,6 +63,13 @@ class LumenRing(Renderer):
 					self.prozent = -1
 					self.instance.hide()
 					return
+			quelle = self.source
+			while quelle is not None and not hasattr(quelle, "event"):
+				quelle = getattr(quelle, "source", None)
+			if quelle is not None and quelle.event is None:  # no programme known: nothing to show
+				self.prozent = -1
+				self.instance.hide()
+				return
 			wert, bereich = (0, 100) if what[0] == self.CHANGED_CLEAR else (self.source.value or 0, self.source.range or 100)
 			prozent = max(0, min(100, int(wert * 100 // bereich)))
 			if prozent != self.prozent:

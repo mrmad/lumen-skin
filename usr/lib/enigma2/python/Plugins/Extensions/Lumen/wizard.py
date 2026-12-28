@@ -21,6 +21,7 @@ from Tools.LoadPixmap import LoadPixmap
 
 from Screens.VirtualKeyBoard import VirtualKeyBoard
 
+from .leistenbild import leiste_bild, leistenbild
 from .plugin import BILDER, LUMEN, OrtWahl, optionen, ort_gesetzt, schluessel_gesetzt, schluessel_pruefen, schluessel_speichern, senderliste_ansicht, t, zweite_infobar_zeigen
 
 from . import plugin as _geladen  # after an update without a restart this is still the plugin of the version before: take new names with a fallback
@@ -34,12 +35,13 @@ OHNE_WAHL = {"number": "infobar_A.jpg", "ecmbar": "infobar_A.jpg", "resolution":
 
 # A style is a set of views that go together. Only views that exist as single choices too.
 STILE = {
-	"classic": {"infobar": "A", "secondinfobar": "A", "channellist": "A", "eventview": "A", "epg": "A", "progress": "bar"},
+	"classic": {"infobar": "A", "artwork": "off", "secondinfobar": "A", "channellist": "A", "eventview": "A", "epg": "A", "progress": "bar"},
 	"cinema": {"infobar": "E", "secondinfobar": "D", "channellist": "A", "eventview": "C", "epg": "D", "progress": "both"},
 	"bigpicture": {"infobar": "H", "secondinfobar": "E", "channellist": "C", "eventview": "B", "epg": "B", "progress": "bar"},
+	"cards": {"infobar": "I", "clock": "card", "facts": "line", "artwork": "backdrop", "secondinfobar": "C", "channellist": "A", "eventview": "C", "epg": "D", "progress": "both"},
 	"poster": {"infobar": "C", "secondinfobar": "B", "channellist": "A", "eventview": "A", "epg": "C", "progress": "bar"},
 }
-EINZELN = ("infobar", "number", "ecmbar", "progress", "secondinfobar", "channellist", "eventview", "epg")  # the steps behind "Set it up yourself"
+EINZELN = ("infobar", "elements", "artwork", "number", "ecmbar", "progress", "secondinfobar", "channellist", "eventview", "epg")  # the steps behind "Set it up yourself"
 MIT_BILD = ("style", "colour") + EINZELN
 GEWAEHLT = ("resolution", "colour") + EINZELN  # pages whose marked entry is a value of lumen.json
 
@@ -53,7 +55,8 @@ def stil_von(wahl):
 
 # Which picture of the programme a view shows: "" none, "p" poster, "b" backdrop, "pb" both. Said on a sign above the preview.
 SENDUNGSBILD = {
-	"infobar": {"A": "", "B": "", "C": "p", "D": "b", "E": "b", "F": "b", "H": "", "I": "", "J": "b"},
+	"infobar": {"A": "", "B": "", "C": "p", "E": "b", "H": "", "I": ""},
+	"artwork": {"off": "", "backdrop": "b"},
 	"secondinfobar": {"A": "", "B": "p", "C": "b", "D": "b", "E": "p"},
 	"channellist": {"A": "p", "B": "", "C": "", "D": "p"},
 	"eventview": {"A": "pb", "B": "", "C": "b"},
@@ -61,10 +64,14 @@ SENDUNGSBILD = {
 }
 
 
-def sendungsbild(art, wert):
+def sendungsbild(art, wert, bilder="off"):
 	"""(text, has a picture) for the sign, or None on pages where the question does not arise. A style is judged by its infobar."""
 	stil = art == "style" and wert in STILE
 	bild = SENDUNGSBILD.get("infobar" if stil else art, {}).get(STILE[wert]["infobar"] if stil else wert)
+	if (STILE[wert]["infobar"] if stil else wert if art == "infobar" else "") == "I":  # the adjustable infobar shows what is chosen for it
+		bild = {"backdrop": "b", "poster": "p", "both": "pb"}.get(STILE[wert].get("artwork") if stil else bilder, "")
+	elif art == "infobar" and wert in ("A", "B"):  # these two have a switch for the backdrop
+		bild = "b" if bilder in ("backdrop", "both") else ""
 	if bild is None:
 		return None
 	text = {"": t("Without a picture of the programme"), "p": t("With poster of the programme"), "b": t("With backdrop of the programme"), "pb": t("With poster and backdrop")}[bild]
@@ -76,6 +83,7 @@ def stil_text():
 		"classic": t("The standard views: clear bars, logo and clock. Only the channel list, the EPG and the details show pictures."),
 		"cinema": t("The backdrop of the programme in the infobar, the second infobar and the programme details."),
 		"bigpicture": t("As much of the picture as possible: a small card in the corner, the list without panels."),
+		"cards": t("The infobar as one card with the backdrop, the next programme and the channel number in cards of their own."),
 		"poster": t("Posters in the infobar, the second infobar and the EPG."),
 		"custom": t("Choose every view yourself, step by step."),
 	}
@@ -90,7 +98,10 @@ def KEYS():
 	]
 
 
-def seiten(einzeln=False):
+def seiten(einzeln=False, infobar=""):
+	"""The pages. "infobar" is the view chosen so far: the pages after it offer only what this view has."""
+	from . import plugin
+	orte, teile = getattr(plugin, "NUMMER_IN", {}), getattr(plugin, "ELEMENT_IN", {})  # right after an update the plugin in memory is the one before
 	a = t("Standard")
 	alle = [
 		("welcome", t("Welcome"), t("Lumen is installed and runs with its defaults. In a few steps you choose how it should look. Everything can be changed later under Extensions › Lumen."),
@@ -100,14 +111,18 @@ def seiten(einzeln=False):
 		("resolution", t("Resolution"), t("This image is %s. 2560x1440 needs OpenATV 8.1 or newer, so Lumen runs in 1920x1080 here.") % (" ".join(x for x in optionen.image()[:2] if x) or t("unknown")),
 			[("1080", t("1920x1080, scaled down"))]),
 		("style", t("Style"), t("How Lumen should look. One choice sets all views together."),
-			[("classic", t("Classic")), ("cinema", t("Cinema")), ("bigpicture", t("Big picture")), ("poster", t("Posters")), ("custom", t("Set it up yourself"))]),
+			[("classic", t("Classic")), ("cinema", t("Cinema")), ("cards", t("Cards")), ("bigpicture", t("Big picture")), ("poster", t("Posters")), ("custom", t("Set it up yourself"))]),
 		("colour", t("Colour"), t("The accent colour of the selection, the symbols and the bars."),
 			[("amber", t("Amber")), ("blue", t("Blue")), ("mint", t("Mint")), ("violet", t("Violet")), ("coral", t("Coral")), ("turquoise", t("Turquoise")), ("ice", t("Ice grey")), ("rose", t("Rosé")), ("lime", t("Lime")), ("lucia", "Lucia"), ("jason", "Jason")]),
 		("infobar", t("Infobar"), t("What appears when you switch channels."),
-			[("A", a), ("B", t("Compact, one bar")), ("C", t("With poster and short text")), ("D", t("Standard with backdrop")), ("E", t("Backdrop, clock on the left")), ("F", t("Compact with backdrop")), ("H", t("Corner card"))] + versuche_wenn_da()),
+			infoleisten_wenn_da()),
+		("elements", t("Elements of the infobar"), t("Adjust this infobar: channel number, clock, technical facts, pictures and more. All of it can be changed later in the settings."),
+			[("open", t("Choose the elements")), ("next", t("Continue"))]),
+		("artwork", t("Pictures of the programme"), t("The backdrop of the programme behind this infobar, or none."),
+			[("off", t("None")), ("backdrop", t("Backdrop"))]),
 		("number", t("Channel number"), t("Where the infobar shows the number of the channel."),
-			[("pill", t("Under the logo")), ("bar", t("In the bar above")), ("off", t("Off"))]),
-		("ecmbar", t("Bar with encryption, picture and network"), t("The narrow bar with encryption, picture, sound and network."),
+			[(k, n) for k, n in (("pill", t("Under the logo")), ("bar", t("In the bar above")), ("card", t("Card in the corner")), ("line", t("Large with a line")), ("off", t("Off"))) if infobar in orte.get(k, infobar)]),
+		("ecmbar", t("Technical bar"), t("The narrow bar with encryption, picture, sound and network."),
 			[("top", t("Above the infobar")), ("bottom", t("Below the infobar")), ("off", t("Off"))]),
 		("progress", t("Progress in the infobar"), t("How the infobar shows how far the programme has run."),
 			[("bar", t("Thin bar")), ("area", t("Tinted area")), ("both", t("Area and bar"))]),
@@ -126,7 +141,10 @@ def seiten(einzeln=False):
 		("summary", t("Overview"), t("Lumen is now built once with your choice, that takes about a minute. Then the interface restarts."),
 			[("apply", t("Apply and build"))]),
 	]
-	return [s for s in alle if einzeln or s[0] not in EINZELN]
+	leer = [name for name, da in (("number", any(infobar in o for o in orte.values()) or not orte), ("ecmbar", infobar in teile.get("ecmbar", infobar))) if not da]
+	leer += [] if infobar in ("A", "B", "") else ["artwork"]  # the adjustable infobar has it in its list, the others are fixed
+	leer.append("number" if infobar in teile.get("clock", "") and infobar else "elements")  # the adjustable infobar has its list, the number is in it
+	return [s for s in alle if (einzeln or s[0] not in EINZELN) and s[0] not in leer]
 
 
 # the first choice the assistant offers after a first installation
@@ -139,10 +157,10 @@ def schluessel_stand():
 	return "  ·  ".join("%s:  %s" % (kurz.get(art, name), t("set") if schluessel_gesetzt(ziel) else t("not set")) for art, name, ziel, _ in KEYS())
 
 
-def versuche_wenn_da():
+def infoleisten_wenn_da():
 	"""Right after an update the interface still runs the plugin of the version before; a name that is new there must not stop the assistant."""
 	from . import plugin
-	return getattr(plugin, "versuche", lambda gewaehlt="": [])()
+	return getattr(plugin, "infoleisten", lambda: [("A", t("Standard"))])()
 
 
 class LumenWizard(OrtWahl, Screen):
@@ -171,7 +189,7 @@ class LumenWizard(OrtWahl, Screen):
 		self.wahl = optionen.lesen()
 		# after a first installation the style page marks a suggestion; nothing changes before "Apply"
 		self.stil = VORSCHLAG if erstmals else stil_von(self.wahl)
-		self.seiten = seiten(self.stil == "custom")
+		self.seiten = seiten(self.stil == "custom", self.wahl["infobar"])
 		self.nr = 0
 		self.punkte, self.pos = [], 0
 		self.laeuft = False
@@ -213,6 +231,8 @@ class LumenWizard(OrtWahl, Screen):
 		self.punkte = list(punkte)
 		werte = [wert for wert, _ in punkte]
 		jetzt = self.stil if art == "style" else self.wahl.get(art)
+		if art == "artwork" and jetzt == "both":  # chosen for the adjustable infobar; here only the backdrop of it exists
+			jetzt = "backdrop"
 		self.pos = werte.index(jetzt) if jetzt in werte else 0
 		if art == "poster":
 			self["status"].setText(schluessel_stand())
@@ -226,7 +246,7 @@ class LumenWizard(OrtWahl, Screen):
 
 	def uebersicht(self):
 		zeilen = []
-		for art, titel, _, punkte in seiten(True):
+		for art, titel, _, punkte in seiten(True, self.wahl["infobar"]):
 			if art == "style":
 				zeilen.append("%s:  %s" % (titel, dict(punkte)[self.stil]))
 				continue
@@ -238,6 +258,11 @@ class LumenWizard(OrtWahl, Screen):
 		return "\n".join(zeilen)
 
 	def bild(self, art, wert):
+		if art in ("infobar", "artwork", "number", "elements"):  # the chosen infobar itself, with the elements chosen for it
+			werte = dict(self.wahl, **{art: wert}) if art in ("number", "artwork") else self.wahl
+			fertig = (leistenbild if art == "number" else leiste_bild)(wert if art == "infobar" else self.wahl.get("infobar"), werte)
+			if fertig:
+				return fertig
 		if art in MIT_BILD:
 			return BILDER + "%s_%s.jpg" % (art, wert)
 		if art == "summary":
@@ -270,7 +295,7 @@ class LumenWizard(OrtWahl, Screen):
 				ziel = [k[2] for k in KEYS() if k[0] == wert][0]
 				satz = t("A key is set. Type a new one to replace it.") if schluessel_gesetzt(ziel) else t("No key yet. OK opens the keyboard.")
 			self["text"].setText(satz)
-			schild = sendungsbild(art, wert)
+			schild = sendungsbild(art, wert, self.wahl.get("artwork"))
 			for feld, an in (("sign_with", bool(schild and schild[1])), ("sign_without", bool(schild and not schild[1]))):
 				self[feld].setText(schild[0] if an else "")
 				self[feld].show() if an else self[feld].hide()
@@ -295,7 +320,7 @@ class LumenWizard(OrtWahl, Screen):
 			self.stil = wert
 			if wert in STILE:
 				self.wahl.update(STILE[wert])
-			self.seiten = seiten(wert == "custom")
+			self.seiten = seiten(wert == "custom", self.wahl["infobar"])
 			self.nr += 1
 			self.zeigen()
 		elif art == "weather" and wert == "set":
@@ -305,20 +330,30 @@ class LumenWizard(OrtWahl, Screen):
 			if schluessel_gesetzt(ziel):
 				titel = t("A key is set. Type a new one to replace it.")
 			self.session.openWithCallback(lambda text: self.schluessel_getippt(text, name, ziel), VirtualKeyBoard, title=titel, text="")
+		elif art == "elements" and wert == "open":
+			self.session.openWithCallback(self.elemente_fertig, _geladen.LumenElemente, dict(self.wahl), self.wahl["infobar"])
 		elif art == "summary":
 			self.anwenden()
 		else:
 			if art in GEWAEHLT and art in self.wahl and wert is not None:
 				self.wahl[art] = wert
+				if art == "infobar":
+					self.seiten = seiten(self.stil == "custom", wert)
 				if art in EINZELN:
 					self.stil = stil_von(self.wahl) if stil_von(self.wahl) != "custom" else "custom"
 			self.nr += 1
 			self.zeigen()
 
+	def elemente_fertig(self, werte):
+		if werte:
+			self.wahl.update({k: v for k, v in werte.items() if k in self.wahl})
+			self.pos = len(self.punkte) - 1  # the picture shows the new choice, OK goes on
+		self.vorschau()
+
 	def nach_eingabe(self, meldung):
 		# the page is built again so that its entries name the new state, then the next page follows
 		nr = self.nr
-		self.seiten = seiten(self.stil == "custom")
+		self.seiten = seiten(self.stil == "custom", self.wahl["infobar"])
 		self.nr = nr + 1
 		self.zeigen()
 		self["status"].setText(meldung)
@@ -339,7 +374,7 @@ class LumenWizard(OrtWahl, Screen):
 			print("[Lumen] assistant", type(fehler).__name__)
 			return
 		# the page stays, so that the next key can follow; its entries now name the new state
-		self.seiten = seiten(self.stil == "custom")
+		self.seiten = seiten(self.stil == "custom", self.wahl["infobar"])
 		self.zeigen()
 		self["status"].setText("%s:  %s" % (name, t("set")))
 

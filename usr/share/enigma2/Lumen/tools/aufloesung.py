@@ -12,7 +12,7 @@ EIGENE = ("LumenPoster", "LumenMark", "LumenNoPicon", "LumenBadge")  # not Lumen
 def _bild(m):
 	art, rest, ende = m.groups()
 	ist_bild = art == "ePixmap" or re.search(r'\bpixmap="', rest) or any('render="%s"' % r in rest for r in EIGENE) or 'render="Pixmap"' in rest
-	if not ist_bild or re.search(r'\bscale="', rest):
+	if not ist_bild or re.search(r'\bscale="', rest) or "buttons/key_" in rest:  # the keys are made smaller themselves, see tasten()
 		return m.group(0)
 	return '<%s%s scale="1"%s' % (art, rest, ende)
 
@@ -80,15 +80,20 @@ def _global(text):
 
 
 def tasten(ordner, wahl):
-	"""Keys of the on-screen keyboard: OpenATV draws these images as they are. The full size is kept in buttons/vkey_full."""
+	"""Keys of the on-screen keyboard and of the remote control: OpenATV draws them as they are, also in lists. The full size is kept in buttons/vkey_full."""
+	return _kleiner(ordner + "buttons/", ordner + "buttons/vkey_full/", ("vkey_*.png", "key_*.png"), wahl) + _kleiner(ordner + "icons/", ordner + "icons/full/", ("*.png",), wahl)
+
+
+def _kleiner(ordner, voll, muster, wahl):
+	"""Pictures that lists draw without a scale: smaller in 1080, back to full size otherwise."""
 	import os
 	import shutil
-	voll = ordner + "buttons/vkey_full/"
-	bilder = sorted(glob.glob(ordner + "buttons/vkey_*.png"))
+	bilder = sorted(b for m in muster for b in glob.glob(ordner + m) if os.path.exists(b))
 	if wahl.get("resolution") != "1080":
 		for datei in glob.glob(voll + "*.png"):  # back from 1080: the full keys return, the selection is drawn anew by every build
-			if not os.path.basename(datei).startswith("vkey_sel"):
-				shutil.copyfile(datei, ordner + "buttons/" + os.path.basename(datei))
+			ziel = ordner + os.path.basename(datei)
+			if not os.path.basename(datei).startswith("vkey_sel") and not os.path.islink(ziel):  # a link already shows the full picture
+				shutil.copyfile(datei, ziel)
 		shutil.rmtree(voll, ignore_errors=True)
 		return 0
 	try:
@@ -98,7 +103,7 @@ def tasten(ordner, wahl):
 	os.makedirs(voll, exist_ok=True)
 	for datei in bilder:
 		name = os.path.basename(datei)
-		if name.startswith("vkey_sel") or not os.path.exists(voll + name):
+		if name.startswith("vkey_sel") or os.path.islink(datei) or not os.path.exists(voll + name):
 			shutil.copyfile(os.path.realpath(datei), voll + name)
 		bild = Image.open(voll + name).convert("RGBA")
 		bild = bild.resize((klein(bild.width), klein(bild.height)), Image.LANCZOS)
@@ -139,6 +144,9 @@ def anwenden(ordner, wahl):
 	for datei in sorted(set(glob.glob(ordner + "screens/*.xml") + glob.glob(ordner + "*.xml"))):
 		text = open(datei, encoding="utf-8").read()
 		neu = text.replace('xres="2560" yres="1440"', 'xres="1920" yres="1080"')
+		neu = re.sub(r'<widget\b[^>]*render="MetrixHDRunningText"[^>]*>', lambda m: re.sub(r' font="([^";]+);(\d+)"', lambda f: ' font="%s;%d"' % (f.group(1), klein(f.group(2))), m.group(0)), neu)  # reads its font without the scale
+		neu = re.sub(r'(<screen name="MovieSelection[^"]*".*?</screen>)', lambda m: re.sub(r'(<widget name="list"[^>]*? font="[^";]+;)(\d+)"', lambda f: '%s%d"' % (f.group(1), klein(f.group(2))), m.group(1)), neu, flags=re.S)  # so does the list of recordings
+		neu = re.sub(r'(<widget name="(?:bouquetlist|timeline_text)"[^>]*? font="[^";]+;)(\d+)"', lambda f: '%s%d"' % (f.group(1), klein(f.group(2))), neu)  # and the guide's bouquet list
 		neu = re.sub(r"<screen\b[^>]*>", _schirm, neu)
 		neu = BILD.sub(_bild, neu)
 		neu = re.sub(r"(<applet\b[^>]*>)(.*?)(</applet>)", _applet, neu, flags=re.S)

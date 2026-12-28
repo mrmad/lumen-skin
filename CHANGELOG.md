@@ -1,5 +1,45 @@
 # Changelog
 
+## 2.3 (2026-12-28)
+
+### New
+
+- New infobar **Adjustable, with signal bar**. Under Elements of the infobar you choose: clock in the infobar or in a card above it, technical facts in columns or in one row, backdrop, poster, both or no picture. The next programme has a card of its own. The idea of that card and of the row of reception facts follows the skin Obsidian FHD / Flare by dali44g
+- New style **Cards** in the setup assistant, with this infobar, its clock in a card and the backdrop
+- For this infobar: channel number in a card or large with a line, top right, top left or bottom left. The channel logo stands in the card or in the infobar
+- The standard and the compact infobar have a switch for the backdrop, under **Elements of the infobar** > **Pictures of the programme**. The two views "with backdrop" are gone from the list; whoever uses one keeps the same look
+- The infobars are numbered, the same in the settings and in the setup assistant. **Elements of the infobar** stands right below the choice of the infobar
+- Setup assistant: a page for the elements of the adjustable infobar
+- For this infobar the picture in the settings and in the assistant shows exactly the chosen elements
+- The setup assistant offers only the places for the channel number that the chosen infobar has
+- Graphical, vertical and infobar guides: redrawn in the style of Lumen, with poster, times and description of the marked programme
+- Vertical guide: rows drawn by Lumen, with a bar in the running programme and the day only when it is not today
+- Pages of settings: symbols of Lumen instead of the old ones, larger and exactly in the middle
+- New switch **Show Lumen in the main menu**, off by default. The entry shows the logo of Lumen in the chosen colour
+- New icon in the list of plugins
+
+### Fixed
+
+- Guide with several channels: title, genre, times and progress stood on the running picture. They are on the card with the poster and the description now
+- Graphical and infobar guide in 2560x1440: channel names were cut off, the column is wider now
+- Infobars: without an age rating the star rating stands at the right end, no gap beside it
+- Main menu: the last line of the description is no longer cut off
+- Settings: a long name in the heading gets smaller instead of being cut off
+- OpenATV information: "OPEN SOURCE" covered the logo
+- Minutes left and guide lines could stay empty for up to 20 seconds after zapping
+- Settings: the hint at the bottom lay on the last row of the list (playback, recordings, timeshift)
+- Settings: a long name no longer runs into its value. It ends with "…", and the full name stands above the explanation
+- List "More": the TMDB key shows whether it is set, like the other two
+- HDMI-CEC settings: the description covered the address
+- IMDb details: the icon tile lay under the rating
+- Programme details of the e2mdb plugin: title too low, channel logo across the edge of its card
+- Multi EPG: long titles are no longer cut off. The column is wider, the font adapts, and very long titles take two lines
+- Choice lists: a clean gap instead of the dashed line
+- Long descriptions in the settings and in the guide were cut off at the last line
+- Title, date, clock and key labels sit in the middle of their bars
+- 1920x1080: keys, check marks and switches in lists were too large and cut off
+- 1920x1080: text too large in the guide's description and in the list of recordings
+
 ## 2.2 (2026-12-27)
 
 ### New

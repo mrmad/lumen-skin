@@ -19,7 +19,7 @@ Receiver, auf denen Lumen nachweislich läuft. Alles andere ist ungetestet, nich
 
 | Receiver | Image | Lumen | Bestätigt durch |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (Beta) | 2.2 | meine eigene Box, täglich in Benutzung |
+| Vu+ Uno 4K SE | OpenATV 8.1 (Beta) | 2.3 | meine eigene Box, täglich in Benutzung |
 | Vu+ Uno 4K SE | OpenATV 8.0 | 2.0, 1920x1080 | meine eigene Box, zweites Image |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | Rückmeldung im Forum-Thread |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | Rückmeldung im Forum-Thread |
@@ -44,23 +44,21 @@ Läuft es bei dir auf einer anderen Box? Schreib Receiver, Image-Build und Lumen
 - Auf Wunsch lädt Lumen die Bilder der kommenden Sendungen vorab, dann sind sie beim Blättern schon da.
 - Ein kleines Einstellungsmenü: elf Farben, Glasstärke, die Auflösung und ein paar Ansichten. Mit Absicht wenige Optionen. Tausend davon machen einen Skin nicht besser, nur voller.
 
-## Neu in 2.2
+## Neu in 2.3
 
-- **Einstellungen** in Gruppen. Jede Zeile hat eine Vorschau und einen Satz, der sie erklärt, und der Standard ist markiert.
-- **Einrichtungsassistent** mit sieben Schritten statt dreizehn: einen fertigen Stil nehmen oder jede Ansicht selbst einstellen. Ein Schild sagt, ob eine Ansicht ein Poster, ein Hintergrundbild oder kein Bild der Sendung zeigt.
-- **Aufnahmen** mit breitem Hintergrundbild, Poster, Dauer, Größe und Beschreibung, in der Liste von OpenATV und im Enhanced Movie Center.
-- **Bildablage** auf eigener Seite: wie viele Bilder, wie viel Platz, der letzte Lauf, und alle Bilder löschen.
-- **Vorausladen** jeden Tag, alle 3 Tage oder einmal die Woche, für die Bouquets deiner Wahl. Ein unterbrochener Lauf geht nach einem Neustart weiter.
-- **Postersuche** zuerst in der Sprache des Senders. Fehlt ein Bild, in der Senderliste MENU drücken und „Lumen: Poster neu suchen“ wählen.
-- **Elemente der Infoleiste** in einer Liste: Wetter, Marken, Bewertung, Sendernummer und die Leiste mit Entschlüsselung, Bild und Netz.
-- **Weniger Speicher:** Gezeigte Bilder bleiben nicht mehr in enigma2 liegen. Die Bildsuche pausiert, während du umschaltest.
-- **HiSilicon-Receiver** wie die Zgemma H9 bekommen von selbst 1920x1080, weil 2560x1440 dort unter OpenATV 8.1.0 nicht startet.
+- **Anpassbare Infoleiste**, Nummer 2 in der Liste. Du bestimmst, wo die Uhr steht, ob die technischen Angaben in Spalten oder in einer Zeile stehen und ob ein Hintergrundbild, ein Poster, beides oder kein Bild zu sehen ist. Die nächste Sendung hat eine eigene Karte, das Signal ist ein schmaler Balken mit dB-Wert. Die Vorschau zeigt genau das, was du gewählt hast.
+- **Sendernummer** dieser Infoleiste: in einer Karte oder groß mit Strich, in einer von drei Ecken.
+- **Infoleisten mit Nummern**, gleich in den Einstellungen und im Einrichtungsassistenten. Die Standard- und die kompakte Leiste haben jetzt einen Schalter für das Hintergrundbild.
+- **Karten**, ein neuer Stil im Einrichtungsassistenten. Wer alles selbst einstellt, bekommt dort eine eigene Seite für die Elemente der Infoleiste.
+- **EPG neu gezeichnet:** das grafische, das vertikale und das EPG in der Infoleiste. Lange Titel im EPG mehrerer Sender werden nicht mehr abgeschnitten.
+- **Lumen im Hauptmenü**, wenn du es dort haben willst.
+- **Aufgeräumt:** viele kleine Stellen, an denen Text auf einem Bild lag oder abgeschnitten war, die meisten in 1920x1080.
 
 Die ganze Liste steht im [Changelog](../CHANGELOG.md) (Englisch).
 
 ## Ansichten
 
-Die Aufnahmen kommen direkt von meiner Vu+ Uno 4K SE, nur die VPN-Daten sind geschwärzt. Die Bilder der Einstellungen, des Assistenten und der Aufnahmeliste stammen von einem Testsystem.
+Die Aufnahmen kommen direkt von meiner Vu+ Uno 4K SE, nur die VPN-Daten sind geschwärzt. Die Bilder der anpassbaren Infoleiste, des grafischen EPG, des EPG mehrerer Sender, der Einstellungen, des Assistenten und der Aufnahmeliste stammen von einem Testsystem.
 
 ### Infobar
 
@@ -73,14 +71,21 @@ Die Aufnahmen kommen direkt von meiner Vu+ Uno 4K SE, nur die VPN-Daten sind ges
 5. VPN und Netzwerkadresse
 6. Uhrzeit, Datum, Wetter, Tuner A bis H und Signalstärke (bei IPTV: Datenrate)
 
-Sechs Ansichten stehen in den Lumen-Einstellungen zur Wahl. Die drei mit Hintergrundbild sind neu in 2.0, Titel auf dem Bild laufen weiter als Laufschrift.
+Sechs Infoleisten stehen in den Lumen-Einstellungen zur Wahl, jede mit ihrer Nummer. Nummer 2 ist neu in 2.3 und anpassbar. Hier vier ihrer Kombinationen:
+
+![Anpassbare Infoleiste](images/infobar-adjustable.jpg)
 
 | | |
 |---|---|
 | ![Standard](images/infobar.jpg)<br>Standard | ![Kompakt, eine Leiste](images/infobar-compact.jpg)<br>Kompakt, eine Leiste |
-| ![Mit Poster und Kurztext](images/infobar-poster.jpg)<br>Mit Poster und Kurztext | ![Standard mit Hintergrundbild](images/infobar-backdrop.jpg)<br>Standard mit Hintergrundbild |
-| ![Hintergrundbild, Uhr links](images/infobar-backdrop-clock-left.jpg)<br>Hintergrundbild, Uhr links | ![Kompakt mit Hintergrundbild](images/infobar-backdrop-compact.jpg)<br>Kompakt mit Hintergrundbild |
+| ![Mit Poster und Kurztext](images/infobar-poster.jpg)<br>Mit Poster und Kurztext | ![Hintergrundbild, Uhr links](images/infobar-backdrop-clock-left.jpg)<br>Hintergrundbild, Uhr links |
 | ![Eck-Karte](images/infobar-corner-card.jpg)<br>Eck-Karte | |
+
+Die Nummern 1 und 3 mit eingeschaltetem Hintergrundbild:
+
+| | |
+|---|---|
+| ![Standard mit Hintergrundbild](images/infobar-backdrop.jpg)<br>Standard mit Hintergrundbild | ![Kompakt mit Hintergrundbild](images/infobar-backdrop-compact.jpg)<br>Kompakt mit Hintergrundbild |
 
 ### Zweite Infobar
 
@@ -126,6 +131,7 @@ Das EPG eines Senders zeigt über der Beschreibung ein Szenenbild. In den Sendun
 | | |
 |---|---|
 | ![EPG eines Senders](images/epg.jpg)<br>EPG eines Senders | ![Sendungsdetails](images/programme-details.jpg)<br>Sendungsdetails |
+| ![Grafisches EPG](images/epg-graphical.jpg)<br>Grafisches EPG | ![Mehrere Sender](images/epg-multi.jpg)<br>Mehrere Sender |
 
 ### Sendungen ohne Bild
 
@@ -181,7 +187,7 @@ Das Skript prüft Image und Auflösung und installiert fehlende Pakete aus dem O
 Auf der [Release-Seite](https://github.com/mrmad/lumen-skin/releases) liegt auch eine IPK-Datei. Nach `/tmp` auf den Receiver kopieren und ausführen:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.2_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.3_all.ipk
 ```
 
 Das IPK baut den Skin, startet aber nichts neu und schaltet den Skin nicht um. Wähle Lumen danach in der Skin-Auswahl und stelle „Senderliste / Bildschirm“ auf „List and event details“ und „Senderliste / Liste“ auf „Picture list with remaining time“. Zum Entfernen erst einen anderen Skin wählen, dann `opkg remove enigma2-plugin-skins-lumen` ausführen.
@@ -195,19 +201,20 @@ Unter **Erweiterungen › Lumen** lässt sich einstellen:
 | Farbe | Amber, Blau, Mint, Violett, Koralle, Türkis, Eisgrau, Rosé, Limette, Lucia, Jason; Lucia und Jason haben eine zweite Akzentfarbe |
 | Auflösung | 2560x1440, wie gezeichnet · 1920x1080, verkleinert (2560x1440 nur ab OpenATV 8.1 und auf Receivern, die es anbieten) |
 | Glas | Leicht · Mittel · Deckend (wie viel Bild durch die Leisten scheint) |
-| Infoleiste | Standard · Kompakt, eine Leiste · Mit Poster und Kurztext · Standard mit Hintergrundbild · Hintergrundbild, Uhr links · Kompakt mit Hintergrundbild · Eck-Karte |
+| Infoleiste | 1 Standard · 2 Anpassbar, mit SNR-Balken · 3 Kompakt, eine Leiste · 4 Mit Poster und Kurztext · 5 Hintergrundbild, Uhr links · 6 Eck-Karte |
+| Elemente der Infoleiste | Jede Infoleiste bietet nur an, was sie hat. **Standard:** Hintergrundbild an oder aus, Sendernummer (unter dem Logo, in der Leiste, aus), Technik-Leiste (darüber, darunter, aus), Wetter, Bild- und Tonsymbole (Symbole oder Text), Bewertung und FSK. **Kompakt:** Hintergrundbild, Sendernummer. **Anpassbar:** Sendernummer (Karte, groß mit Strich, aus) und ihre Ecke, Platz des Senderlogos, Uhr (in der Infoleiste oder in einer Karte darüber), technische Angaben (Spalten oder eine Zeile), Bilder (keine, Hintergrundbild, Poster statt Logo, beides), Karte der nächsten Sendung, Wetter, Symbole, Bewertung und FSK |
 | Fortschritt in der Infoleiste | Dünner Balken · Getönte Fläche · Fläche und Balken |
 | Zweite Infoleiste | Standard · Mit Postern für Jetzt und Danach · Mit Hintergrundbild · Hoch, mit Hintergrundbild und Programm · Plakat-Seite am rechten Rand |
 | Sendungsinfo | Standard · Nur Text · Mit Hintergrundbild |
 | EPG eines Senders | Standard · Breite Liste ohne Bild · Hochformat-Poster · Mit Hintergrundbild |
 | Senderliste | Standard · Ohne Poster · Nur die Liste · Mit Live-Bild |
 | Markierter Ordner | Nur die Liste · Mit seinen Sendern (Name, Anzahl und was auf den ersten zehn läuft) |
-| Elemente der Infoleiste | Sendernummer (unter dem Logo, in der Leiste, aus) · Leiste mit Entschlüsselung, Bild und Netz (darüber, darunter, aus) · Wetter · Bild- und Tonmarken (Symbole oder Plaketten mit Text) · Bewertung und FSK am Titel. Angeboten wird nur, was die gewählte Infoleiste hat |
 | Poster-Ablage | Automatisch (Stick, Karte oder SSD, nie eine drehende Festplatte) · Interner Speicher · Nur Arbeitsspeicher · ein Laufwerk deiner Wahl |
 | Selbst nach Updates suchen | Ja / Nein |
 | Bilder vorab laden | Aus · täglich zu einer Stunde deiner Wahl (nur mit Festplatte, SSD oder USB-Stick als Poster-Ablage) |
 | Wie oft vorausladen | Jeden Tag · Alle 3 Tage · Einmal die Woche |
 | Bildablage (OK auf der Zeile „Poster-Ablage“) | Bouquets zum Vorausladen · Unbenutzte Bilder löschen nach 1 bis 60 Tagen · Größte Ablage 2, 5, 10 oder 20 GB · Alle Bilder löschen |
+| Lumen im Hauptmenü anzeigen | Ja / Nein |
 
 Jede Ansicht zeigt neben der Liste eine Vorschau, und jede Zeile einen Satz, der sie erklärt. Grün speichert. Danach baut die Box den Skin neu, das dauert etwa eine Minute, und die Oberfläche startet neu. Jeder Bau beginnt bei den Dateien, mit denen der Skin kam, Standard und Amber sind also jederzeit wieder da. Die Auswahl steht in `/etc/enigma2/lumen.json` und übersteht Updates. Zum Umfärben der Bilder braucht es `python3-pillow`, ohne wechseln nur Texte und Linien die Farbe.
 
@@ -219,7 +226,7 @@ Unter Blau steht auch **Heute Abend um 20:15**: die Sendungen der ersten TV-Favo
 
 Bei einer Sendung, die noch nicht läuft, bietet OK drei Dinge an: jetzt umschalten, zum Beginn erinnern oder aufnehmen. Die drei bestbewerteten Sendungen des Abends tragen eine Marke, Blau stellt die Bestbewerteten nach vorn.
 
-**Einrichtungsassistent.** Nach einer Erstinstallation mit dem Installationsbefehl öffnet er sich einmal: Auflösung, Stil, Farbe, Wetter-Ort, die Schlüssel für Poster, danach wird einmal gebaut. Ein Stil stellt alle Ansichten zusammen ein (Klassisch, Kino, Großes Bild, Poster); „Selbst einstellen“ geht jede Ansicht einzeln durch. Ein Schild über der Vorschau sagt, ob die Ansicht ein Poster, ein Hintergrundbild oder kein Bild der Sendung zeigt. Wetter-Ort und Schlüssel sind freiwillig. Später steht der Assistent unter Blau in den Einstellungen.
+**Einrichtungsassistent.** Nach einer Erstinstallation mit dem Installationsbefehl öffnet er sich einmal: Auflösung, Stil, Farbe, Wetter-Ort, die Schlüssel für Poster, danach wird einmal gebaut. Ein Stil stellt alle Ansichten zusammen ein (Klassisch, Kino, Großes Bild, Karten, Poster); „Selbst einstellen“ geht jede Ansicht einzeln durch. Ein Schild über der Vorschau sagt, ob die Ansicht ein Poster, ein Hintergrundbild oder kein Bild der Sendung zeigt. Wetter-Ort und Schlüssel sind freiwillig. Später steht der Assistent unter Blau in den Einstellungen.
 
 ![Einrichtungsassistent](images/assistant.jpg)
 
@@ -308,6 +315,6 @@ Der Skin folgt der in OpenATV eingestellten Sprache: Deutsch, Englisch, Italieni
 
 Viele Jahre lang habe ich von dem profitiert, was andere für diese Receiver gebaut haben. Lumen ist ein klitzekleiner Beitrag zurück.
 
-Eigene Dateien: MIT-Lizenz, siehe [LICENSE](../LICENSE). Schriften: Sora und Hanken Grotesk, SIL Open Font License. Menü-Symbole: Solar Icon Set von 480 Design, CC BY 4.0. Dieses Repository enthält keine MetrixHD-Dateien. Sie werden auf deinem Receiver gelesen und dort umgerechnet. MetrixHD stammt von iMaxxx und dem openATV Team, Näheres in [NOTICE.md](../NOTICE.md). Keine Verbindung zu OpenATV, Vu+ oder den Autoren der Erweiterungen. Das Fenster „CPU Control“ folgt einem Entwurf, den dniestre im Forum-Thread beigesteuert hat.
+Eigene Dateien: MIT-Lizenz, siehe [LICENSE](../LICENSE). Schriften: Sora und Hanken Grotesk, SIL Open Font License. Menü-Symbole: Solar Icon Set von 480 Design, CC BY 4.0. Dieses Repository enthält keine MetrixHD-Dateien. Sie werden auf deinem Receiver gelesen und dort umgerechnet. MetrixHD stammt von iMaxxx und dem openATV Team, Näheres in [NOTICE.md](../NOTICE.md). Keine Verbindung zu OpenATV, Vu+ oder den Autoren der Erweiterungen. Das Fenster „CPU Control“ folgt einem Entwurf, den dniestre im Forum-Thread beigesteuert hat. Die Karte der nächsten Sendung und die Zeile mit den Empfangsdaten in der anpassbaren Infoleiste folgen einer Idee des Skins Obsidian FHD / Flare von dali44g.
 
 **Picture sources.** Metadata provided by [TheTVDB](https://thetvdb.com). Please consider adding missing information or subscribing. This product uses the [TMDB](https://www.themoviedb.org) API but is not endorsed or certified by TMDB. Series data by [TVmaze](https://www.tvmaze.com). Pictures of the channels' own shows come from the broadcasters' media libraries and from [fernsehserien.de](https://www.fernsehserien.de). All pictures belong to their owners; Lumen stores them only on your receiver.

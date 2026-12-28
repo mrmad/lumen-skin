@@ -24,6 +24,7 @@ from Screens.Standby import TryQuitMainloop
 from Screens.VirtualKeyBoard import VirtualKeyBoard
 from Tools import Notifications
 from Tools.LoadPixmap import LoadPixmap
+from .leistenbild import leiste_bild, leistenbild
 
 LUMEN = "/usr/share/enigma2/Lumen/"
 sys.path.insert(0, LUMEN + "tools")
@@ -34,14 +35,11 @@ SCHLUESSEL = "/etc/enigma2/lumen_tmdb.txt"
 SCHLUESSEL_FANART = "/etc/enigma2/lumen_fanart.txt"  # optional: fanart.tv, backdrops without lettering
 SCHLUESSEL_TVDB = "/etc/enigma2/lumen_tvdb.txt"  # optional: thetvdb.com knows more daily shows than TMDB
 GESEHEN = optionen.ETC + "/lumen_update_seen.txt"
-def LABOR():
-	"""Views that are still trials are offered only with the switch file; a trial that is already chosen stays in the list."""
-	return os.path.exists(optionen.ETC + "/lumen-lab")
-
-
-def versuche(gewaehlt=""):
-	alle = [("I", t("Trial 1: standard, signal rings below")), ("J", t("Trial 2: new card, rings and backdrop"))]
-	return [paar for paar in alle if LABOR() or paar[0] == gewaehlt]
+def infoleisten():
+	"""The infobars in the order of the settings and the assistant. The number belongs to the place: with it people can name one."""
+	namen = (("A", "Standard"), ("I", "Adjustable, with signal bar"), ("B", "Compact, one bar"), ("C", "With poster and short text"),
+		("E", "Backdrop, clock on the left"), ("H", "Corner card"))
+	return [(k, "%d · %s" % (nr, t(name))) for nr, (k, name) in enumerate(namen, 1)]
 
 
 ERSTMALS = optionen.ETC + "/lumen-assistant"  # left by install.sh after a first installation
@@ -69,7 +67,14 @@ WORTE = {
 	"Standard with backdrop": ("Standard mit Hintergrundbild", "Standard con sfondo", "Estándar con fondo", "Standard avec arrière-plan", "Стандарт с фоном", "قياسي مع خلفية"),
 	"Backdrop, clock on the left": ("Hintergrundbild, Uhr links", "Sfondo, orologio a sinistra", "Fondo, reloj a la izquierda", "Arrière-plan, horloge à gauche", "Фон, часы слева", "خلفية، الساعة يسارًا"),
 	"Compact with backdrop": ("Kompakt mit Hintergrundbild", "Compatta con sfondo", "Compacta con fondo", "Compacte avec arrière-plan", "Компактная с фоном", "مضغوط مع خلفية"),
-	"Trial 1: standard, signal rings below": ("Test 1: Standard, Signal-Ringe unten", "Prova 1: standard, anelli segnale sotto", "Prueba 1: estándar, anillos de señal abajo", "Essai 1 : standard, anneaux de signal en bas", "Тест 1: стандарт, кольца сигнала внизу", "تجربة 1: قياسي مع حلقات الإشارة"),
+	"Adjustable, with signal bar": ("Anpassbar, mit SNR-Balken", "Personalizzabile, con barra SNR", "Ajustable, con barra SNR", "Ajustable, avec barre SNR", "Настраиваемая, с полосой SNR", "قابل للتعديل، مع شريط SNR"),
+	"Adjust this infobar: channel number, clock, technical facts, pictures and more. All of it can be changed later in the settings.": ("Diese Infoleiste anpassen: Sendernummer, Uhr, technische Angaben, Bilder und mehr. Alles lässt sich später in den Einstellungen ändern.", "Personalizza questa infobar: numero del canale, ora, dati tecnici, immagini e altro. Tutto si può cambiare dopo nelle impostazioni.", "Ajusta esta infobar: número de canal, hora, datos técnicos, imágenes y más. Todo se puede cambiar después en los ajustes.", "Ajuster cette infobar : numéro de chaîne, heure, données techniques, images et plus. Tout reste modifiable dans les réglages.", "Настройте этот инфобар: номер канала, часы, технические данные, изображения и другое. Всё можно изменить позже в настройках.", "عدّل شريط المعلومات هذا: رقم القناة والساعة والبيانات التقنية والصور والمزيد. يمكن تغيير كل شيء لاحقًا في الإعدادات."),
+	"Choose the elements": ("Elemente wählen", "Scegli gli elementi", "Elegir los elementos", "Choisir les éléments", "Выбрать элементы", "اختيار العناصر"),
+	"Clock and date": ("Uhr und Datum", "Ora e data", "Hora y fecha", "Heure et date", "Часы и дата", "الساعة والتاريخ"),
+	"In a card above it": ("Eigene Karte darüber", "In un riquadro sopra", "En una tarjeta encima", "Dans une carte au-dessus", "В карточке над ней", "في بطاقة فوقه"),
+	"Technical facts": ("Technische Angaben", "Dati tecnici", "Datos técnicos", "Données techniques", "Технические данные", "البيانات التقنية"),
+	"In columns": ("In Spalten", "In colonne", "En columnas", "En colonnes", "В столбцах", "في أعمدة"),
+	"In one row": ("In einer Zeile", "Su una riga", "En una línea", "Sur une ligne", "В одну строку", "في سطر واحد"),
 	"Style": ("Stil", "Stile", "Estilo", "Style", "Стиль", "النمط"),
 	"How Lumen should look. One choice sets all views together.": ("Wie Lumen aussehen soll. Eine Wahl stellt alle Ansichten zusammen ein.", "Come deve apparire Lumen. Una scelta imposta tutte le viste insieme.", "Cómo debe verse Lumen. Una elección ajusta todas las vistas a la vez.", "L'apparence de Lumen. Un choix règle toutes les vues ensemble.", "Как должен выглядеть Lumen. Один выбор настраивает все виды сразу.", "كيف يظهر Lumen. اختيار واحد يضبط كل العروض معاً."),
 	"Classic": ("Klassisch", "Classico", "Clásico", "Classique", "Классика", "كلاسيكي"),
@@ -95,7 +100,8 @@ WORTE = {
 	"OK opens the list": ("OK öffnet die Liste", "OK apre l'elenco", "OK abre la lista", "OK ouvre la liste", "OK открывает список", "OK يفتح القائمة"),
 	"The elements take effect after saving.": ("Die Elemente wirken nach dem Speichern.", "Gli elementi valgono dopo il salvataggio.", "Los elementos se aplican al guardar.", "Les éléments s'appliquent après l'enregistrement.", "Элементы применяются после сохранения.", "تُطبَّق العناصر بعد الحفظ."),
 	"Channel number": ("Sendernummer", "Numero del canale", "Número de canal", "Numéro de chaîne", "Номер канала", "رقم القناة"),
-	"Bar with encryption, picture and network": ("Leiste mit Verschlüsselung, Bild und Netz", "Barra con codifica, immagine e rete", "Barra con cifrado, imagen y red", "Barre chiffrement, image et réseau", "Панель: шифрование, картинка, сеть", "شريط التشفير والصورة والشبكة"),
+	"Technical bar": ("Technik-Leiste", "Barra tecnica", "Barra técnica", "Barre technique", "Техническая панель", "الشريط التقني"),
+	"The backdrop of the programme behind this infobar, or none.": ("Das Hintergrundbild der Sendung hinter dieser Infoleiste, oder keins.", "Lo sfondo del programma dietro questa infobar, oppure nessuno.", "El fondo del programa detrás de esta infobar, o ninguno.", "L'arrière-plan du programme derrière cette infobar, ou aucun.", "Фон передачи за этим инфобаром или без него.", "خلفية البرنامج خلف شريط المعلومات هذا، أو بدونها."),
 	"Above the infobar": ("Über der Infoleiste", "Sopra la barra info", "Sobre la barra de info", "Au-dessus de la barre", "Над инфопанелью", "فوق شريط المعلومات"),
 	"Below the infobar": ("Unter der Infoleiste", "Sotto la barra info", "Bajo la barra de info", "Sous la barre", "Под инфопанелью", "تحت شريط المعلومات"),
 	"These switches apply to every view of the infobar. A view that does not have an element stays as it is. Nothing moves except the bar.": ("Diese Schalter gelten für jede Ansicht der Infoleiste. Hat eine Ansicht ein Element nicht, bleibt sie, wie sie ist. Verschoben wird nur die Leiste.", "Questi interruttori valgono per ogni vista della barra info. Una vista senza un elemento resta com'è. Si sposta solo la barra.", "Estos interruptores valen para cada vista de la barra. Una vista sin un elemento queda como está. Solo se mueve la barra.", "Ces réglages valent pour chaque vue de la barre d'infos. Une vue sans un élément reste telle quelle. Seule la barre se déplace.", "Эти переключатели действуют для каждого вида инфопанели. Вид без элемента остаётся как есть. Сдвигается только панель.", "هذه المفاتيح تسري على كل عرض لشريط المعلومات. العرض الذي ليس فيه عنصر يبقى كما هو. لا يتحرك إلا الشريط."),
@@ -106,7 +112,8 @@ WORTE = {
 	"Under the logo": ("Unter dem Logo", "Sotto il logo", "Bajo el logo", "Sous le logo", "Под логотипом", "تحت الشعار"),
 	"In the bar above": ("In der Leiste", "Nella barra", "En la barra", "Dans la barre", "В панели", "في الشريط"),
 	"Where the infobar shows the number of the channel.": ("Wo die Infoleiste die Nummer des Senders zeigt.", "Dove la barra info mostra il numero del canale.", "Dónde muestra la barra el número del canal.", "Où la barre d'infos affiche le numéro de la chaîne.", "Где инфопанель показывает номер канала.", "أين يُظهر الشريط رقم القناة."),
-	"Trial 2: new card, rings and backdrop": ("Test 2: Neue Karte, Ringe und Bild", "Prova 2: nuova scheda, anelli e sfondo", "Prueba 2: tarjeta nueva, anillos y fondo", "Essai 2 : nouvelle carte, anneaux et image", "Тест 2: новая карточка, кольца и фон", "تجربة 2: بطاقة جديدة مع حلقات وصورة"),
+	"Cards": ("Karten", "Schede", "Tarjetas", "Cartes", "Карточки", "بطاقات"),
+	"The infobar as one card with the backdrop, the next programme and the channel number in cards of their own.": ("Die Infoleiste als eine Karte mit Hintergrundbild, die nächste Sendung und die Sendernummer in eigenen Karten.", "La barra info come una scheda con lo sfondo; il programma successivo e il numero del canale in schede proprie.", "La barra de info como una tarjeta con el fondo; el siguiente programa y el número del canal en tarjetas propias.", "La barre d'infos en une seule carte avec l'arrière-plan ; l'émission suivante et le numéro de chaîne dans leurs propres cartes.", "Инфопанель одной карточкой с фоном; следующая передача и номер канала в отдельных карточках.", "شريط المعلومات كبطاقة واحدة مع الخلفية، والبرنامج التالي ورقم القناة في بطاقات منفصلة."),
 	"Picture store": ("Bildablage", "Archivio immagini", "Almacén de imágenes", "Réserve d'images", "Хранилище картинок", "مخزن الصور"),
 	"Remove unused pictures after": ("Unbenutzte Bilder löschen nach", "Rimuovi immagini non usate dopo", "Borrar imágenes sin uso tras", "Supprimer les images inutilisées après", "Удалять неиспользуемые через", "حذف الصور غير المستخدمة بعد"),
 	"%s days": ("%s Tagen", "%s giorni", "%s días", "%s jours", "%s дн.", "%s يومًا"),
@@ -287,6 +294,20 @@ WORTE = {
 	"Tinted area": ("Getönte Fläche", "Area colorata", "Área teñida", "Zone teintée", "Цветная область", "منطقة ملونة"),
 	"With live TV": ("Mit Live-Bild", "Con TV in diretta", "Con TV en directo", "Avec TV en direct", "С живым ТВ", "مع بث مباشر"),
 	"Only the list": ("Nur die Liste", "Solo la lista", "Solo la lista", "Liste seule", "Только список", "القائمة فقط"),
+	"Card of the next programme": ("Karte der nächsten Sendung", "Riquadro del programma successivo", "Tarjeta del siguiente programa", "Carte de l'émission suivante", "Карточка следующей передачи", "بطاقة البرنامج التالي"),
+	"With picture": ("Mit Bild", "Con immagine", "Con imagen", "Avec image", "С картинкой", "مع صورة"),
+	"Flat, in one row": ("Flach, in einer Zeile", "Piatto, su una riga", "Plana, en una línea", "Plate, sur une ligne", "Плоская, в одну строку", "مسطحة، في سطر واحد"),
+	"Card in the corner": ("Karte in der Ecke", "Riquadro nell'angolo", "Tarjeta en la esquina", "Carte dans le coin", "Карточка в углу", "بطاقة في الزاوية"),
+	"Position of the number": ("Position der Nummer", "Posizione del numero", "Posición del número", "Position du numéro", "Положение номера", "موضع الرقم"),
+	"Top right": ("Oben rechts", "In alto a destra", "Arriba a la derecha", "En haut à droite", "Вверху справа", "أعلى اليمين"),
+	"Top left": ("Oben links", "In alto a sinistra", "Arriba a la izquierda", "En haut à gauche", "Вверху слева", "أعلى اليسار"),
+	"Bottom left, above the infobar": ("Unten links, über der Infoleiste", "In basso a sinistra, sopra la infobar", "Abajo a la izquierda, sobre la infobar", "En bas à gauche, au-dessus de l'infobar", "Внизу слева, над инфобаром", "أسفل اليسار، فوق شريط المعلومات"),
+	"Channel logo": ("Senderlogo", "Logo del canale", "Logo del canal", "Logo de la chaîne", "Логотип канала", "شعار القناة"),
+	"In the card": ("In der Karte", "Nel riquadro", "En la tarjeta", "Dans la carte", "В карточке", "داخل البطاقة"),
+	"In the infobar": ("In der Infoleiste", "Nella infobar", "En la infobar", "Dans l'infobar", "В инфобаре", "في شريط المعلومات"),
+	"Large with a line": ("Groß mit Strich", "Grande con una linea", "Grande con una línea", "Grand avec un trait", "Крупно с линией", "كبير مع خط"),
+	"Show Lumen in the main menu": ("Lumen im Hauptmenü anzeigen", "Mostra Lumen nel menu principale", "Mostrar Lumen en el menú principal", "Afficher Lumen dans le menu principal", "Показывать Lumen в главном меню", "إظهار Lumen في القائمة الرئيسية"),
+	"Puts an entry for these settings into the main menu of the receiver.": ("Setzt einen Eintrag für diese Einstellungen ins Hauptmenü des Receivers.", "Aggiunge una voce per queste impostazioni al menu principale del ricevitore.", "Añade una entrada para estos ajustes al menú principal del receptor.", "Ajoute une entrée pour ces réglages au menu principal du récepteur.", "Добавляет пункт этих настроек в главное меню ресивера.", "يضيف إدخالاً لهذه الإعدادات إلى القائمة الرئيسية للجهاز."),
 	"Look for updates by itself": ("Selbst nach Updates suchen", "Cerca aggiornamenti", "Buscar actualizaciones", "Chercher les mises à jour", "Искать обновления", "البحث عن تحديثات"),
 	"Poster storage": ("Poster-Ablage", "Archivio locandine", "Almacén de carteles", "Stockage des affiches", "Хранение постеров", "تخزين الملصقات"),
 	"Automatic": ("Automatisch", "Automatico", "Automático", "Automatique", "Автоматически", "تلقائي"),
@@ -336,7 +357,7 @@ WORTE = {
 	"newly loaded": ("neu geladen", "nuove", "nuevas", "nouvelles", "новых", "جديدة"),
 	"TMDB key set": ("TMDB-Schlüssel gesetzt", "Chiave TMDB impostata", "Clave TMDB puesta", "Clé TMDB définie", "Ключ TMDB задан", "مفتاح TMDB مضبوط"),
 	"No TMDB key: series via TVmaze only": ("Kein TMDB-Schlüssel: Serien nur über TVmaze", "Nessuna chiave TMDB: serie solo via TVmaze", "Sin clave TMDB: series solo vía TVmaze", "Pas de clé TMDB : séries via TVmaze seulement", "Нет ключа TMDB: сериалы только через TVmaze", "لا مفتاح TMDB: المسلسلات عبر TVmaze فقط"),
-	"The accent colour of bars, marks and buttons. The picture shows it on the infobar.": ("Die Akzentfarbe für Balken, Markierungen und Tasten. Das Bild zeigt sie an der Infoleiste.", "Il colore d'accento di barre, selezioni e tasti. L'immagine lo mostra sulla infobar.", "El color de acento de barras, marcas y botones. La imagen lo muestra en la infobar.", "La couleur d'accent des barres, sélections et touches. L'image la montre sur l'infobar.", "Акцентный цвет полос, выделения и кнопок. На картинке он показан на инфопанели.", "لون التمييز للأشرطة والتحديد والأزرار. الصورة تعرضه على شريط المعلومات."),
+	"The accent colour of bars, marks and buttons. The picture shows where it appears.": ("Die Akzentfarbe für Balken, Markierungen und Tasten. Das Bild zeigt, wo sie vorkommt.", "Il colore d'accento di barre, selezioni e tasti. L'immagine mostra dove compare.", "El color de acento de barras, marcas y botones. La imagen muestra dónde aparece.", "La couleur d'accent des barres, des repères et des touches. L'image montre où elle apparaît.", "Акцентный цвет полос, отметок и кнопок. На картинке видно, где он используется.", "لون التمييز للأشرطة والعلامات والأزرار. تُظهر الصورة أماكن ظهوره."),
 	"The size the skin is drawn in. 2560x1440 is sharper; 1920x1080 is for boxes that do not start with the large size.": ("Die Größe, in der der Skin gezeichnet wird. 2560x1440 ist schärfer; 1920x1080 ist für Boxen, die mit der großen Größe nicht starten.", "La dimensione in cui è disegnato lo skin. 2560x1440 è più nitido; 1920x1080 è per i box che non partono con la dimensione grande.", "El tamaño en que se dibuja el skin. 2560x1440 es más nítido; 1920x1080 es para receptores que no arrancan con el tamaño grande.", "La taille dans laquelle le skin est dessiné. 2560x1440 est plus net ; 1920x1080 est pour les box qui ne démarrent pas avec la grande taille.", "Размер, в котором рисуется скин. 2560x1440 чётче; 1920x1080 для ресиверов, которые не запускаются с большим размером.", "الحجم الذي يُرسم به المظهر. 2560x1440 أوضح؛ 1920x1080 للأجهزة التي لا تبدأ بالحجم الكبير."),
 	"How much of the TV picture shows through the panels.": ("Wie stark das Fernsehbild durch die Flächen scheint.", "Quanto l'immagine TV traspare dai pannelli.", "Cuánto se ve la imagen de TV a través de los paneles.", "À quel point l'image TV transparaît à travers les panneaux.", "Насколько ТВ-картинка просвечивает сквозь панели.", "مقدار ظهور صورة التلفاز عبر اللوحات."),
 	"The bar that appears when you zap or press OK.": ("Die Leiste, die beim Umschalten oder mit OK erscheint.", "La barra che appare quando cambi canale o premi OK.", "La barra que aparece al cambiar de canal o pulsar OK.", "La barre qui apparaît quand vous zappez ou appuyez sur OK.", "Панель, которая появляется при переключении или по OK.", "الشريط الذي يظهر عند تغيير القناة أو ضغط OK."),
@@ -411,8 +432,10 @@ def standard_zeigen(felder):
 		try:
 			vor = optionen.VORGABE.get(k)
 			wahl = feld.choices.choices if isinstance(feld, ConfigSelection) else None
+			if k == "number" and wahl and vor not in [w[0] for w in wahl]:  # this infobar does not offer the usual place: its own first choice
+				vor = wahl[0][0]
 			if isinstance(vor, str) and isinstance(wahl, list) and any(isinstance(w, tuple) and w[0] == vor for w in wahl):
-				feld.setChoices([(w[0], w[1] + ("   (%s)" % t("Standard") if w[0] == vor and w[1] != t("Standard") else "")) for w in wahl], default=feld.value)
+				feld.setChoices([(w[0], w[1] + ("   (%s)" % t("Standard") if w[0] == vor and not w[1].endswith(t("Standard")) else "")) for w in wahl], default=feld.value)
 		except Exception as fehler:
 			print("[Lumen] default mark", type(fehler).__name__)
 
@@ -659,11 +682,31 @@ class SuchFenster(MessageBox):
 			print("[Lumen] search window", type(fehler).__name__)
 
 
-ELEMENTE = ("number", "ecmbar", "weather", "badges", "rating", "artwork")
+ELEMENTE = ("number", "corner", "logo", "clock", "facts", "nextcard", "ecmbar", "weather", "badges", "rating", "artwork")
 
 
-ELEMENT_IN = {"artwork": "J", "ecmbar": "ACDE", "weather": "ACDHIJ", "badges": "ACDEIJ", "rating": "ACDEI"}  # element -> the infobars that have it
-NUMMER_IN = {"pill": "ABDEFI", "bar": "ADE", "off": "ABDEFI"}  # place of the number -> the infobars that can show it there
+ELEMENT_IN = {"logo": "I", "corner": "I", "clock": "I", "facts": "I", "nextcard": "I", "artwork": "IAB", "ecmbar": "ACE", "weather": "ACHI", "badges": "ACEI", "rating": "ACEI"}  # element -> the infobars that have it
+NUMMER_IN = {"pill": "ABE", "bar": "AE", "card": "I", "line": "I", "off": "ABEI"}  # place of the number -> the infobars that can show it there
+
+
+def ueberschrift_passend(feld):
+	"""A long name beside a wide pill: smaller letters first, then two lines, so that nothing is cut off in any language."""
+	from enigma import gFont
+	try:
+		ding = feld.instance
+		breit, hoch = ding.size().width(), ding.size().height()
+		ding.setNoWrap(1)
+		for teil in (56, 52, 48, 44, 40):  # drawn for a field 88 high; in 1080p everything is smaller by the same part
+			ding.setFont(gFont("LTitle", hoch * teil // 88))
+			if ding.calculateSize().width() <= breit:
+				return
+		ding.setNoWrap(0)
+		for teil in (34, 30, 26):
+			ding.setFont(gFont("LTitle", hoch * teil // 88))
+			if ding.calculateSize().height() <= hoch:
+				return
+	except Exception as fehler:
+		print("[Lumen] heading", type(fehler).__name__)
 
 
 class LumenElemente(ConfigListScreen, Screen):
@@ -676,19 +719,30 @@ class LumenElemente(ConfigListScreen, Screen):
 		self.skinName = ["LumenSettings"]
 		self.setTitle(t("Elements of the infobar"))
 		self.felder = [
-			("number", t("Channel number"), ConfigSelection(default=werte["number"], choices=[("pill", t("Under the logo")), ("bar", t("In the bar above")), ("off", t("Off"))])),
-			("ecmbar", t("Bar with encryption, picture and network"), ConfigSelection(default=werte["ecmbar"], choices=[("top", t("Above the infobar")), ("bottom", t("Below the infobar")), ("off", t("Off"))])),
-			("artwork", t("Pictures of the programme"), ConfigSelection(default=werte["artwork"], choices=[("backdrop", t("Backdrop")), ("poster", t("Poster instead of the logo")), ("both", t("Backdrop and poster")), ("off", t("None"))])),
+			("number", t("Channel number"), ConfigSelection(default=werte["number"], choices=[("pill", t("Under the logo")), ("bar", t("In the bar above")), ("card", t("Card in the corner")), ("line", t("Large with a line")), ("off", t("Off"))])),
+			("corner", t("Position of the number"), ConfigSelection(default=werte["corner"], choices=[("right", t("Top right")), ("left", t("Top left")), ("below", t("Bottom left, above the infobar"))])),
+			("logo", t("Channel logo"), ConfigSelection(default=werte["logo"], choices=[("top", t("In the card")), ("bottom", t("In the infobar"))])),
+			("clock", t("Clock and date"), ConfigSelection(default=werte["clock"], choices=[("bar", t("In the infobar")), ("card", t("In a card above it"))])),
+			("facts", t("Technical facts"), ConfigSelection(default=werte["facts"], choices=[("columns", t("In columns")), ("line", t("In one row"))])),
+			("artwork", t("Pictures of the programme"), ConfigSelection(default=werte["artwork"], choices=[("off", t("None")), ("backdrop", t("Backdrop")), ("poster", t("Poster instead of the logo")), ("both", t("Backdrop and poster"))])),
+			("nextcard", t("Card of the next programme"), ConfigSelection(default=werte["nextcard"], choices=[("picture", t("With picture")), ("line", t("Flat, in one row"))])),
+			("ecmbar", t("Technical bar"), ConfigSelection(default=werte["ecmbar"], choices=[("top", t("Above the infobar")), ("bottom", t("Below the infobar")), ("off", t("Off"))])),
 			("weather", t("Weather in the infobars"), ConfigYesNo(default=werte["weather"])),
 			("badges", t("Picture and sound marks"), ConfigSelection(default=werte["badges"], choices=[("icons", t("Symbols")), ("pills", t("Text pills"))])),
 			("rating", t("Rating and age at the title"), ConfigYesNo(default=werte["rating"])),
 		]
 		self.alle = dict(werte)
+		self.infobar = infobar
 		orte = [(k, n) for k, n in self.felder[0][2].choices.choices if infobar in NUMMER_IN[k]]
 		self.felder = [f for f in self.felder if infobar in ELEMENT_IN.get(f[0], "")]
 		if orte:
 			self.felder.insert(0, ("number", t("Channel number"), ConfigSelection(default=werte["number"] if werte["number"] in dict(orte) else orte[0][0], choices=orte)))
+		if infobar in ("A", "B"):  # these two have the backdrop only; it stands first, it changes the most
+			self.felder = [f for f in self.felder if f[0] != "artwork"]
+			self.felder.insert(0, ("artwork", t("Pictures of the programme"), ConfigSelection(default="backdrop" if werte["artwork"] in ("backdrop", "both") else "off", choices=[("off", t("None")), ("backdrop", t("Backdrop"))])))
 		standard_zeigen(self.felder)
+		self.felder_alle = self.felder
+		self.felder = self.sichtbar()
 		ConfigListScreen.__init__(self, [getConfigListEntry(name, feld) for _, name, feld in self.felder], session=session)
 		self["zeile"] = Label("")  # the screen of the settings: its name, pill and facts exist here too
 		self["wert"] = Label("")
@@ -700,7 +754,8 @@ class LumenElemente(ConfigListScreen, Screen):
 		self["key_yellow"] = StaticText(t("Standard"))
 		self["key_blue"] = StaticText("")
 		self["status"] = StaticText("")
-		self["hint"] = StaticText((t("Shown is what this infobar has: %s.") % name + "  " if name else "") + t("Another infobar can offer other rows. What is not listed here keeps its setting."))
+		self.hinweis = (t("Shown is what this infobar has: %s.") % name + "  " if name else "") + t("Another infobar can offer other rows. What is not listed here keeps its setting.")
+		self["hint"] = StaticText(self.hinweis)
 		self["preview"] = Pixmap()
 		self["actions"] = ActionMap(["SetupActions", "ColorActions"], {
 			"cancel": lambda: self.close(None), "red": lambda: self.close(None), "green": self.fertig, "save": self.fertig, "ok": self.fertig,
@@ -711,19 +766,46 @@ class LumenElemente(ConfigListScreen, Screen):
 			self.onChangedEntry.append(self.vorschau)
 		self.onLayoutFinish.append(self.vorschau)
 
+	def sichtbar(self):
+		"""The place of the logo is a question only while the number stands in the card, the corner only while it stands in one.
+		The flat form of the next programme fits only beside a clock that stands in the bar."""
+		w = {k: f.value for k, _, f in self.felder_alle}
+		weg = {"logo": w.get("number") != "card", "corner": w.get("number") not in ("card", "line"), "nextcard": w.get("clock") == "card"}
+		return [f for f in self.felder_alle if not weg.get(f[0])]
+
+	# as in the settings: onChangedEntry alone does not fire on every image
+	def keyLeft(self):
+		ConfigListScreen.keyLeft(self)
+		self.vorschau()
+
+	def keyRight(self):
+		ConfigListScreen.keyRight(self)
+		self.vorschau()
+
+	def neu_ordnen(self):
+		felder = self.sichtbar()
+		if len(felder) != len(self.felder):
+			stelle = self["config"].getCurrentIndex()
+			self.felder = felder
+			self["config"].setList([getConfigListEntry(name, feld) for _, name, feld in felder])
+			self["config"].setCurrentIndex(min(stelle, len(felder) - 1))
+
 	def vorschau(self, *_):
 		try:
 			if self["wert"].instance is None:
 				return
+			self.neu_ordnen()
 			art, name, feld = self.felder[self["config"].getCurrentIndex()]
 			wert = feld.value
 			for n in FAKTEN:
 				self[n].hide()
 			self["zeile"].setText(name)
+			self["hint"].setText(t("The narrow bar with encryption, picture, sound and network.") if art == "ecmbar" else self.hinweis)
 			LumenSettings.pille(self, (t("On") if wert else t("Off")) if isinstance(wert, bool) else feld.getText().split("   (")[0])
 			if isinstance(wert, bool):
 				wert = "on" if wert else "off"
-			datei = BILDER + "%s_%s.jpg" % (art, wert)
+			werte = dict(self.alle, **{k: f.value for k, _, f in self.felder_alle})
+			datei = (leiste_bild if art == "artwork" else leistenbild)(self.infobar, werte) or BILDER + "%s_%s.jpg" % (art, wert)
 			if os.path.exists(datei):
 				self["preview"].instance.setPixmap(LoadPixmap(datei))
 				self["preview"].show()
@@ -734,17 +816,17 @@ class LumenElemente(ConfigListScreen, Screen):
 
 	def standard(self):
 		"""Yellow: every row back to the curated choice. Nothing is saved before "Apply"."""
-		for k, _, feld in self.felder:
+		for k, _, feld in self.felder_alle:
 			vor = optionen.VORGABE.get(k)
-			if isinstance(feld, ConfigSelection) and feld.choices.find(vor) is None:
-				continue  # this infobar does not offer the usual place: its own first choice stays
+			if isinstance(feld, ConfigSelection) and vor not in [w[0] if isinstance(w, tuple) else w for w in feld.choices.choices]:
+				vor = feld.choices.choices[0][0]  # this infobar does not offer the usual place: its own first choice
 			feld.value = vor
 		self["config"].setList(self["config"].getList())
 		self["status"].setText(t("All rows are back at the standard. Green applies it."))
 		self.vorschau()
 
 	def fertig(self):
-		self.alle.update({k: f.value for k, _, f in self.felder})
+		self.alle.update({k: f.value for k, _, f in self.felder_alle})
 		self.close(self.alle)
 
 
@@ -976,7 +1058,7 @@ def optionen_tag():
 
 
 ERKLAERT = {  # one sentence per row of the settings, shown beside the list
-	"colour": "The accent colour of bars, marks and buttons. The picture shows it on the infobar.",
+	"colour": "The accent colour of bars, marks and buttons. The picture shows where it appears.",
 	"resolution": "The size the skin is drawn in. 2560x1440 is sharper; 1920x1080 is for boxes that do not start with the large size.",
 	"glass": "How much of the TV picture shows through the panels.",
 	"infobar": "The bar that appears when you zap or press OK.",
@@ -987,6 +1069,7 @@ ERKLAERT = {  # one sentence per row of the settings, shown beside the list
 	"channellist": "The channel list with what is on now.",
 	"folders": "What the right side shows while a folder is marked in the channel list.",
 	"_elements": "Which parts the infobar shows: weather, rating, channel number, decryption line and more. OK opens the list.",
+	"mainmenu": "Puts an entry for these settings into the main menu of the receiver.",
 	"updates": "Lumen looks for a new version once a day and tells you. Nothing is installed without you.",
 	"posters": "Where posters and backdrops are kept, so they are there right after a restart. OK opens the picture store.",
 	"preload": "At this hour Lumen fetches the pictures of the coming programmes, so they are there when you zap.",
@@ -1028,18 +1111,19 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			("colour", t("Colour"), ConfigSelection(default=wahl["colour"], choices=[("amber", t("Amber")), ("blue", t("Blue")), ("mint", t("Mint")), ("violet", t("Violet")), ("coral", t("Coral")), ("turquoise", t("Turquoise")), ("ice", t("Ice grey")), ("rose", t("Rosé")), ("lime", t("Lime")), ("lucia", "Lucia"), ("jason", "Jason")])),
 			("resolution", t("Resolution"), ConfigSelection(default=wahl.get("resolution", "1440"), choices=([("1440", t("2560x1440, as drawn"))] if optionen.darf_1440() else []) + [("1080", t("1920x1080, scaled down"))])),
 			("glass", t("Glass"), ConfigSelection(default=wahl["glass"], choices=[("light", t("Light")), ("medium", t("Medium")), ("strong", t("Opaque"))])),
-			("infobar", t("Infobar"), ConfigSelection(default=wahl["infobar"], choices=[("A", A), ("B", t("Compact, one bar")), ("C", t("With poster and short text"))] + [("D", t("Standard with backdrop")), ("E", t("Backdrop, clock on the left")), ("F", t("Compact with backdrop")), ("H", t("Corner card"))] + versuche(wahl["infobar"]))),
+			("infobar", t("Infobar"), ConfigSelection(default=wahl["infobar"], choices=infoleisten())),
+			("_elements", t("Elements of the infobar"), ConfigSelection(default="x", choices=[("x", t("OK opens the list"))])),
 			("progress", t("Progress in the infobar"), ConfigSelection(default=wahl.get("progress", "bar"), choices=[("bar", t("Thin bar")), ("area", t("Tinted area")), ("both", t("Area and bar"))])),
 			("secondinfobar", t("Second infobar"), ConfigSelection(default=wahl["secondinfobar"], choices=[("A", A), ("B", t("With posters")), ("C", t("With backdrop")), ("D", t("Tall, with backdrop and guide")), ("E", t("Poster page at the right edge"))])),
 			("eventview", t("Programme details"), ConfigSelection(default=wahl["eventview"], choices=[("A", A), ("B", t("Text only")), ("C", t("With backdrop"))])),
 			("epg", t("EPG of one channel"), ConfigSelection(default=wahl["epg"], choices=[("A", A), ("B", t("Wide list without image")), ("C", t("Portrait poster")), ("D", t("With backdrop"))])),
 			("channellist", t("Channel list"), ConfigSelection(default=wahl["channellist"], choices=[("A", A), ("B", t("Without poster")), ("C", t("Only the list")), ("D", t("With live TV"))])),
 			("folders", t("Marked folder"), ConfigSelection(default=wahl["folders"], choices=[("list", t("Only the list")), ("content", t("With its channels"))])),
-			("_elements", t("Elements of the infobar"), ConfigSelection(default="x", choices=[("x", t("OK opens the list"))])),
 			("posters", t("Poster storage"), ConfigSelection(default=wahl.get("posters", "auto"), choices=ablagen)),
 			("preload", t("Load pictures ahead"), ConfigSelection(default=wahl.get("preload", "off"), choices=[("off", t("Off"))] + [(str(h), t("Daily at %s") % ("%02d:00" % h)) for h in range(24)])),
 			("preloaddays", t("Load ahead how often"), ConfigSelection(default=wahl.get("preloaddays", "3"), choices=[("1", t("Every day")), ("3", t("Every %s days") % 3), ("7", t("Once a week"))])),
 			("updates", t("Look for updates by itself"), ConfigYesNo(default=wahl["updates"])),
+			("mainmenu", t("Show Lumen in the main menu"), ConfigYesNo(default=wahl["mainmenu"])),
 		]
 		self.elemente = {k: wahl.get(k, optionen.VORGABE[k]) for k in ELEMENTE}  # set in a list of their own, saved with the rest
 		self.ablage = {k: wahl.get(k, optionen.VORGABE[k]) for k in ("keep", "storelimit")}  # set on the page of the picture store
@@ -1124,6 +1208,8 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 			self.pille("" if art == "_elements" else (t("On") if feld.value else t("Off")) if isinstance(feld.value, bool) else feld.getText().split("   (")[0])
 			self["hint"].setText(t(ERKLAERT.get(art, "")))
 			bild = BILDER + ("infobar_%s.jpg" % next(f for k, _, f in self.felder if k == "infobar").value if art == "_elements" else "%s_%s.jpg" % (art, wert))
+			if art in ("infobar", "_elements"):  # the chosen infobar with the elements chosen for it
+				bild = leiste_bild(next(f for k, _, f in self.felder if k == "infobar").value, self.elemente) or bild
 			fakten = self.fakten(art, feld)
 			for n in FAKTEN:
 				self[n].hide()
@@ -1178,6 +1264,7 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 		if not (text or "").strip():  # a row without a value of its own shows no empty pill
 			self["wert"].hide()
 			self["zeile"].instance.resize(eSize(max(10, rechts - self["zeile"].instance.position().x()), self["zeile"].instance.size().height()))
+			ueberschrift_passend(self["zeile"])
 			return
 		self["wert"].show()
 		weite = min(breit, feld.calculateSize().width() + hoch)
@@ -1185,6 +1272,7 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 		feld.move(ePoint(rechts - weite, oben))
 		name = self["zeile"].instance  # the row's name gets all the room left of the pill
 		name.resize(eSize(max(10, rechts - weite - hoch // 2 - name.position().x()), name.size().height()))
+		ueberschrift_passend(self["zeile"])
 
 	def fakten(self, art, feld):
 		"""Rows without a picture of their own get figures: None, or tiles (heading, figure, line below), a fill level, the choices."""
@@ -1194,9 +1282,9 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 				"wahl": [(t("Yellow"), t("looks for a new version now"), False)]}
 		if art == "_elements":  # what the chosen infobar shows now, in place of a picture
 			leiste = next(f for k, _, f in self.felder if k == "infobar").value
-			namen = {"number": "Channel number", "ecmbar": "Bar with encryption, picture and network", "artwork": "Pictures of the programme", "weather": "Weather in the infobars", "badges": "Picture and sound marks", "rating": "Rating and age at the title"}
-			werte = {"pill": "Under the logo", "bar": "In the bar above", "off": "Off", "top": "Above the infobar", "bottom": "Below the infobar", "backdrop": "Backdrop", "poster": "Poster instead of the logo", "both": "Backdrop and poster", "icons": "Symbols", "pills": "Text pills", True: "On", False: "Off"}
-			zeilen = [(t(namen[k]), t(werte.get(self.elemente.get(k), str(self.elemente.get(k)))), False) for k in ELEMENTE if k in namen and leiste in (NUMMER_IN.get(self.elemente.get(k), "") if k == "number" else ELEMENT_IN.get(k, ""))]
+			namen = {"number": "Channel number", "corner": "Position of the number", "logo": "Channel logo", "nextcard": "Card of the next programme", "ecmbar": "Technical bar", "clock": "Clock and date", "facts": "Technical facts", "artwork": "Pictures of the programme", "weather": "Weather in the infobars", "badges": "Picture and sound marks", "rating": "Rating and age at the title"}
+			werte = {"pill": "Under the logo", "picture": "With picture", "bar": "In the bar above", "card": "Card in the corner", "line": "Large with a line", "off": "Off", "top": "Above the infobar", "bottom": "Below the infobar", "backdrop": "Backdrop", "poster": "Poster instead of the logo", "both": "Backdrop and poster", "columns": "In columns", "icons": "Symbols", "pills": "Text pills", True: "On", False: "Off"}
+			zeilen = [(t(namen[k]), t({"top": "In the card", "bottom": "In the infobar", "right": "Top right", "left": "Top left", "below": "Bottom left, above the infobar"}[self.elemente.get(k)] if k in ("logo", "corner") else werte.get(self.elemente.get(k), str(self.elemente.get(k)))), False) for k in ELEMENTE if k in namen and self.elemente.get("number") in {"logo": ("card",), "corner": ("card", "line")}.get(k, (self.elemente.get("number"),)) and leiste in (NUMMER_IN.get(self.elemente.get(k), "") if k == "number" else ELEMENT_IN.get(k, ""))]
 			return {"kacheln": [], "wahl": zeilen} if zeilen and not os.path.exists(BILDER + "infobar_%s.jpg" % leiste) else None
 		if art not in ("posters", "preload", "preloaddays"):
 			return None
@@ -1397,7 +1485,7 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 	def mehr(self):
 		if self.laeuft:
 			return
-		punkte = [(t("Tonight at 20:15"), "abend"), (t("Setup assistant"), "assistent"), (t("Picture store"), "ablage"), (t("Load pictures ahead now"), "vorab"), (t("Bouquets for loading ahead"), "vorab_wahl"), (t("Weather place") + ((":  " + ort_gesetzt()) if ort_gesetzt() else ""), "wetter"), (t("TMDB key"), "tmdb"), (t("TheTVDB key") + ((":  " + t("set")) if schluessel_gesetzt(SCHLUESSEL_TVDB) else ""), "tvdb"), (t("Search again for posters not found"), "poster"), (t("Back up the settings now"), "sichern")]
+		punkte = [(t("Tonight at 20:15"), "abend"), (t("Setup assistant"), "assistent"), (t("Picture store"), "ablage"), (t("Load pictures ahead now"), "vorab"), (t("Bouquets for loading ahead"), "vorab_wahl"), (t("Weather place") + ((":  " + ort_gesetzt()) if ort_gesetzt() else ""), "wetter"), (t("TMDB key") + ((":  " + t("set")) if schluessel_gesetzt() else ""), "tmdb"), (t("TheTVDB key") + ((":  " + t("set")) if schluessel_gesetzt(SCHLUESSEL_TVDB) else ""), "tvdb"), (t("Search again for posters not found"), "poster"), (t("Back up the settings now"), "sichern")]
 		if optionen.laufwerk() and os.path.isfile(optionen.laufwerk() + "lumen.json"):
 			punkte.append((t("Load the backed-up settings"), "laden"))
 		if schluessel_gesetzt():
@@ -1827,6 +1915,16 @@ def autostart(reason, session=None, **kwargs):
 		schnellstart_bilder()
 		ohne_skin_setup()
 		zweite_infobar_einmal()
+		try:
+			from .epgzeilen import einrichten
+			einrichten()
+		except Exception as fehler:
+			print("[Lumen] guide rows", type(fehler).__name__, fehler)
+		try:
+			from .einstellzeilen import einrichten as zeilen_einrichten
+			zeilen_einrichten()
+		except Exception as fehler:
+			print("[Lumen] setting rows", type(fehler).__name__, fehler)
 	if reason == 0 and session is not None and os.path.exists(ERSTMALS):  # once after the first installation
 		try:
 			os.remove(ERSTMALS)
@@ -1868,10 +1966,18 @@ def poster_suchen(session, service=None, **kwargs):
 		print("[Lumen] poster search", type(fehler).__name__)
 
 
+def hauptmenue(menuid, **kwargs):
+	"""Entry in the main menu, only when switched on in the settings; read each time the menu opens."""
+	if menuid != "mainmenu" or not optionen.lesen()["mainmenu"]:
+		return []
+	return [("Lumen", main, "lumen", 45)]
+
+
 def Plugins(**kwargs):
 	return [
 		PluginDescriptor(name=t("Lumen: search poster again"), description="Lumen", where=PluginDescriptor.WHERE_CHANNEL_CONTEXT_MENU, fnc=poster_suchen),
 		PluginDescriptor(name="Lumen", description=t("Lumen settings"), where=PluginDescriptor.WHERE_PLUGINMENU, icon="plugin.png", fnc=main),
 		PluginDescriptor(name=t("Tonight at 20:15"), description="Lumen", where=[PluginDescriptor.WHERE_PLUGINMENU, PluginDescriptor.WHERE_EVENTINFO], icon="plugin.png", fnc=heute_abend),
+		PluginDescriptor(name="Lumen", description=t("Lumen settings"), where=PluginDescriptor.WHERE_MENU, fnc=hauptmenue),
 		PluginDescriptor(where=PluginDescriptor.WHERE_SESSIONSTART, fnc=autostart),
 	]

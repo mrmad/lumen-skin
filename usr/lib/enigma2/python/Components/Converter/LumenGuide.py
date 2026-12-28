@@ -13,10 +13,12 @@ try:
 	from enigma import eEPGCache
 	import NavigationInstance
 	from Components.Converter.Converter import Converter
+	from Components.Converter.Poll import Poll
 	from Components.Element import cached
 	from Components.Converter.LumenText import t
 except ImportError:  # test on a computer
 	Converter, cached, t = object, (lambda f: f), (lambda wort, kurz=None: wort)
+	Poll = type("Poll", (), {})
 	eEPGCache = NavigationInstance = None
 
 DAUER = 20  # seconds an answer is kept: several widgets ask, and the search through the whole EPG costs time
@@ -200,17 +202,54 @@ def text(art, ref):
 	return ""
 
 
-class LumenGuide(Converter):
+def laufende_sendung(quelle):
+	"""The event of the source this converter hangs on, through other converters."""
+	while quelle is not None and not hasattr(quelle, "event"):
+		quelle = getattr(quelle, "source", None)
+	return getattr(quelle, "event", None)
+
+
+class LumenGuide(Poll, Converter):
 	def __init__(self, type):
 		Converter.__init__(self, type)
+		Poll.__init__(self)
 		self.type = type
+		if type == "Left":  # counts down: asked again when the bar appears and while it stands
+			self.poll_interval = 15000
+			self.poll_enabled = True
+
+	def poll(self):
+		if self.type == "Left":
+			self.changed((self.CHANGED_DEFAULT,))
+
+	@cached
+	def getBoolean(self):
+		"""Whether there is a programme at all: a channel without a guide shows no empty marks."""
+		return laufende_sendung(self.source) is not None
+
+	boolean = property(getBoolean)
 
 	@cached
 	def getText(self):
 		try:
+			if self.type.startswith("Word:"):  # a word of the skin that goes together with the programme
+				from Components.Converter.LumenText import t as wort
+				return wort(self.type[5:])
+			if self.type == "Title":  # without a guide the name of the channel stands in the place of the title
+				ereignis = laufende_sendung(self.source)
+				titel = ereignis and ereignis.getEventName()
+				if not titel:
+					info = NavigationInstance.instance.getCurrentService()
+					info = info and info.info()
+					titel = info and info.getName()
+				return titel or ""
 			if self.type == "Story":
 				ereignis = getattr(self.source, "event", None)
 				return geschichte(ereignis) if ereignis else ""
+			if self.type == "Left":  # the running programme itself knows its end, also before the EPG holds the channel
+				ereignis = getattr(self.source, "event", None)
+				if ereignis and ereignis.getBeginTime() and ereignis.getDuration():
+					return str(max(0, int(ereignis.getBeginTime() + ereignis.getDuration() - time() + 59) // 60))
 			ref = NavigationInstance.instance.getCurrentlyPlayingServiceReference()
 			ref = ref and ref.toString()
 			if not ref:
@@ -221,7 +260,10 @@ class LumenGuide(Converter):
 			if schluessel not in _merker or jetzt - _merker[schluessel][0] > DAUER:
 				if len(_merker) > 40:
 					_merker.clear()
-				_merker[schluessel] = (jetzt, text(self.type, ref))
+				antwort = text(self.type, ref)
+				if not antwort:  # right after zapping the EPG may not hold the channel yet: ask again next time
+					return antwort
+				_merker[schluessel] = (jetzt, antwort)
 			return _merker[schluessel][1]
 		except Exception as fehler:
 			print("[LumenGuide]", self.type, type(fehler).__name__)

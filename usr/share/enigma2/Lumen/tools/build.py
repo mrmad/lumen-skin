@@ -12,6 +12,8 @@ import upscale
 import extras
 import varianten
 import aufloesung
+import epgbilder
+import logobild
 ORT = "/usr/share/enigma2"
 S = os.environ.get("LUMEN_SKINS", ORT)  # another folder, only for tests
 # Converted to 2560x1440 from the MetrixHD on the box (upscale.py), the skin contains no file of MetrixHD
@@ -100,6 +102,7 @@ for name in sorted((inhalt(S + "/MetrixHD") | inhalt(S + "/MetrixHD/WQHD")) - se
 verknuepfen("icons", {**bilder("graphics/lists"), **schalter})
 verknuepfen("icons/message", bilder("graphics/lists/message"))
 verknuepfen("buttons", bilder("graphics/keys"))
+verknuepfen("epg", bilder("graphics/epg"))
 # Weather plugin (MSN): its icon server no longer answers, the plugin looks into <skin>/weather_icons/ first
 WETTER = {"storm": (0, 1, 2, 3, 4, 17, 35, 37, 38, 39, 45, 47), "snow": (5, 6, 7, 13, 14, 15, 16, 18, 41, 42, 43, 46), "rain": (8, 9, 10, 11, 12, 40),
     "fog": (19, 20, 21, 22), "clouds": (23, 24, 25, 26, 27, 28), "partly": (29, 30, 44), "moon": (31, 33), "sun": (32, 34, 36)}
@@ -115,27 +118,61 @@ for art, codes in WETTER.items():
 if not os.path.exists("/proc/stb/info/vumodel") and os.path.isfile(Z + "bootlogo_hd.mvi"):
     import shutil
     shutil.copyfile(Z + "bootlogo_hd.mvi", Z + "bootlogo.mvi")
+# pages of settings and other windows -> the key of the menu symbol they get
+SEITEN = {"Recording": "recording_setup", "MovieSelection": "movie_selection", "Timeshift": "timshift_setup", "Usage": "usage_setup", "Subtitle": "subtitle_setup", "AutoLanguage": "autolanguage_setup",
+	"UserInterface": "user_interface", "RemoteButton": "remote_setup", "ChannelSelection": "channelselection_setup", "Display": "display_setup", "Keyboard": "keyboard", "EPG": "epg_setup", "EPGMulti": "setup_epgmulti",
+	"EPGEnhanced": "setup_epgenhanced", "EPGInfobar": "setup_epginfobar", "EPGInfobarGraphical": "setup_epginfobargraphical", "EPGGraphical": "setup_epggraphical", "EPGVertical": "setup_epgvertical", "HardDisk": "harddisk_setup",
+	"Logs": "logs_setup", "dvdplayer": "dvdplayer_setup", "SpecialFeatures": "specialfeatures_menu", "OSD3D": "setup_osd3d", "OscamInfo": "oscam_info", "HDMICEC": "hdmicec", "Audio": "audio_setup", "SleepTimer": "sleep",
+	"VolumeAdjust": "volume_adjust", "Tuner": "tuner_setup", "CISettings": "ci_settings", "RecordTimer": "timer_edit", "Playback": "playback_setup", "CiSelection": "ci_selection", "Softcam": "softcam_settings",
+	"NetworkServicesSetup": "networkservices_setup", "NetworkInadynSetup": "Inadyn_setup", "NetworkMiniDLNASetup": "minidlna_setup", "NetworkuShareSetup": "netushare_setup", "NetworkSambaSetup": "netsamba_setup",
+	"NetworkNFSSetup": "netnfs_setup", "Password": "password_setup", "FileCommander": "filecommand", "StorageDeviceAction": "device_manager", "DeviceManagerMountPoints": "mount_manager", "Picon": "picon_setup",
+	"WeatherSettings": "Weather_MSN", "DNS": "dns_setup", "SecParameterSettings": "SecParameterSettings", "ShootYourScreen": "picture_info_screen", "specialjump": "numzapext_setup",
+	"LocationBox": "backup_location", "InformationReceiver": "receiver_info_screen", "InformationTuner": "tuner_info_screen", "InformationStorage": "storage_info_screen", "InformationMemory": "memory_info_screen",
+	"InformationMultiBoot": "multiboot_info_screen", "InformationStreaming": "streaming_info_screen", "InformationGeolocation": "geolocation_info_screen", "InformationService": "service_info_screen",
+	"InformationPicture": "picture_info_screen", "InformationBenchmark": "benchmark_info_screen", "SoftcamPanel": "cam", "VideoEnhancementSetup": "videoenhancement_setup", "LocaleSelection": "locale_setup",
+	"InputDeviceSelection": "input_device_setup", "uShareSelection": "netushare_setup", "FastScanScreen": "fastscan", "AudioSelection": "audio_menu", "LED_GigaSetup": "LED_Giga", "ConflictTimerOverview": "timer_edit",
+	"VirtualKeyboard": "keyboard", "Subtitles": "subtitle_selection", "ScanSetup": "manual_scan", "ScanSimple": "auto_scan", "PermanentClockMenu": "permanent_clock", "LEDBrightnessSetup": "led_setup",
+	"LCDdisplayMenu": "display_setup", "PermanentVfdClockMenu": "permanent_clock", "VFD_INISetup": "VFD_INI", "supportchannel_YTChannel": "supportchannel_YTChannel", "CIselectMainMenu": "ci_selection",
+	"PiconsUpdaterView": "picon_setup", "UI3DSetupScreen": "setup_osd3d", "FileCommanderContextMenu": "filecommand", "ExtensionsList": "plugin_selection", "MultiBootWizard": "multiboot", "BackupSettingsView": "backup_system",
+	"ServiceScan": "scan", "CrashlogReportConfiguration": "logs_setup", "NetflixEd": "Netflix Plugin", "SimpleChannelSelection": "channelselection_setup"}
+
+
+# groups of windows ("keys"): the character MetrixHD gives them -> the key of the menu symbol
+GRUPPEN = {0xE912: "information", 0xE960: "network_info_screen", 0xE964: "netmounts_manager", 0xE9A7: "network", 0xE9BD: "network", 0xE911: "channelselection_setup", 0xE97A: "scan", 0xE9B4: "scan",
+	0xE9B6: "setup", 0xE9BF: "parental_setup", 0xE91E: "cccam_info", 0xE9C0: "script_manager", 0xE90F: "harddisk_setup", 0xE9B9: "timermenu", 0xE9C1: "ci_settings", 0xE9C2: "software_update", 0xE956: "plugin_selection",
+	0xE903: "bluetooth_setup", 0xE9BB: "Weather_MSN", 0xE9BE: "youtubetv", 0xE9C3: "package_manager", 0xE9C4: "movie_selection", 0xE94C: "distribution_info_screen", 0xE984: "channelselection_setup", 0xE90B: "tempfancontrol",
+	0xE9A2: "timer_edit", 0xE9A1: "powertimer_edit", 0xE9C5: "powertimer_edit", 0xE9B5: "video_setup", 0xE909: "filecommand", 0xE982: "tuner_setup", 0xE980: "sat_ip_client", 0xE97E: "positioner_setup", 0xE904: "openwebif",
+	0xE910: "hdmicec", 0xE976: "pip_setup", 0xE913: "iptv_config", 0xE96C: "Weather_MSN", 0xE992: "volume_adjust", 0xE981: "streaming_info_screen", 0xE929: "epgrefresh", 0xE930: "epgimporter", 0xE9BA: "animation_setup",
+	0xE974: "buttonsetup_setup", 0xE91F: "ci_settings", 0xE9C8: "Weather_MSN", 0xE9C9: "backup_image", 0xE9CB: "software_manager", 0xE9CD: "media_player", 0xE9CE: "Chromium Plugin", 0xE9D0: "information", 0xE9B1: "remote_setup",
+	0xE9D1: "movie_selection", 0xE97F: "SecParameterSettings", 0xE9B3: "multiboot", 0xE9DC: "e2mdb", 0xE942: "datetime_setup", 0xE902: "datetime_setup", 0xE98C: "softcam_settings"}
+
+
 def menuesymbole(ordner):
 	"""All menus use Lumen's own symbol font: a fine line, in lists and in the large tile. Every menu key gets a character, also keys a newer MetrixHD adds."""
 	import glob
 	eigene = dict(re.findall(r'<menu key="([^"]*)" image="([^"]*)"', open(ordner + "skin.xml", encoding="utf-8").read()))
 	standard = eigene.get("default", "")
+	seite = lambda m: m.group(1) + m.group(2) + m.group(3) + (eigene.get(SEITEN.get(m.group(2), "setup")) or standard) + m.group(4)
 	for datei in glob.glob(ordner + "*.xml") + glob.glob(ordner + "screens/*.xml"):
 		text = open(datei, encoding="utf-8").read()
 		neu = text
 		if not datei.endswith("/skin.xml"):
 			neu = re.sub(r'(<menu key=")([^"]*)(" image=")[^"]*(")', lambda m: m.group(1) + m.group(2) + m.group(3) + eigene.get(m.group(2), standard) + m.group(4), neu)
+			neu = re.sub(r'(<(?:setup|screen) key=")([^"]*)(" image=")[^"]*(")', seite, neu)
+			neu = re.sub(r'(<(?:setup|screen) keys="[^"]*" image=")([^"])(")', lambda m: m.group(1) + (eigene.get(GRUPPEN.get(ord(m.group(2)), "setup")) or standard) + m.group(3), neu)
 			# MetrixHD also names several keys in one tag: these get the default here, skin.xml names each of them
 			neu = re.sub(r'(<menu keys="[^"]*" image=")[^"]*(")', lambda m: m.group(1) + standard + m.group(2), neu)
 		neu = re.sub(r'(<widget name="traffic_[a-z]+"[^>]*alphatest=")on(")', r"\1blend\2", neu)  # feed status light: soft edges and glow
 		neu = re.sub(r"\n[ \t]*MultiContentEntryPixmap\w*\([^\n]*# index \d+ is the div pixmap[^\n]*", "", neu)  # MetrixHD's bluish divider under each row
 		neu = re.sub(r'(<widget name="menuimage"[^>]*font=")MetrixLogos;', r"\1LumenIcons;", neu)
+		neu = re.sub(r'(<widget name="Image"[^>]*font=")MetrixLogos;', r"\1LumenIcons;", neu)
 		neu = re.sub(r'(<template [^>]*fonts="[^"]*)MetrixLogos;', r"\1LumenIcons;", neu)
 		if neu != text:
 			open(datei, "w", encoding="utf-8").write(neu)
 
 
 menuesymbole(Z)
+print("Pictures of the guides:", epgbilder.anwenden(Z), "logo:", logobild.anwenden(Z))
 optionen.nachziehen(Z, WAHL)
 extras.anwenden(Z)
 print("Elements of the infobar changed:", varianten.elemente(Z, WAHL))
@@ -153,7 +190,7 @@ tot = [w + "/" + d for w, ds, fs in os.walk(S + "/Lumen") for d in ds + fs if no
 print("Broken links:", len(tot), *tot[:5])
 # Loading ahead makes the image formats the views have asked for. When other views are chosen, the old list goes:
 # the receiver then notes anew what the views in use show (Components/Renderer/LumenPoster.py, format_merken).
-ansichten = "|".join(str(WAHL.get(k, "")) for k in ("infobar", "secondinfobar", "channellist", "epg", "eventview", "resolution", "artwork", "number"))
+ansichten = "|".join(str(WAHL.get(k, "")) for k in ("infobar", "secondinfobar", "channellist", "epg", "eventview", "resolution", "artwork", "clock", "facts", "number", "nextcard", "logo"))
 try:
 	alt = open(optionen.ETC + "/lumen_formats.views", encoding="utf-8").read()
 except OSError:

@@ -396,7 +396,9 @@ def feld(art, werte, frei, stream, bild, ton):
 		if nr in (3, 4, 7):  # 0 = ECM icon, 1 = icon for free channels, 2 = empty
 			return ("1" if (ton if nr == 4 else bild) else "2") if offen else ("0" if ecm else "2")
 		return "0" if ecm and not frei else "1"
-	if art == "Notice":
+	if art == "NoticeShort" and frei and not stream:  # beside an open lock no word is needed
+		return ""
+	if art in ("Notice", "NoticeShort"):
 		if frei:
 			return _t("IPTV stream" if stream else "Free to air")
 		if werte:
@@ -482,7 +484,7 @@ class LumenEcm(Poll, Converter):
 		werte = {} if frei else lesen(eigene) or gemerkt.get(ref, {}) or passend(info) or vom_paar(eigene)
 		if not frei and not werte and monotonic() - lage["seit"] >= 3 and bildformat(info):  # the softcam gets three seconds to write its file
 			werte = vom_modul(eigene)
-		if not frei and not werte and self.type in ("Notice", "System", "Short1"):
+		if not frei and not werte and self.type in ("Notice", "NoticeShort", "System", "Short1"):
 			try:
 				paare = [("%04X" % p[0], "%04X" % p[1]) for p in (info.getInfoObject(iServiceInformation.sCAIDPIDs) or [])]
 			except Exception as fehler:

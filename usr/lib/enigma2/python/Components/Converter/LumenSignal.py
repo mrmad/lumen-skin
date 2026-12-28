@@ -25,3 +25,20 @@ class LumenSignal(Converter):
 		return wert
 
 	text = property(getText)
+
+	# "Bar": the strength for a progress bar, nothing on a stream
+	@cached
+	def getValue(self):
+		try:
+			ref = NavigationInstance.instance.getCurrentlyPlayingServiceReference()
+			if ref and ist_stream(ref.toString()):
+				return 0
+		except Exception as fehler:
+			print("[LumenSignal]", fehler)
+		return getattr(self.source, "value", 0) or 0
+
+	value = property(getValue)
+
+	@property
+	def range(self):
+		return getattr(self.source, "range", 65536)

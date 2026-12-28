@@ -19,7 +19,7 @@ Ricevitori su cui il funzionamento di Lumen è confermato. Tutto il resto non è
 
 | Ricevitore | Immagine | Lumen | Confermato da |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 2.2 | il mio ricevitore, usato ogni giorno |
+| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 2.3 | il mio ricevitore, usato ogni giorno |
 | Vu+ Uno 4K SE | OpenATV 8.0 | 2.0, 1920x1080 | il mio ricevitore, seconda immagine |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | segnalazione di un utente nel thread del forum |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | segnalazione di un utente nel thread del forum |
@@ -44,23 +44,21 @@ Funziona su un altro ricevitore? Scrivi ricevitore, build dell’immagine e vers
 - Su richiesta le immagini dei prossimi programmi vengono caricate in anticipo, così sono già pronte quando scorri.
 - Un piccolo menu di impostazioni: undici colori, intensità del vetro, la risoluzione e alcune viste. Poche opzioni, di proposito. Mille opzioni non rendono una skin migliore, solo più piena.
 
-## Novità della 2.2
+## Novità della 2.3
 
-- **Impostazioni** divise in gruppi. Ogni riga ha un'anteprima e una frase che la spiega, e il valore standard è segnato.
-- **Configurazione guidata** in sette passi invece di tredici: scegli uno stile pronto o imposta ogni vista da te. Un'etichetta dice se la vista mostra una locandina, uno sfondo o nessuna immagine del programma.
-- **Registrazioni** con sfondo largo, locandina, durata, dimensione e descrizione, nella lista di OpenATV e in Enhanced Movie Center.
-- **Archivio immagini** su una pagina propria: quante immagini, quanto spazio, l'ultimo caricamento, e l'eliminazione di tutte le immagini.
-- **Caricamento anticipato** ogni giorno, ogni 3 giorni o una volta a settimana, per i bouquet che scegli. Se viene interrotto, riprende dopo il riavvio.
-- **Ricerca delle locandine** prima nella lingua del canale. Se manca un'immagine, premi MENU nella lista canali e scegli la nuova ricerca di Lumen.
-- **Elementi della barra info** in un solo elenco: meteo, simboli, voto, numero del canale e la barra con decodifica, immagine e rete.
-- **Meno memoria:** le immagini già mostrate non restano più in enigma2. La ricerca si ferma mentre cambi canale.
-- **Ricevitori HiSilicon** come lo Zgemma H9 usano da soli 1920x1080, perché lì 2560x1440 non parte con OpenATV 8.1.0.
+- **Barra info personalizzabile**, numero 2 nell'elenco. Scegli dove sta l'orologio, se i dati tecnici stanno in colonne o su una riga e se mostrare uno sfondo, una locandina, entrambi o nessuna immagine. Il programma successivo ha una scheda propria, il segnale è una barra sottile con il valore in dB. L'anteprima mostra esattamente ciò che hai scelto.
+- **Numero del canale** in questa barra: in una scheda o grande con una linea, in uno di tre angoli.
+- **Barre info numerate**, uguali nelle impostazioni e nella configurazione guidata. La barra standard e quella compatta hanno ora un interruttore per lo sfondo.
+- **Schede**, un nuovo stile nella configurazione guidata. Se imposti tutto da te, lì trovi una pagina per gli elementi della barra info.
+- **EPG ridisegnati:** quello grafico, quello verticale e quello nella barra info. I titoli lunghi nell'EPG con più canali non vengono più tagliati.
+- **Lumen nel menu principale**, se lo vuoi lì.
+- **Messo in ordine:** molti piccoli punti in cui il testo stava sopra un'immagine o era tagliato, quasi tutti in 1920x1080.
 
 L'elenco completo è nel [changelog](../CHANGELOG.md) (in inglese).
 
 ## Schermate
 
-Le schermate arrivano direttamente dal mio Vu+ Uno 4K SE. Solo i dati VPN sono oscurati. Le immagini delle impostazioni, della configurazione guidata e delle registrazioni vengono da un sistema di prova.
+Le schermate arrivano direttamente dal mio Vu+ Uno 4K SE. Solo i dati VPN sono oscurati. Le immagini della barra info personalizzabile, dell'EPG grafico, dell'EPG con più canali, delle impostazioni, della configurazione guidata e delle registrazioni vengono da un sistema di prova.
 
 ### Infobar
 
@@ -73,14 +71,21 @@ Le schermate arrivano direttamente dal mio Vu+ Uno 4K SE. Solo i dati VPN sono o
 5. VPN e indirizzo di rete
 6. Ora, data, meteo, tuner da A a H e livello del segnale (per IPTV: bitrate)
 
-Nelle impostazioni di Lumen ci sono sei viste. Le tre con immagine di sfondo sono nuove nella 2.0, i titoli sull’immagine continuano a scorrere.
+Nelle impostazioni di Lumen ci sono sei barre info, ognuna con il suo numero. La numero 2 è nuova nella 2.3 e si può personalizzare. Ecco quattro delle sue combinazioni:
+
+![Barra info personalizzabile](images/infobar-adjustable.jpg)
 
 | | |
 |---|---|
 | ![Standard](images/infobar.jpg)<br>Standard | ![Compatta, una barra](images/infobar-compact.jpg)<br>Compatta, una barra |
-| ![Con locandina e testo](images/infobar-poster.jpg)<br>Con locandina e testo | ![Standard con sfondo](images/infobar-backdrop.jpg)<br>Standard con sfondo |
-| ![Sfondo, orologio a sinistra](images/infobar-backdrop-clock-left.jpg)<br>Sfondo, orologio a sinistra | ![Compatta con sfondo](images/infobar-backdrop-compact.jpg)<br>Compatta con sfondo |
+| ![Con locandina e testo](images/infobar-poster.jpg)<br>Con locandina e testo | ![Sfondo, orologio a sinistra](images/infobar-backdrop-clock-left.jpg)<br>Sfondo, orologio a sinistra |
 | ![Scheda d'angolo](images/infobar-corner-card.jpg)<br>Scheda d'angolo | |
+
+I numeri 1 e 3 con lo sfondo acceso:
+
+| | |
+|---|---|
+| ![Standard con sfondo](images/infobar-backdrop.jpg)<br>Standard con sfondo | ![Compatta con sfondo](images/infobar-backdrop-compact.jpg)<br>Compatta con sfondo |
 
 ### Seconda infobar
 
@@ -126,6 +131,7 @@ L’EPG di un canale mostra un’immagine di scena sopra la descrizione. Nei det
 | | |
 |---|---|
 | ![EPG di un canale](images/epg.jpg)<br>EPG di un canale | ![Dettagli del programma](images/programme-details.jpg)<br>Dettagli del programma |
+| ![EPG grafico](images/epg-graphical.jpg)<br>EPG grafico | ![Più canali](images/epg-multi.jpg)<br>Più canali |
 
 ### Programmi senza immagine
 
@@ -181,7 +187,7 @@ Lo script controlla immagine e risoluzione e installa i pacchetti mancanti dal f
 Nella [pagina delle release](https://github.com/mrmad/lumen-skin/releases) c’è anche un file IPK. Copialo in `/tmp` sul ricevitore ed esegui:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.2_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.3_all.ipk
 ```
 
 L’IPK costruisce la skin, ma non riavvia nulla e non cambia skin. Scegli poi Lumen nella selezione delle skin e imposta “Channel Selection Screen” su “List and event details” e “Channel Selection List” su “Picture list with remaining time”. Per rimuoverlo scegli prima un’altra skin, poi esegui `opkg remove enigma2-plugin-skins-lumen`.
@@ -195,19 +201,20 @@ In **Plugin › Lumen** puoi scegliere:
 | Colore | Ambra, Blu, Menta, Viola, Corallo, Turchese, Grigio ghiaccio, Rosa, Lime, Lucia, Jason; Lucia e Jason hanno un secondo colore d’accento |
 | Risoluzione | 2560x1440, come disegnato · 1920x1080, ridotto (2560x1440 solo da OpenATV 8.1 e sui ricevitori che la offrono) |
 | Vetro | Leggero · Medio · Coprente (quanto si vede l’immagine attraverso le barre) |
-| Barra info | Standard · Compatta, una barra · Con locandina e testo · Standard con sfondo · Sfondo, orologio a sinistra · Compatta con sfondo · Scheda d'angolo |
+| Barra info | 1 Standard · 2 Personalizzabile, con barra SNR · 3 Compatta, una barra · 4 Con locandina e testo · 5 Sfondo, orologio a sinistra · 6 Scheda d'angolo |
+| Elementi della barra info | Ogni barra offre solo ciò che possiede. **Standard:** sfondo acceso o spento, numero del canale (sotto il logo, nella barra, spento), barra tecnica (sopra, sotto, spenta), meteo, simboli audio e video (simboli o etichette), voto ed età. **Compatta:** sfondo, numero del canale. **Personalizzabile:** numero del canale (scheda, grande con linea, spento) e il suo angolo, posto del logo, orologio (nella barra o in una scheda sopra), dati tecnici (colonne o una riga), immagini (nessuna, sfondo, locandina al posto del logo, entrambi), scheda del programma successivo, meteo, simboli, voto ed età |
 | Avanzamento nella barra | Barra sottile · Area colorata · Area e barra |
 | Seconda barra info | Standard · Con locandine · Con immagine di sfondo · Alta, con sfondo e guida · Pagina locandina sul bordo destro |
 | Dettagli programma | Standard · Solo testo · Con immagine di sfondo |
 | EPG di un canale | Standard · Lista larga senza immagine · Locandina verticale · Con immagine di sfondo |
 | Lista canali | Standard · Senza locandina · Solo la lista · Con TV in diretta |
 | Cartella selezionata | Solo la lista · Con i suoi canali (nome, numero di canali e cosa va in onda sui primi dieci) |
-| Elementi della barra info | Numero del canale (sotto il logo, nella barra, spento) · barra con decodifica, immagine e rete (sopra, sotto, spenta) · meteo · simboli audio e video (simboli o etichette) · voto ed età al titolo. Compare solo ciò che la barra scelta possiede |
 | Archivio locandine | Automatico (chiavetta, scheda o SSD, mai un disco rigido) · Memoria interna · Solo memoria · un'unità a scelta |
 | Cerca aggiornamenti | Sì / No |
 | Carica le immagini in anticipo | Spento · ogni giorno a un'ora a scelta (solo con disco rigido, SSD o chiavetta USB come archivio delle locandine) |
 | Ogni quanto caricare | Ogni giorno · Ogni 3 giorni · Una volta a settimana |
 | Archivio immagini (OK sulla riga dell'archivio locandine) | Bouquet da precaricare · Elimina le immagini non usate dopo 1–60 giorni · Dimensione massima 2, 5, 10 o 20 GB · Elimina tutte le immagini |
+| Mostra Lumen nel menu principale | Sì / No |
 
 Ogni vista mostra un'anteprima accanto all'elenco, e ogni riga una frase che la spiega. Il verde salva. Poi la skin viene ricostruita sul ricevitore, ci vuole circa un minuto, e l’interfaccia si riavvia. Ogni costruzione parte dai file originali della skin, quindi puoi sempre tornare a Standard e Amber. Le scelte sono salvate in `/etc/enigma2/lumen.json` e restano dopo gli aggiornamenti. Per ricolorare le immagini serve `python3-pillow`; senza cambiano colore solo testi e linee.
 
@@ -302,6 +309,6 @@ La skin segue la lingua impostata in OpenATV: italiano, inglese, tedesco, spagno
 
 Per molti anni ho approfittato di ciò che altri hanno creato per questi ricevitori. Lumen è un piccolissimo contributo in cambio.
 
-File propri: licenza MIT, vedi [LICENSE](../LICENSE). Caratteri: Sora e Hanken Grotesk, SIL Open Font License. Simboli dei menu: Solar Icon Set di 480 Design, CC BY 4.0. Questo repository non contiene file di MetrixHD. Vengono letti e convertiti sul tuo ricevitore. MetrixHD è di iMaxxx e dell’openATV Team, dettagli in [NOTICE.md](../NOTICE.md). Nessun legame con OpenATV, Vu+ o gli autori dei plugin. La schermata CPU Control segue un layout proposto da dniestre nel thread del forum.
+File propri: licenza MIT, vedi [LICENSE](../LICENSE). Caratteri: Sora e Hanken Grotesk, SIL Open Font License. Simboli dei menu: Solar Icon Set di 480 Design, CC BY 4.0. Questo repository non contiene file di MetrixHD. Vengono letti e convertiti sul tuo ricevitore. MetrixHD è di iMaxxx e dell’openATV Team, dettagli in [NOTICE.md](../NOTICE.md). Nessun legame con OpenATV, Vu+ o gli autori dei plugin. La schermata CPU Control segue un layout proposto da dniestre nel thread del forum. La scheda del programma successivo e la riga dei dati di ricezione nella barra personalizzabile seguono un'idea della skin Obsidian FHD / Flare di dali44g.
 
 **Picture sources.** Metadata provided by [TheTVDB](https://thetvdb.com). Please consider adding missing information or subscribing. This product uses the [TMDB](https://www.themoviedb.org) API but is not endorsed or certified by TMDB. Series data by [TVmaze](https://www.tvmaze.com). Pictures of the channels' own shows come from the broadcasters' media libraries and from [fernsehserien.de](https://www.fernsehserien.de). All pictures belong to their owners; Lumen stores them only on your receiver.

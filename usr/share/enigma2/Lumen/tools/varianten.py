@@ -6,6 +6,7 @@
 #   epg          B wide list without image  C portrait poster
 #   channellist  B without poster          C only the list, the picture stays free
 #   folders      list: a marked folder shows only the list, the right panels make way for the picture
+import copy
 import re
 import xml.etree.ElementTree as ET
 
@@ -252,14 +253,18 @@ def infobar_h(s, wetter=True):
 		neu(s, f'<widget source="global.CurrentTime" render="Label" position="1822,{y}" size="96,{h}" font="LNumber;36" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="LumenWeather">Temp</convert></widget>')
 
 
-def infobar_i(s):
-	"""Standard with rings (trial). The standard infobar without the reception row above it: what matters of that row stands in the
+def infobar_i(s, danach="picture", hintergrund=False):
+	"""The adjustable infobar with the clock in the bar. The standard infobar without the reception row above it: what matters of that row stands in the
 	line under the bar, in four blocks: picture, sound, encryption, network. What follows moves into its own card above the bar,
-	with the minutes left in a ring. The tuner letters and the signal bar give way to two rings for SNR and AGC. The temperature
-	is left out. The idea of the next card and of signal rings follows the skin Obsidian FHD / Flare by dali44g; drawn anew in
+	with the minutes left in a ring. The tuner letters go, the signal is one bar with its value. The temperature
+	is left out. The idea of the next card and of its ring follows the skin Obsidian FHD / Flare by dali44g; drawn anew in
 	the shapes of Lumen."""
 	jetzt, dienst = "session.Event_Now", "session.CurrentService"
-	symbole = next(e.get("pixmaps") for e in s if "Icon1" in wandler(e))
+	if hintergrund:  # the backdrop lies between title and clock: date, weather and signal keep their calm ground
+		neu(s, f'<widget source="{jetzt}" render="LumenPoster" art="fanart" side="700" dim="58" position="1000,1052" size="1108,324" radius="0" alphatest="blend" transparent="1" zPosition="-1" fade="170"><convert type="EventName">Name</convert></widget>')
+		for e in s:  # the minutes left stand on the picture now
+			if e.get("source") == jetzt and "Remaining" in wandler(e):
+				e.set("foregroundColor", "lText")
 	# the reception row goes, with its card
 	weg(s, lambda e: lage(e) and 940 <= lage(e)[1] <= 1030)
 	# what follows leaves the bar
@@ -267,55 +272,109 @@ def infobar_i(s):
 	# tuner letters, signal number and signal bar leave the right column; the bit rate of a stream stays
 	weg(s, lambda e: lage(e) and lage(e)[0] >= 2140 and lage(e)[1] >= 1284 and "Rate" not in wandler(e))
 	text = 'backgroundColor="lBg" valign="center" noWrap="1" transparent="1" zPosition="3"'
-	klein = lambda x, b, quelle, art, wie="left": neu(s, f'<widget source="{dienst}" render="Label" position="{x},1276" size="{b},30" font="LText;24" foregroundColor="lDim" halign="{wie}" {text}><convert type="{quelle}">{art}</convert></widget>')
-	gross = lambda x, b, quelle, art, z=3: neu(s, f'<widget source="{dienst}" render="Label" position="{x},1306" size="{b},40" font="LNumber;30" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" zPosition="{z}"><convert type="{quelle}">{art}</convert></widget>')
-	bild = lambda x, name: neu(s, f'<ePixmap pixmap="graphics/icons/{name}.png" position="{x},1292" size="40,40" alphatest="blend" zPosition="3" />')
-	strich = lambda x: neu(s, f'<eLabel position="{x},1284" size="2,56" backgroundColor="lLine" />')
-	# four blocks of 368 with 28 between them: 504, 900, 1296, 1692
-	bild(504, "i_video")
-	klein(560, 312, "LumenGuide", "VideoTech")
-	gross(560, 312, "LumenEcm", "VideoAll")
-	strich(884)
-	bild(900, "i_audio")
-	klein(956, 312, "LumenGuide", "AudioCount")
-	gross(956, 312, "LumenGuide", "Track")
-	strich(1280)
-	neu(s, f'<widget source="{dienst}" render="Pixmap" pixmaps="{symbole}" position="1296,1292" size="40,40" alphatest="blend" zPosition="3"><convert type="LumenEcm">Icon1</convert></widget>')
-	klein(1352, 200, "LumenEcm", "Reader")  # the server, with the time it took on the right
-	klein(1552, 112, "LumenEcm", "Time", "right")
-	gross(1352, 312, "LumenEcm", "System")
-	gross(1352, 312, "LumenEcm", "Notice", 4)  # free channels: the notice in the place of the system
-	strich(1676)
-	bild(1692, "i_vpn")
-	klein(1748, 312, "LumenNetwork", "VPN")
-	gross(1748, 312, "LumenNetwork", "IP")
-	# signal rings
+	# the signal as a thin bar like the progress, the value above its end; a stream has no tuner, then all of it goes
 	zeigen = '<convert type="LumenEcm">Tuner</convert><convert type="ConditionalShowHide" />'
-	for x, art, name in ((2140, "SNR", "SNR"), (2330, "AGC", "AGC")):
-		neu(s, f'<widget source="session.FrontendStatus" render="LumenRing" width="5" tunerOnly="1" position="{x},1280" size="60,60" alphatest="blend" transparent="1" zPosition="2"><convert type="FrontendInfo">{art}</convert></widget>')
-		neu(s, f'<widget source="session.FrontendStatus" render="Label" position="{x},1280" size="60,60" font="LNumber;22" foregroundColor="lText" halign="center" {text}><convert type="FrontendInfo">{art}</convert><convert type="LumenSignal">Digits</convert></widget>')
-		neu(s, f'<widget source="{dienst}" render="FixedLabel" text="{name}" position="{x + 72},{1278 if art == "SNR" else 1292}" size="100,30" font="LText;22" foregroundColor="lDim" halign="left" {text}>{zeigen}</widget>')
-	neu(s, f'<widget source="session.FrontendStatus" render="Label" position="2212,1306" size="112,34" font="LNumber;26" foregroundColor="lText" halign="left" {text}><convert type="FrontendInfo">SNRdB</convert><convert type="LumenSignal">Empty</convert></widget>')
-	# the card of what follows, right above the bar
-	kx, ky, kb, kh = 1536, 906, 960, 130
+	neu(s, f'<widget source="{dienst}" render="FixedLabel" text="SNR" position="2140,1284" size="100,34" font="LText;24" foregroundColor="lDim" halign="left" {text}>{zeigen}</widget>')
+	neu(s, f'<widget source="session.FrontendStatus" render="Label" position="2256,1284" size="200,34" font="LNumber;28" foregroundColor="lText" halign="right" {text}><convert type="FrontendInfo">SNRdB</convert><convert type="LumenSignal">Empty</convert></widget>')
+	neu(s, f'<widget source="{dienst}" render="FixedLabel" text="" position="2140,1328" size="316,8" font="LText;8" backgroundColor="#4a4d58" cornerRadius="4" zPosition="2">{zeigen}</widget>')
+	neu(s, '<widget source="session.FrontendStatus" render="Progress" position="2140,1328" size="316,8" foregroundColor="lAccent" cornerRadius="4" transparent="1" zPosition="3"><convert type="FrontendInfo">SNR</convert><convert type="LumenSignal">Bar</convert></widget>')
+	# the card of what follows, right above the bar: with a picture on the right, or flat with everything in one row
+	flach = danach == "line"
+	kx, ky, kb, kh = (1536, 948, 960, 88) if flach else (1536, 906, 960, 130)
+	rx, ry, rg, rs = (kx + 16, ky + 10, 68, 26) if flach else (kx + 28, ky + 21, 88, 34)  # ring
+	mx, zx, zy = (kx + 108, kx + 272, ky + 24) if flach else (kx + 144, kx + 312, ky + 18)  # mark, time
+	tx, ty, tb = (kx + 384, ky + 18, 552) if flach else (kx + 144, ky + 64, kb - 400)  # title
 	neu(s, f'<eLabel position="{kx},{ky}" size="{kb},{kh}" backgroundColor="lGlass" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="-2" />')
-	neu(s, f'<widget source="{jetzt}" render="LumenRing" width="7" position="{kx + 28},{ky + 21}" size="88,88" alphatest="blend" transparent="1" zPosition="2"><convert type="EventTime">Progress</convert></widget>')
-	neu(s, f'<widget source="{jetzt}" render="Label" position="{kx + 28},{ky + 21}" size="88,88" font="LTitle;34" foregroundColor="lText" halign="center" {text}><convert type="LumenGuide">Left</convert></widget>')
-	neu(s, f'<widget source="global.CurrentTime" render="Label" position="{kx + 144},{ky + 18}" size="150,40" font="LTitle;24" foregroundColor="lText" backgroundColor="lPanel2" cornerRadius="12" halign="center" valign="center" zPosition="3"><convert type="LumenText">NEXT</convert></widget>')
-	neu(s, f'<widget source="session.Event_Next" render="Label" position="{kx + 312},{ky + 18}" size="130,40" font="LNumber;32" foregroundColor="lDim" halign="left" {text}><convert type="EventTime">StartTime</convert><convert type="ClockToText">Default</convert></widget>')
-	neu(s, f'<widget source="session.Event_Next" render="Label" position="{kx + 144},{ky + 64}" size="{kb - 176},52" font="LText;40" foregroundColor="lText" halign="left" {text} scrollText="direction=left,startDelay=3000,stepDelay=12,stepSize=2,endDelay=3000,repeat=1"><convert type="EventName">Name</convert></widget>')
+	neu(s, f'<widget source="{jetzt}" render="LumenRing" width="7" position="{rx},{ry}" size="{rg},{rg}" alphatest="blend" transparent="1" zPosition="2"><convert type="EventTime">Progress</convert></widget>')
+	neu(s, f'<widget source="{jetzt}" render="Label" position="{rx},{ry}" size="{rg},{rg}" font="LTitle;{rs}" foregroundColor="lText" halign="center" {text}><convert type="LumenGuide">Left</convert></widget>')
+	neu(s, f'<widget source="global.CurrentTime" render="Label" position="{mx},{zy}" size="150,40" font="LTitle;24" foregroundColor="lText" backgroundColor="lPanel2" cornerRadius="12" halign="center" valign="center" zPosition="3"><convert type="LumenText">NEXT</convert></widget>')
+	neu(s, f'<widget source="session.Event_Next" render="Label" position="{zx},{zy}" size="{100 if flach else 130},40" font="LNumber;32" foregroundColor="lDim" halign="left" {text}><convert type="EventTime">StartTime</convert><convert type="ClockToText">Default</convert></widget>')
+	neu(s, f'<widget source="session.Event_Next" render="Label" position="{tx},{ty}" size="{tb},52" font="LText;40" foregroundColor="lText" halign="left" {text} scrollText="direction=left,startDelay=3000,stepDelay=12,stepSize=2,endDelay=3000,repeat=1"><convert type="EventName">Name</convert></widget>')
+	if not flach:
+		neu(s, f'<widget source="session.Event_Next" render="LumenPoster" art="fanart" position="{kx + kb - 232},{ky + 12}" size="216,106" radius="20" alphatest="blend" transparent="1" zPosition="3"><convert type="EventName">Name</convert></widget>')
 
 
-def infobar_j(s, wetter=True, bilder="backdrop"):
-	"""Trial 2, built from nothing: one card without a single dividing line. Logo on a light tile, the title, under it the channel
+SCHARF = ' scale="1"'
+
+
+def fakten(s, karte=False, zeile=False):
+	"""The technical facts of the adjustable infobar: picture, sound, encryption, network. "karte": the clock stands in its own card, so
+	the row has the whole width behind the signal. "zeile": one row with large symbols, else four columns of two lines each."""
+	dienst = "session.CurrentService"
+	titel = [lage(e)[0] for e in s if e.get("source") == "session.Event_Now" and "Name" in wandler(e) and lage(e) and lage(e)[3] >= 70 and e.get("render") != "LumenPoster"]
+	links = min(titel) if titel else 504  # the logo may stand in the bar, then the text begins beside it
+	feld = lambda x, y, b, h, schrift, farbe, quelle, art, wie="left", z=3: neu(s, f'<widget source="{dienst}" render="Label" position="{x},{y}" size="{b},{h}" font="{schrift}" foregroundColor="{farbe}" halign="{wie}" backgroundColor="lBg" valign="center" noWrap="1" transparent="1" zPosition="{z}"><convert type="{quelle}">{art}</convert></widget>')
+	schloss = lambda x, y, g, art: neu(s, f'<widget source="{dienst}" render="Pixmap" pixmaps="graphics/icons/{art}_locked.png,graphics/icons/{art}_free.png" position="{x},{y}" size="{g},{g}" alphatest="blend"{SCHARF if art == "j" else ""} zPosition="3"><convert type="LumenEcm">Icon1</convert></widget>')
+	if zeile:
+		y = 1292
+		bild = lambda x, name: neu(s, f'<ePixmap pixmap="graphics/icons/j_{name}.png" position="{x},{y + 6}" size="48,48" alphatest="blend"{SCHARF} zPosition="3" />')
+		wert = lambda x, b, quelle, art, farbe="lText", wie="left", z=3: feld(x, y + 8, b, 44, "LNumber;30", farbe, quelle, art, wie, z)
+		# symbols of picture, sound, lock, network; widths of: format, codec, sound, system, time, provider; the address ends at "rechts"
+		if karte:
+			bi, to, sc, ne, rechts = 384, 906, 1262, 1704, 2460
+			format_, codec, ton, system, zeit = 196, 236, 270, 256, 96
+		elif links < 400:
+			bi, to, sc, ne, rechts = 104, 626, 982, 1424, 2060
+			format_, codec, ton, system, zeit = 196, 236, 270, 256, 96
+		else:  # beside the logo there is no room for the codec
+			bi, to, sc, ne, rechts = 500, 782, 1138, 1470, 2060
+			format_, codec, ton, system, zeit = 196, 0, 270, 256, 0
+		ip = 284 if karte else 256
+		bild(bi, "video")
+		wert(bi + 62, format_, "LumenEcm", "Lines")
+		if codec:
+			wert(bi + 262, codec, "LumenGuide", "VideoTech", "lDim")
+		bild(to, "audio")
+		wert(to + 62, ton, "LumenGuide", "Track")
+		schloss(sc, y + 6, 48, "j")
+		wert(sc + 62, system, "LumenEcm", "System")
+		wert(sc + 62, system, "LumenEcm", "NoticeShort", z=4)  # beside an open lock no word is needed
+		if zeit:
+			wert(sc + 322, zeit, "LumenEcm", "Time", "lDim")
+		bild(ne, "net")
+		wert(ne + 62, rechts - ip - ne - 72, "LumenNetwork", "VPN")  # the provider and the place need room; they ran into the address before
+		wert(rechts - ip, ip, "LumenNetwork", "IP", "lDim", "right")
+		return
+	erste, weite, y = (400, 519, 1286) if karte else (links, 495 if links < 400 else 396, 1276)
+	b = weite - 84
+	for i, name in enumerate(("video", "audio", "", "vpn")):
+		x = erste + weite * i
+		if i or karte:
+			neu(s, f'<eLabel position="{x - 20},{y + 8}" size="2,56" backgroundColor="lLine" />')
+		if name:
+			neu(s, f'<ePixmap pixmap="graphics/icons/i_{name}.png" position="{x},{y + 16}" size="40,40" alphatest="blend" zPosition="3" />')
+		else:
+			schloss(x, y + 16, 40, "i")
+	oben = lambda i, quelle, art, wie="left", ab=0, breit=0: feld(erste + weite * i + 56 + ab, y, breit or b, 30, "LText;24", "lDim", quelle, art, wie)
+	unten = lambda i, quelle, art: feld(erste + weite * i + 56, y + 30, b, 40, "LNumber;30", "lText", quelle, art)
+	oben(0, "LumenGuide", "VideoTech")
+	unten(0, "LumenEcm", "VideoAll")
+	oben(1, "LumenGuide", "AudioCount")
+	unten(1, "LumenGuide", "Track")
+	oben(2, "LumenEcm", "Reader", breit=b - 112)  # the server, with the time it took on the right
+	oben(2, "LumenEcm", "Time", "right", b - 112, 112)
+	unten(2, "LumenEcm", "System")
+	# free channels: the open lock says it all. What else can stand here instead of the system is one line, on the height of the lock
+	feld(erste + weite * 2 + 56, y + 16, b, 40, "LNumber;30", "lText", "LumenEcm", "NoticeShort")
+	oben(3, "LumenNetwork", "VPN")
+	unten(3, "LumenNetwork", "IP")
+
+
+def poster_statt_logo(s):
+	"""The adjustable infobar with the clock in the bar: the poster of the programme in the place of the logo."""
+	weg(s, lambda e: e.get("render") in ("LumenPicon", "LumenNoPicon", "Picon") and lage(e) and lage(e)[0] < 440 and lage(e)[1] > 1000)
+	neu(s, '<widget source="session.Event_Now" render="LumenPoster" position="170,1080" size="180,270" radius="16" alphatest="blend" transparent="1" zPosition="4"><convert type="EventName">Name</convert></widget>')
+
+
+def infobar_j(s, wetter=True, bilder="backdrop", bewertung=True):
+	"""The adjustable infobar with the clock in its own card, built from nothing: one card without a single dividing line. Logo on a light tile, the title, under it the channel
 	with its number and its satellite, the progress with its knob. Below that the facts as pairs, each a small label pill and its
-	value, the way "NEXT 14:30" is written: signal (two rings), picture, sound, access, network. Only space separates them. The
+	value, the way "NEXT 14:30" is written: signal (a bar), picture, sound, access, network. Only space separates them. The
 	backdrop of the programme lies behind the right half, fades to the left and runs out towards the bottom, so the facts stand on
 	calm ground. Above the card, to the right: what follows as a picture card with the ring of minutes left, and the clock with date
 	and weather. The idea of a row of reception facts under the programme and of a next card above the bar follows the skin
 	Obsidian FHD / Flare by dali44g; the card without lines, the pill pairs and the fading picture are Lumen's own."""
 	jetzt, danach, dienst, uhr = "session.Event_Now", "session.Event_Next", "session.CurrentService", "global.CurrentTime"
-	symbole = next((e.get("pixmaps") for e in s if "Icon1" in wandler(e)), "graphics/icons/i_lock.png,graphics/icons/i_free.png")
 	zeichen = ("IsCrypted", "IsWidescreen", "IsMultichannel", "HasTeletext", "HasHBBTV")
 	marken = sorted((e for e in s if lage(e) and any(z in wandler(e) for z in zeichen)), key=lambda e: lage(e)[0])
 	weg(s, lambda e: True)
@@ -330,7 +389,7 @@ def infobar_j(s, wetter=True, bilder="backdrop"):
 	else:
 		neu(s, f'<widget source="{dienst}" render="Picon" position="141,{Y + 53}" size="220,132" alphatest="blend" transparent="1" zPosition="4"><convert type="ServiceName">Reference</convert></widget>')
 	# now: pill, times, badges
-	neu(s, f'<widget source="{uhr}" render="Label" position="444,{Y + 32}" size="128,44" font="LTitle;26" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="12" halign="center" valign="center" zPosition="3"><convert type="LumenText">NOW</convert></widget>')
+	neu(s, f'<widget source="{uhr}" render="Label" position="444,{Y + 32}" size="138,44" font="LTitle;26" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="12" halign="center" valign="center" zPosition="3"><convert type="LumenText">NOW</convert></widget>')
 	_zeit(s, jetzt, 592, Y + 32, "lDim", 32)
 	x = 880
 	for e in marken:
@@ -341,6 +400,11 @@ def infobar_j(s, wetter=True, bilder="backdrop"):
 		s.append(e)
 		x += b + 12
 	_aufnahme(s, 2352, Y + 32)
+	if bewertung:  # at the right end of the title, like in the other plan
+		zeigen = '<convert type="ConditionalShowHide" />'
+		for x, b, art, schrift, grund, farbe in ((2216, 120, "Rating", 26, "lAccent", "lInk"), (2348, 108, "Age", 24, "lPanel2", "lText")):
+			neu(s, f'<widget source="{jetzt}" render="FixedLabel" text=" " position="{x},{Y + 98}" size="{b},44" font="LTitle;12" backgroundColor="{grund}" cornerRadius="12" zPosition="2"><convert type="LumenRating">{art}</convert>{zeigen}</widget>')
+			neu(s, f'<widget source="{jetzt}" render="Label" position="{x},{Y + 98}" size="{b},44" font="LTitle;{schrift}" foregroundColor="{farbe}" backgroundColor="{grund}" halign="center" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="LumenRating">{art}</convert></widget>')
 	# title, channel line with number and satellite
 	neu(s, f'<widget source="{jetzt}" render="Label" position="444,{Y + 80}" size="1760,80" font="LTitle;58" foregroundColor="lText" halign="left" {text} scrollText="direction=left,startDelay=3000,stepDelay=12,stepSize=2,endDelay=3000,repeat=1"><convert type="EventName">Name</convert></widget>')
 	neu(s, f'<widget source="{dienst}" render="Label" position="444,{Y + 166}" size="84,42" font="LTitle;26" foregroundColor="lInk" backgroundColor="lAccent" cornerRadius="12" halign="center" valign="center" noWrap="1" zPosition="3"><convert type="ServiceName">Number</convert></widget>')
@@ -350,28 +414,15 @@ def infobar_j(s, wetter=True, bilder="backdrop"):
 	neu(s, f'<widget source="{jetzt}" render="LumenKnob" position="430,{Y + 226}" size="1840,28" alphatest="blend" transparent="1" zPosition="5"><convert type="EventTime">Progress</convert></widget>')
 	neu(s, f'<widget source="{jetzt}" render="Label" position="2276,{Y + 218}" size="100,44" font="LNumber;32" foregroundColor="lText" halign="right" {text}><convert type="LumenGuide">Left</convert></widget>')
 	neu(s, f'<eLabel text="min" position="2386,{Y + 218}" size="74,44" font="LText;28" foregroundColor="lDim" backgroundColor="lBg" halign="left" valign="center" transparent="1" zPosition="3" />')
-	# the facts: label pill and value, only space between them
+	# the facts follow in fakten(), the signal stands before them
 	F = Y + 280
-	pille = lambda x, b, wort: neu(s, f'<widget source="{uhr}" render="Label" position="{x},{F + 9}" size="{b},42" font="LTitle;20" foregroundColor="lText" backgroundColor="lPanel2" cornerRadius="12" halign="center" valign="center" noWrap="1" zPosition="3"><convert type="LumenText">{wort}</convert></widget>')
-	wert = lambda x, b, quelle, art, farbe="lText", z=3, wie="left", von=None: neu(s, f'<widget source="{von or dienst}" render="Label" position="{x},{F + 8}" size="{b},44" font="LNumber;30" foregroundColor="{farbe}" halign="{wie}" backgroundColor="lBg" valign="center" noWrap="1" transparent="1" zPosition="{z}"><convert type="{quelle}">{art}</convert></widget>')
-	for x, art in ((101, "SNR"), (171, "AGC")):
-		neu(s, f'<widget source="session.FrontendStatus" render="LumenRing" width="5" tunerOnly="1" position="{x},{F}" size="60,60" alphatest="blend" transparent="1" zPosition="2"><convert type="FrontendInfo">{art}</convert></widget>')
-		neu(s, f'<widget source="session.FrontendStatus" render="Label" position="{x},{F}" size="60,60" font="LNumber;22" foregroundColor="lText" halign="center" {text}><convert type="FrontendInfo">{art}</convert><convert type="LumenSignal">Digits</convert></widget>')
-	neu(s, f'<widget source="session.FrontendStatus" render="Label" position="245,{F + 8}" size="118,44" font="LNumber;28" foregroundColor="lDim" halign="left" {text}><convert type="FrontendInfo">SNRdB</convert><convert type="LumenSignal">Empty</convert></widget>')
-	# a large line symbol before each group, not a word pill: picture, sound, access, network
-	zeichen = lambda x, name: neu(s, f'<ePixmap pixmap="graphics/icons/j_{name}.png" position="{x},{F + 6}" size="48,48" alphatest="blend" scale="1" zPosition="3" />')
-	zeichen(384, "video")
-	wert(446, 196, "LumenEcm", "Lines")
-	wert(646, 236, "LumenGuide", "VideoTech", "lDim")
-	zeichen(906, "audio")
-	wert(968, 270, "LumenGuide", "Track")
-	zeichen(1262, "access")
-	wert(1324, 256, "LumenEcm", "System")
-	wert(1324, 256, "LumenEcm", "Notice", z=4)
-	wert(1584, 96, "LumenEcm", "Time", "lDim")
-	zeichen(1704, "net")
-	wert(1766, 400, "LumenNetwork", "VPN")  # the name of the provider and the place need room; they ran into the address before
-	wert(2176, 284, "LumenNetwork", "IP", "lDim", wie="right")
+	# the signal as a thin bar like the progress, as in the view "I"; a stream has no tuner, then its bit rate stands here
+	zeigen = '<convert type="LumenEcm">Tuner</convert><convert type="ConditionalShowHide" />'
+	neu(s, f'<widget source="{dienst}" render="FixedLabel" text="SNR" position="108,{F + 6}" size="90,34" font="LText;24" foregroundColor="lDim" halign="left" {text}>{zeigen}</widget>')
+	neu(s, f'<widget source="session.FrontendStatus" render="Label" position="198,{F + 6}" size="142,34" font="LNumber;28" foregroundColor="lText" halign="right" {text}><convert type="FrontendInfo">SNRdB</convert><convert type="LumenSignal">Empty</convert></widget>')
+	neu(s, f'<widget source="{dienst}" render="FixedLabel" text="" position="108,{F + 48}" size="232,8" font="LText;8" backgroundColor="#4a4d58" cornerRadius="4" zPosition="2">{zeigen}</widget>')
+	neu(s, f'<widget source="session.FrontendStatus" render="Progress" position="108,{F + 48}" size="232,8" foregroundColor="lAccent" cornerRadius="4" transparent="1" zPosition="3"><convert type="FrontendInfo">SNR</convert><convert type="LumenSignal">Bar</convert></widget>')
+	neu(s, f'<widget source="{dienst}" render="Label" position="108,{F + 8}" size="250,44" font="LNumber;30" foregroundColor="lText" halign="left" {text}><convert type="LumenEcm">Rate</convert></widget>')
 	# above the card: what follows as a picture card, and the clock
 	K, kh = Y - 132, 116
 	stein = lambda x, b: neu(s, f'<eLabel position="{x},{K}" size="{b},{kh}" backgroundColor="lGlass" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="-2" />')
@@ -670,8 +721,24 @@ def nummer_leiste(s):
 	s.append(nummer)
 
 
-def nummer_gross(s):
-	"""Trials 1 and 2: the number stands large, slightly see-through with a dark outline, in the top right corner of the screen, the small one goes."""
+def nummer_ecke(s, art="card", logo="top", ecke="right"):
+	"""The number of trials 1 and 2, drawn for the top right corner and then moved: "left" to the top left, "below" to the left right above the bar."""
+	vorher = list(s)
+	_nummer_ecke(s, art, logo, ecke)
+	dazu = [e for e in s if e not in vorher and lage(e)]
+	if ecke == "right" or not dazu:
+		return
+	links = min(lage(e)[0] for e in dazu)
+	unten = max(lage(e)[1] + lage(e)[3] for e in dazu)
+	leiste = min(lage(e)[1] for e in s if e.tag == "eLabel" and e.get("backgroundColor") == "lGlass" and lage(e) and lage(e)[2] > 2000 and lage(e)[1] > 900)
+	for e in dazu:
+		x, y = lage(e)[:2]
+		e.set("position", "%d,%d" % (x - links + (64 if art == "card" else 72), y + (leiste - 14 - unten if ecke == "below" else 0)))
+
+
+def _nummer_ecke(s, art, logo, ecke):
+	"""Views I and J: the number stands in the top right corner of the screen, the small one goes. "card": in a card, with the logo
+	of the channel ("top") or alone, then the logo stays in the bar ("bottom"); "line": large with a line in the accent colour below; "off": not at all."""
 	nummern = [e for e in s if e.get("render") in ("Label", "LumenLabel", "LumenNumber") and "Number" in wandler(e) and any(c.get("type") == "ServiceName" for c in e.iter("convert")) and lage(e)]
 	if not nummern:
 		return
@@ -686,8 +753,66 @@ def nummer_gross(s):
 			for e, l in reihe:
 				e.set("position", "%d,%d" % (l[0] - schub, l[1]))
 	s.remove(nummer)
-	neu(s, '<widget source="session.CurrentService" render="LumenNumber" stellen="5" position="1488,24" size="1000,300" font="LTitle;300" foregroundColor="#22ffffff" backgroundColor="#ff000000" textBorderColor="#30000000" textBorderWidth="5" halign="right" valign="center" noWrap="1" transparent="1" zPosition="1"><convert type="ServiceName">Number</convert></widget>')
+	if art == "off":
+		return
+	feld = lambda lage_, schrift, farbe, mehr="", wo="right": neu(s, f'<widget source="session.CurrentService" render="LumenNumber" {lage_} font="LTitle;{schrift}" foregroundColor="{farbe}" halign="{wo}" valign="center" noWrap="1" transparent="1" zPosition="3" {mehr}><convert type="ServiceName">Number</convert></widget>')
+	if art == "line":
+		seite = "right" if ecke == "right" else "left"
+		feld('position="1888,48" size="600,160"', 148, "lText", 'backgroundColor="#ff000000"', seite)
+		neu(s, f'<widget source="session.CurrentService" render="LumenNumberLine" seite="{seite}" position="1888,214" size="600,8" font="LTitle;148" backgroundColor="lAccent" cornerRadius="4" zPosition="3"><convert type="ServiceName">Number</convert></widget>')
+		return
+	karte = lambda x, b: neu(s, f'<eLabel position="{x},56" size="{b},136" backgroundColor="lGlass" cornerRadius="30" borderWidth="2" borderColor="lLine" zPosition="1" />')
+	ziffern = lambda x, b: feld(f'position="{x},76" size="{b},96"', 66, "lAccent", 'backgroundColor="lBg"', "center")
+	if logo != "top":  # the logo stays in the bar: the card holds the number alone
+		karte(2200, 296)
+		ziffern(2224, 248)
+		return
+	karte(1960, 536)
+	for render, groesse in (("LumenPicon", None), ("LumenNoPicon", 32)):
+		vorbild = next((e for e in s if e.get("render") == render and e.get("source") == "session.CurrentService"), None)
+		if vorbild is not None:
+			oben = copy.deepcopy(vorbild)
+			oben.set("position", "1990,74")
+			oben.set("size", "204,100")
+			oben.set("zPosition", "3")
+			if groesse:
+				oben.set("font", "LTitle;%d" % groesse)
+			s.append(oben)
+		elif render == "LumenPicon":  # the poster stands in the place of the logo
+			neu(s, '<widget source="session.CurrentService" render="LumenPicon" position="1990,74" size="204,100" alphatest="blend" transparent="1" zPosition="3"><convert type="ServiceName">Reference</convert></widget>')
+	neu(s, '<eLabel position="2222,88" size="2,72" backgroundColor="lLine" zPosition="2" />')
+	ziffern(2236, 248)
+	logo_unten_weg(s)
 
+
+def logo_unten_weg(s):
+	"""The logo stands in the card at the top: the one in the bar goes, and what stood beside it starts at the left edge.
+	A poster in the place of the logo stays, then nothing moves."""
+	if s.get("poster"):
+		return
+	logos = [e for e in s if e.get("render") in ("LumenPicon", "LumenNoPicon", "Picon") and lage(e) and lage(e)[0] < 440 and lage(e)[1] > 1000]
+	if not logos:
+		return
+	for e in logos:
+		s.remove(e)
+	reihe = any(e.tag == "eLabel" and lage(e) and 440 <= lage(e)[0] <= 490 and lage(e)[2] <= 3 and lage(e)[1] > 1000 for e in s)  # view I: dividing line beside the logo
+	weg(s, lambda e: e.tag == "eLabel" and lage(e) and 440 <= lage(e)[0] <= 490 and lage(e)[2] <= 3 and lage(e)[1] > 1000)
+	alt, links = (504 if reihe else 444), 108
+	for e in s:
+		l = lage(e)
+		if not l or l[1] < 1000 or not alt - 24 <= l[0] < 2100:
+			continue
+		if reihe and e.get("art") == "fanart":  # the backdrop of view I keeps its place and its cut
+			continue
+		x, y, b, h = l
+		if y >= 1270:  # the last row: fakten() fills it afterwards, by the new left edge
+			continue
+		if b > 1000:
+			x, b = links + x - alt, b + alt - links
+		elif e.get("halign") != "right" and x < 1700:  # rating and age stand at the right end of the title and stay there
+			x -= alt - links
+		e.set("position", "%d,%d" % (x, y))
+		e.set("size", "%d,%d" % (b, h))
 
 def empfangsleiste(s, wo):
 	"""The narrow bar with encryption, picture, sound and network: below the infobar instead of above it, or not at all.
@@ -719,21 +844,89 @@ def lange_nummer(s):
 			e.set("render", "LumenNumber")
 
 
+def ohne_epg(s):
+	"""Views I and J on a channel without a guide: the name of the channel stands in the place of the title, and what only makes
+	sense with a programme goes with it: the dash between the times, "min", and the card of the next programme."""
+	zeigen = ET.fromstring('<convert type="ConditionalShowHide" />')
+
+	def bedingt(e):
+		e.tag = "widget"
+		e.set("source", "session.Event_Now")
+		e.set("render", "FixedLabel")
+		e.set("text", e.get("text", ""))
+		e.append(ET.fromstring('<convert type="LumenGuide">Event</convert>'))
+		e.append(copy.deepcopy(zeigen))
+
+	for e in list(s):
+		l = lage(e)
+		if not l:
+			continue
+		if e.tag == "eLabel" and (e.get("text") in ("–", "min") or (860 <= l[1] < 1000 and l[2] >= 700)):
+			bedingt(e)
+		elif "NEXT" in wandler(e) and e.get("source") == "global.CurrentTime":
+			for c in list(e):
+				e.remove(c)
+			e.set("source", "session.Event_Now")
+			e.append(ET.fromstring('<convert type="LumenGuide">Word:NEXT</convert>'))
+			e.append(copy.deepcopy(zeigen))
+		elif e.get("source") == "session.Event_Now" and e.get("render") in ("Label", "LumenLabel", "RunningText") and "Name" in wandler(e) and l[3] >= 60:
+			for c in e.iter("convert"):
+				if c.get("type") == "EventName":
+					c.set("type", "LumenGuide")
+					c.text = "Title"
+
+
+def plan(wahl):
+	"""The adjustable infobar has two plans, by the place of its clock: "I" with the clock in the bar, "J" with a card for it. Only in here they are two.
+	The standard and the compact infobar with the backdrop switched on are the plans "D" and "F"."""
+	if wahl.get("infobar") in ("A", "B") and wahl.get("artwork") in ("backdrop", "both"):
+		return dict(wahl, infobar={"A": "D", "B": "F"}[wahl["infobar"]])
+	return dict(wahl, infobar="J") if wahl.get("infobar") == "I" and wahl.get("clock") == "card" else wahl
+
+
+def bewertung_am_rand(s):
+	"""Without an age rating the star rating takes its place at the right end, instead of leaving a gap there."""
+	import copy
+	def art(e):
+		return next((c for c in e.findall("convert") if c.get("type") == "LumenRating"), None)
+	felder = [e for e in s.iter("widget") if art(e) is not None]
+	rand = [int(e.get("position").split(",")[0]) + int(e.get("size").split(",")[0]) for e in felder if art(e).text.strip() == "Age"]
+	if not rand:
+		return
+	for e in [e for e in felder if art(e).text.strip() == "Rating"]:
+		allein = copy.deepcopy(e)
+		art(e).text, art(allein).text = "RatingBeside", "RatingAlone"
+		allein.set("position", "%d,%s" % (max(rand) - int(e.get("size").split(",")[0]), e.get("position").split(",")[1]))
+		s.insert(list(s).index(e) + 1, allein)
+
+
 def elemente(ordner, wahl):
 	"""Last step on the finished infobar: the long channel number, and the switches of the list "Elements of the infobar"."""
 	datei = ordner + "skin.xml"
 	skin = open(datei, encoding="utf-8").read()
 	neu = skin
+	wahl = plan(wahl)
 	if wahl.get("infobar") not in ("H", "J"):
 		if wahl.get("ecmbar", "top") != "top":
 			neu = bearbeiten(neu, "InfoBar", lambda s: empfangsleiste(s, wahl["ecmbar"]))
 	for name in ("InfoBar", "SecondInfoBar"):
 		neu = bearbeiten(neu, name, lange_nummer)
 	platz = {"off": ohne_nummer, "bar": nummer_leiste}.get(wahl.get("number", "pill"))
-	if platz and (wahl.get("infobar") not in ("H", "I", "J") or wahl.get("infobar") == "I" and wahl.get("number") == "off"):
+	if platz and wahl.get("infobar") not in ("H", "I", "J"):
 		neu = bearbeiten(neu, "InfoBar", platz)
-	if wahl.get("infobar") in ("I", "J") and wahl.get("number", "pill") != "off":
-		neu = bearbeiten(neu, "InfoBar", nummer_gross)
+	if wahl.get("infobar") in ("I", "J"):
+		def ecke(s):
+			poster = wahl["infobar"] == "I" and wahl.get("artwork") in ("poster", "both")
+			if poster:
+				s.set("poster", "1")
+			nummer_ecke(s, wahl.get("number") if wahl.get("number") in ("line", "off") else "card", wahl.get("logo", "top"), wahl.get("corner", "right"))
+			if poster:
+				del s.attrib["poster"]
+				poster_statt_logo(s)
+			fakten(s, wahl["infobar"] == "J", wahl.get("facts") == "line")
+		neu = bearbeiten(neu, "InfoBar", ecke)
+		neu = bearbeiten(neu, "InfoBar", ohne_epg)
+	neu = bearbeiten(neu, "InfoBar", bewertung_am_rand)
 	if neu != skin:
 		open(datei, "w", encoding="utf-8").write(neu)
 	return int(neu != skin)
@@ -1040,6 +1233,7 @@ def anwenden(skin, wahl):
 	# 1920x1080 rounds the fonts down, so a line is a little lower there than three quarters of the drawn one. A text field of many
 	# lines gets its height per resolution, else its last line stands cut in half in one of the two
 	klein = wahl.get("resolution") == "1080"
+	wahl = plan(wahl)
 	skin = kleine_fenster(skin)
 	skin = glas(skin, wahl.get("glass", "medium"))
 	if not wahl.get("rating", True):
@@ -1055,9 +1249,9 @@ def anwenden(skin, wahl):
 	elif wahl["infobar"] == "C":
 		skin = bearbeiten(skin, "InfoBar", infobar_c)
 	if wahl["infobar"] == "I":
-		skin = bearbeiten(skin, "InfoBar", infobar_i)
+		skin = bearbeiten(skin, "InfoBar", lambda s: infobar_i(s, wahl.get("nextcard", "picture"), wahl.get("artwork") in ("backdrop", "both")))
 	if wahl["infobar"] in ("H", "J"):  # built from nothing, so no step below reaches into them
-		skin = bearbeiten(skin, "InfoBar", lambda s: infobar_h(s, wahl.get("weather", True)) if wahl["infobar"] == "H" else infobar_j(s, wahl.get("weather", True), wahl.get("artwork", "backdrop")))
+		skin = bearbeiten(skin, "InfoBar", lambda s: infobar_h(s, wahl.get("weather", True)) if wahl["infobar"] == "H" else infobar_j(s, wahl.get("weather", True), wahl.get("artwork", "off"), wahl.get("rating", True)))
 		if wahl["infobar"] == "J" and wahl.get("progress") in ("area", "both") and pillow():
 			# trial 2 is laid out around its bar (times, minutes left), so the bar stays with either choice and the area comes on top
 			skin = bearbeiten(skin, "InfoBar", fortschritt_flaeche)

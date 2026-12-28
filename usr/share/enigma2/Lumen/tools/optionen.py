@@ -27,17 +27,19 @@ FARBEN = {
 	"jason": ("ff6ec7", "b0307c", "2c7f96", "7fd0e0", "6a2a7a", "4fd6e8"),  # neon pink into turquoise
 }
 VORGABE = {"colour": "amber", "infobar": "A", "secondinfobar": "A", "eventview": "A", "epg": "A", "channellist": "A", "folders": "list",
-	"glass": "medium", "badges": "icons", "progress": "bar", "rating": True, "weather": True, "number": "pill", "ecmbar": "top", "artwork": "backdrop", "updates": True, "posters": "auto", "preload": "off", "preloaddays": "3", "keep": "1", "storelimit": "10", "resolution": "1440"}
-WAHL = {"colour": tuple(FARBEN), "infobar": ("A", "B", "C", "D", "E", "F", "H", "I", "J"), "secondinfobar": ("A", "B", "C", "D", "E"), "eventview": ("A", "B", "C"), "epg": ("A", "B", "C", "D"),
-	"channellist": ("A", "B", "C", "D"), "folders": ("content", "list"), "glass": ("light", "medium", "strong"), "badges": ("icons", "pills"), "progress": ("bar", "area", "both"), "ecmbar": ("top", "bottom", "off"), "number": ("pill", "bar", "off"), "artwork": ("backdrop", "poster", "both", "off"),
+	"glass": "medium", "badges": "icons", "progress": "bar", "rating": True, "weather": True, "number": "pill", "ecmbar": "top", "nextcard": "picture", "logo": "top", "corner": "right", "clock": "bar", "facts": "columns", "artwork": "off", "updates": True, "mainmenu": False, "posters": "auto", "preload": "off", "preloaddays": "3", "keep": "1", "storelimit": "10", "resolution": "1440"}
+WAHL = {"colour": tuple(FARBEN), "infobar": ("A", "B", "C", "E", "H", "I"), "secondinfobar": ("A", "B", "C", "D", "E"), "eventview": ("A", "B", "C"), "epg": ("A", "B", "C", "D"),
+	"channellist": ("A", "B", "C", "D"), "folders": ("content", "list"), "glass": ("light", "medium", "strong"), "badges": ("icons", "pills"), "progress": ("bar", "area", "both"), "ecmbar": ("top", "bottom", "off"), "number": ("pill", "bar", "off", "card", "line"), "nextcard": ("picture", "line"), "logo": ("top", "bottom"), "corner": ("right", "left", "below"), "clock": ("bar", "card"), "facts": ("columns", "line"), "artwork": ("off", "backdrop", "poster", "both"),
 	"preload": ("off",) + tuple(str(h) for h in range(24)), "preloaddays": ("1", "3", "7"), "keep": ("1", "3", "7", "14", "30", "60"), "storelimit": ("2", "5", "10", "20"), "resolution": ("1440", "1080")}
-SCHALTER = ("rating", "updates", "weather")
+SCHALTER = ("mainmenu", "rating", "updates", "weather")
 # "channellist" D: list with live TV, a screen of its own; the plugin sets OpenATV's "Channel Selection Screen" for it
+# "clock", "facts", "artwork": the adjustable infobar (I): clock in the bar or in a card above it, the technical facts in columns or in one row,
+# and the backdrop or the poster of the programme
 # "posters": where the poster store lives. "auto" (stick, card or SSD, never a spinning disk), "off" (memory only), "internal" (the box's flash) or a mount point
 # "preload": load the pictures of the coming programmes ahead, every day at this full hour ("off" or "0" to "23")
 # "preloaddays": load ahead every day, every 3 days or once a week; the programme is then read that many days ahead
 # "keep": days after which a picture nobody asked for leaves the store; "storelimit": most the store may hold on a drive, in GB
-OHNE_BAU = ("updates", "posters", "preload", "preloaddays", "keep", "storelimit")  # changing these needs no rebuild of the skin
+OHNE_BAU = ("updates", "mainmenu", "posters", "preload", "preloaddays", "keep", "storelimit")  # changing these needs no rebuild of the skin
 # transparency of the glass panels (first byte: 00 opaque, ff invisible)
 GLAS = {"light": ("58", "60"), "medium": ("12", "1a"), "strong": ("00", "00")}
 ORIGINAL = ("skin.xml", "channellist.xml", "graphics", "VERSION")
@@ -95,6 +97,13 @@ def lesen():
 	try:
 		with open(DATEI, encoding="utf-8") as datei:
 			gelesen = json.load(datei)
+		if "clock" not in gelesen:  # a test version of 2.3: there view I came as two views, I and J
+			karte = gelesen.get("infobar") == "J"
+			gelesen["artwork"] = gelesen.get("artwork", "backdrop") if karte else "backdrop" if gelesen.get("picture") else "off"
+			if karte:
+				gelesen.update(infobar="I", clock="card", facts="line")
+		if gelesen.get("infobar") in ("D", "F"):  # up to 2.2 views of their own: the standard and the compact infobar with the backdrop
+			gelesen.update(infobar={"D": "A", "F": "B"}[gelesen["infobar"]], artwork="backdrop")
 		for k, v in gelesen.items():
 			if k in WAHL and v in WAHL[k] or k in SCHALTER and isinstance(v, bool):
 				wahl[k] = v

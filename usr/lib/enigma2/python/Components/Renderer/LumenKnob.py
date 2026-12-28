@@ -62,6 +62,13 @@ class LumenKnob(Renderer):
 				self.prozent = -1
 				self.instance.hide()
 				return
+			quelle = self.source
+			while quelle is not None and not hasattr(quelle, "event"):
+				quelle = getattr(quelle, "source", None)
+			if quelle is not None and quelle.event is None:  # no programme known: nothing to show
+				self.prozent = -1
+				self.instance.hide()
+				return
 			prozent = max(0.0, min(1.0, float(self.source.value or 0) / self.source.range))
 			if self.bild is None:
 				self.bild = LoadPixmap(punkt(self.seite))

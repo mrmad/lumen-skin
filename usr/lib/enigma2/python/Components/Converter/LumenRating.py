@@ -1,4 +1,5 @@
 # Lumen: rating and age rating of a programme. Types: Rating ("★ 7,8"), Age ("FSK 12", in other languages "12+").
+# RatingBeside and RatingAlone: the rating only while an age is known, or only while none is; so it can move into the empty place.
 # The rating comes from the poster search (TMDB or TVmaze), the age from the programme guide of the channel. Empty when unknown.
 from Components.Converter.Converter import Converter
 from Components.Element import cached
@@ -16,6 +17,12 @@ class LumenRating(Converter):
 		except AttributeError:
 			return None
 
+	def alter(self, e):
+		"""The age in years, 0 when the guide has none."""
+		daten = e.getParentalData()
+		wert = daten.getRating() if daten else 0
+		return wert + 3 if wert and wert <= 0x0F else 0  # DVB: the value is the age minus three
+
 	@cached
 	def getText(self):
 		e = self.ereignis()
@@ -23,12 +30,10 @@ class LumenRating(Converter):
 			return ""
 		try:
 			if self.art == "Age":
-				daten = e.getParentalData()
-				alter = daten.getRating() if daten else 0
-				if not alter or alter > 0x0F:
-					return ""
-				alter += 3  # DVB: the value is the age minus three
-				return f"FSK {alter}" if language() == "de" else f"{alter}+"
+				alter = self.alter(e)
+				return "" if not alter else f"FSK {alter}" if language() == "de" else f"{alter}+"
+			if self.art in ("RatingBeside", "RatingAlone") and bool(self.alter(e)) != (self.art == "RatingBeside"):
+				return ""
 			from Components.Renderer import LumenPoster
 			wert = LumenPoster.wertung(e.getEventName())
 			if not wert:

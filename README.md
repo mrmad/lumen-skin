@@ -19,7 +19,7 @@ Receivers on which Lumen is confirmed to run. Everything else is untested, not r
 
 | Receiver | Image | Lumen | Confirmed by |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 2.2 | my own box, used daily |
+| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 2.3 | my own box, used daily |
 | Vu+ Uno 4K SE | OpenATV 8.0 | 2.0, 1920x1080 | my own box, second image |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | user report in the forum thread |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | user report in the forum thread |
@@ -44,23 +44,21 @@ Running it on another box? Post the receiver, the image build and the Lumen vers
 - On request the pictures of the coming programmes are loaded ahead, so they are there when you scroll.
 - A small settings menu: eleven colours, glass strength, the resolution and a few views. Few options on purpose. A thousand of them do not make a skin better, only fuller.
 
-## New in 2.2
+## New in 2.3
 
-- **Settings** in groups. Every row has a preview and one sentence that explains it, and the default is marked.
-- **Setup assistant** with seven steps instead of thirteen: pick a ready style or set every view yourself. A sign tells whether a view shows a poster, a backdrop or no picture of the programme.
-- **Recordings** with a wide backdrop, poster, length, size and description, in the list of OpenATV and in Enhanced Movie Center.
-- **Picture store** on its own page: how many pictures, how much space, the last run, and deleting all pictures.
-- **Loading ahead** every day, every 3 days or once a week, for the bouquets you choose. A run that was interrupted goes on after a restart.
-- **Poster search** in the language of the channel first. If a picture is missing, press MENU in the channel list and choose “Lumen: search poster again”.
-- **Elements of the infobar** in one list: weather, marks, rating, channel number and the bar with encryption, picture and network.
-- **Less memory:** pictures that were shown no longer stay in enigma2. The picture search pauses while you zap.
-- **HiSilicon receivers** such as the Zgemma H9 get 1920x1080 by themselves, because 2560x1440 does not start there on OpenATV 8.1.0.
+- **Adjustable infobar**, number 2 in the list. You choose where the clock stands, whether the technical facts stand in columns or in one row, and whether it shows a backdrop, a poster, both or no picture. The next programme has a card of its own, the signal is a slim bar with its dB value. The preview shows exactly what you have chosen.
+- **Channel number** of this infobar: in a card or large with a line, in one of three corners.
+- **Infobars with numbers**, the same in the settings and in the setup assistant. The standard and the compact infobar now have a switch for the backdrop.
+- **Cards**, a new style in the setup assistant. If you set everything up yourself, the elements of the infobar have a page of their own there.
+- **Guides redrawn:** the graphical, the vertical and the infobar guide. Long titles in the guide with several channels are no longer cut off.
+- **Lumen in the main menu**, if you want it there.
+- **Tidied up:** many small places where text lay on a picture or was cut off, most of them in 1920x1080.
 
 The full list is in the [changelog](CHANGELOG.md).
 
 ## Screens
 
-The screenshots come straight from my Vu+ Uno 4K SE, only the VPN data is blacked out. The pictures of the settings, the assistant and the recordings come from a test system.
+The screenshots come straight from my Vu+ Uno 4K SE, only the VPN data is blacked out. The pictures of the adjustable infobar, the graphical guide, the guide with several channels, the settings, the assistant and the recordings come from a test system.
 
 ### Infobar
 
@@ -73,14 +71,21 @@ The screenshots come straight from my Vu+ Uno 4K SE, only the VPN data is blacke
 5. VPN and network address
 6. Clock, date, weather, tuners A to H and signal strength (for IPTV: bit rate)
 
-Six views to choose from in the Lumen settings. The three with a backdrop are new in 2.0, titles that lie on the image still scroll.
+Six infobars to choose from in the Lumen settings, each with its number. Number 2 is new in 2.3 and adjustable. Here are four of its combinations:
+
+![Adjustable infobar](docs/images/infobar-adjustable.jpg)
 
 | | |
 |---|---|
 | ![Standard](docs/images/infobar.jpg)<br>Standard | ![Compact, one bar](docs/images/infobar-compact.jpg)<br>Compact, one bar |
-| ![With poster and short text](docs/images/infobar-poster.jpg)<br>With poster and short text | ![Standard with backdrop](docs/images/infobar-backdrop.jpg)<br>Standard with backdrop |
-| ![Backdrop, clock on the left](docs/images/infobar-backdrop-clock-left.jpg)<br>Backdrop, clock on the left | ![Compact with backdrop](docs/images/infobar-backdrop-compact.jpg)<br>Compact with backdrop |
+| ![With poster and short text](docs/images/infobar-poster.jpg)<br>With poster and short text | ![Backdrop, clock on the left](docs/images/infobar-backdrop-clock-left.jpg)<br>Backdrop, clock on the left |
 | ![Corner card](docs/images/infobar-corner-card.jpg)<br>Corner card | |
+
+The numbers 1 and 3 with the backdrop switched on:
+
+| | |
+|---|---|
+| ![Standard with backdrop](docs/images/infobar-backdrop.jpg)<br>Standard with backdrop | ![Compact with backdrop](docs/images/infobar-backdrop-compact.jpg)<br>Compact with backdrop |
 
 ### Second infobar
 
@@ -126,6 +131,7 @@ The EPG of a channel shows a scene image above the description. The programme de
 | | |
 |---|---|
 | ![EPG of a channel](docs/images/epg.jpg)<br>EPG of a channel | ![Programme details](docs/images/programme-details.jpg)<br>Programme details |
+| ![Graphical guide](docs/images/epg-graphical.jpg)<br>Graphical guide | ![Several channels](docs/images/epg-multi.jpg)<br>Several channels |
 
 ### Programmes without a picture
 
@@ -181,7 +187,7 @@ The script checks image and resolution and installs missing packages from the Op
 The [releases page](https://github.com/mrmad/lumen-skin/releases) also has an IPK file. Copy it to `/tmp` on the receiver and run:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.2_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.3_all.ipk
 ```
 
 The IPK builds the skin, but does not restart anything and does not switch the skin. Choose Lumen in the skin selection afterwards, then set “Channel Selection Screen” to “List and event details” and “Channel Selection List” to “Picture list with remaining time”. To remove it, choose another skin first and run `opkg remove enigma2-plugin-skins-lumen`.
@@ -195,19 +201,20 @@ Under **Extensions › Lumen** you can choose:
 | Colour | Amber, Blue, Mint, Violet, Coral, Turquoise, Ice grey, Rosé, Lime, Lucia, Jason; Lucia and Jason have a second accent colour |
 | Resolution | 2560x1440, as drawn · 1920x1080, scaled down (2560x1440 only on OpenATV 8.1 or newer and on receivers that offer it) |
 | Glass | Light · Medium · Opaque (how much of the picture shows through the bars) |
-| Infobar | Standard · Compact, one bar · With poster and short text · Standard with backdrop · Backdrop, clock on the left · Compact with backdrop · Corner card |
+| Infobar | 1 Standard · 2 Adjustable, with signal bar · 3 Compact, one bar · 4 With poster and short text · 5 Backdrop, clock on the left · 6 Corner card |
+| Elements of the infobar | All infobars offer only what they have. **Standard:** backdrop on or off, channel number (under the logo, in the bar above, off), technical bar (above, below, off), weather, picture and sound marks (symbols or text pills), rating and age. **Compact:** backdrop, channel number. **Adjustable:** channel number (card, large with a line, off) and its corner, place of the channel logo, clock (in the infobar or in a card above it), technical facts (columns or one row), pictures (none, backdrop, poster instead of the logo, both), card of the next programme, weather, marks, rating and age |
 | Progress in the infobar | Thin bar · Tinted area · Area and bar |
 | Second infobar | Standard · With posters for now and next · With backdrop · Tall, with backdrop and guide · Poster page at the right edge |
 | Programme details | Standard · Text only · With backdrop |
 | EPG of one channel | Standard · Wide list without image · Portrait poster · With backdrop |
 | Channel list | Standard · Without poster · Only the list · With live TV |
 | Marked folder | Only the list · With its channels (name, number of channels and what is on in the first ten) |
-| Elements of the infobar | Channel number (under the logo, in the bar above, off) · bar with encryption, picture and network (above, below, off) · weather · picture and sound marks (symbols or text pills) · rating and age at the title. Only what the chosen infobar has is offered |
 | Poster storage | Automatic (stick, card or SSD, never a spinning hard disk) · Internal memory · Memory only · a drive of your choice |
 | Look for updates by itself | Yes / No |
 | Load pictures ahead | Off · every day at an hour of your choice (only with a hard disk, SSD or USB stick as poster storage) |
 | Load ahead how often | Every day · Every 3 days · Once a week |
 | Picture store (OK on the row of the poster storage) | Bouquets to load ahead · Remove unused pictures after 1 to 60 days · Largest size 2, 5, 10 or 20 GB · Delete all pictures |
+| Show Lumen in the main menu | Yes / No |
 
 Every view shows a preview beside the list, and every row a sentence that explains it. Green saves. The skin is then built again on the receiver, which takes about a minute, and the interface restarts. Every build starts from the files that came with the skin, so you can always go back to Standard and Amber. The choices are kept in `/etc/enigma2/lumen.json` and survive updates. Recolouring the images needs `python3-pillow`; without it only the texts and lines change colour.
 
@@ -219,7 +226,7 @@ Blue also opens **Tonight at 20:15**: the programmes of your first TV favourites
 
 For a programme that has not started yet, OK offers three things: switch now, be reminded at its start, or record it. The three best rated programmes of the evening carry a mark, and blue puts the best rated first.
 
-**Setup assistant.** After a first installation with the install command it opens once: resolution, style, colour, weather place, the keys for posters, then one build. A style sets all views together (Classic, Cinema, Big picture, Posters); “Set it up yourself” goes through every view one by one. A sign above the preview tells whether the view shows a poster, a backdrop or no picture of the programme. Weather place and keys are optional. Later you find the assistant under Blue in the settings.
+**Setup assistant.** After a first installation with the install command it opens once: resolution, style, colour, weather place, the keys for posters, then one build. A style sets all views together (Classic, Cinema, Big picture, Cards, Posters); “Set it up yourself” goes through every view one by one. A sign above the preview tells whether the view shows a poster, a backdrop or no picture of the programme. Weather place and keys are optional. Later you find the assistant under Blue in the settings.
 
 ![Setup assistant](docs/images/assistant.jpg)
 
@@ -309,6 +316,6 @@ The skin follows the language set in OpenATV: English, German, Italian, Spanish,
 
 For many years I have benefited from what others built for these receivers. Lumen is a tiny contribution back.
 
-Own files: MIT licence, see [LICENSE](LICENSE). Fonts: Sora and Hanken Grotesk, SIL Open Font License. Menu symbols: Solar Icon Set by 480 Design, CC BY 4.0. This repository contains no MetrixHD files. They are read on your receiver and converted there. MetrixHD is by iMaxxx and the openATV Team, details in [NOTICE.md](NOTICE.md). Not affiliated with OpenATV, Vu+ or the plugin authors. The CPU Control screen follows a layout contributed by dniestre in the forum thread.
+Own files: MIT licence, see [LICENSE](LICENSE). Fonts: Sora and Hanken Grotesk, SIL Open Font License. Menu symbols: Solar Icon Set by 480 Design, CC BY 4.0. This repository contains no MetrixHD files. They are read on your receiver and converted there. MetrixHD is by iMaxxx and the openATV Team, details in [NOTICE.md](NOTICE.md). Not affiliated with OpenATV, Vu+ or the plugin authors. The CPU Control screen follows a layout contributed by dniestre in the forum thread. The card of the next programme and the row of reception facts in the adjustable infobar follow an idea of the skin Obsidian FHD / Flare by dali44g.
 
 **Picture sources.** Metadata provided by [TheTVDB](https://thetvdb.com). Please consider adding missing information or subscribing. This product uses the [TMDB](https://www.themoviedb.org) API but is not endorsed or certified by TMDB. Series data by [TVmaze](https://www.tvmaze.com). Pictures of the channels' own shows come from the broadcasters' media libraries and from [fernsehserien.de](https://www.fernsehserien.de). All pictures belong to their owners; Lumen stores them only on your receiver.
