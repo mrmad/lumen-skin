@@ -27,7 +27,7 @@
 - Settings: a long name in the heading gets smaller instead of being cut off
 - OpenATV information: "OPEN SOURCE" covered the logo
 - Minutes left and guide lines could stay empty for up to 20 seconds after zapping
-- Octagon SF8008: 2560x1440 can be chosen again. Other HiSilicon receivers stay in 1920x1080
+- Octagon SF8008 and other HiSilicon receivers: 2560x1440 can be chosen again. Only the Zgemma H9 stays in 1920x1080
 - Settings: the hint at the bottom lay on the last row of the list (playback, recordings, timeshift)
 - Settings: a long name no longer runs into its value. It ends with "…", and the full name stands above the explanation
 - List "More": the TMDB key shows whether it is set, like the other two

@@ -80,11 +80,12 @@ def image():
 
 
 def zu_gross():
-	"""True on HiSilicon boxes other than the Octagon SF8008. They report wqhdskin=True, but two Zgemma H9 Twin (SE) with OpenATV 8.1.0 stopped at
-	the startup screen with a skin in 2560x1440 (forum, 27.12.2026). The SF8008 is confirmed in 2560x1440 by a user (forum, Lumen 1.1)."""
+	"""True on a Zgemma H9 (HiSilicon). They report wqhdskin=True, but two H9 Twin (SE) with OpenATV 8.1.0 stopped at the startup screen with a
+	skin in 2560x1440 (forum, 27.12.2026). An Octagon SF8008 with the same chip runs in 2560x1440 (forum, Lumen 1.1), so the name decides, not the chip.
+	A HiSilicon box without a readable name stays in 1920x1080."""
 	werte = angaben()
-	name = " ".join(werte.get(k, "") for k in ("displaymodel", "machinebuild", "model")).lower()
-	return werte.get("socfamily", "").lower().startswith("hisi") and "sf8008" not in name
+	name = " ".join(werte.get(k, "") for k in ("displaymodel", "machinebuild", "model")).lower().strip()
+	return werte.get("socfamily", "").lower().startswith("hisi") and (not name or "h9" in name)
 
 
 def darf_1440():
