@@ -14,7 +14,7 @@ HELL = {"config", "menu", "menulist", "menuList", "menu_list", "entries"}
 
 UHR = '''
 	<widget source="global.CurrentTime" render="Label" position="1780,64" size="480,100" font="LText;40" foregroundColor="lDim" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1"><convert type="ClockToText">Format:%a %d.%m.</convert></widget>
-	<widget source="global.CurrentTime" render="Label" position="2276,64" size="204,100" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1"><convert type="ClockToText">Default</convert></widget>'''
+	<widget source="global.CurrentTime" render="Label" position="2276,66" size="204,100" font="LTitle;56" foregroundColor="lText" backgroundColor="lBg" halign="right" valign="center" noWrap="1" transparent="1"><convert type="ClockToText">Default</convert></widget>'''
 GRUND = ""  # no opaque ground: the cards are glass above the running picture, like the channel list
 # Title row and key row get a glass bar of their own. Without it title, date, clock and the coloured keys
 # stand directly on the running picture and cannot be read above a bright scene.
@@ -31,7 +31,7 @@ KONTEXT = '''<eLabel position="56,56" size="1176,1328" backgroundColor="lGlassLi
 		<widget source="Title" render="Label" position="104,88" size="840,76" font="LTitle;50" foregroundColor="lText" backgroundColor="lGlassList" halign="left" valign="center" noWrap="1" transparent="1" zPosition="3" />
 		<widget source="global.CurrentTime" render="Label" position="960,88" size="224,76" font="LTitle;50" foregroundColor="lText" backgroundColor="lGlassList" halign="right" valign="center" noWrap="1" transparent="1" zPosition="3"><convert type="ClockToText">Default</convert></widget>
 		'''
-TITEL = '<widget source="Title" render="Label" position="84,64" size="%d,100" font="LTitle;72" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" />'
+TITEL = '<widget source="Title" render="Label" position="84,67" size="%d,100" font="LTitle;72" foregroundColor="lText" backgroundColor="lBg" halign="left" valign="center" noWrap="1" transparent="1" />'
 VORLAGEN = {
 	"template1_2layer-3s": GRUND + LEISTEN + karte(80, 184, 1500, 1072, "layer-a-background") + karte(1600, 184, 880, 1072, "layer-b-background") + UHR + '<panel name="SKINPART_screens" />',
 	"template1_1layer-1": GRUND + LEISTEN + karte(80, 184, 2400, 1072, "layer-a-background") + UHR + '<panel name="SKINPART_screens" />',
@@ -120,7 +120,7 @@ def e2mdb(s):
 	"""Programme details of the e2mdb plugin: title in the title bar, the picture inside the left card."""
 	for e in s:
 		if e.get("source") == "e2mdb_title":
-			e.attrib.update(position="84,64", size="1660,100", font="LTitle;60", valign="center", backgroundColor="lBg")
+			e.attrib.update(position="84,67", size="1660,100", font="LTitle;60", valign="center", backgroundColor="lBg")
 		elif e.get("source") == "e2mdb_backdrop":
 			e.attrib.update(position="80,486", size="1500,770")
 		elif e.get("source") == "e2mdb_backdrop_gradient":
@@ -208,7 +208,7 @@ def bildschirm(s, vorlagen):
 				k.set("position", "1650,704")
 		for k in s.iter("widget"):
 			if k.get("source") == "Title":  # like the title of every other window
-				k.attrib.update(position="84,64", size="1660,100", font="LTitle;72", valign="center", noWrap="1")
+				k.attrib.update(position="84,67", size="1660,100", font="LTitle;72", valign="center", noWrap="1")
 	if name == "E2MDBEventView":
 		e2mdb(s)
 	logo = hat_kachel(s, vorlagen)  # only the large tile on the right
@@ -262,7 +262,7 @@ def bildschirm(s, vorlagen):
 				e.set("size", f"{mass[0]},{1240 - lage[1]}")  # the card ends earlier now
 		schrift = e.get("font") or ""
 		if e.get("position") == "116,72" and schrift.startswith("global_title"):
-			e.set("position", "84,64")
+			e.set("position", "84,67")
 			e.set("valign", "center")
 			e.set("backgroundColor", "lBg")
 		if e.get("name") == "labelInfo" and (e.get("position") or "").startswith("1620,7"):
@@ -341,6 +341,17 @@ def umbauen(quelle, ziel):
 				if w.get("position") != "1238,1276":
 					w.set("size", "290,60")
 				w.set("fontScale", "size;-12")
+	# Label and dot of a colour key onto the middle of the bar (1264..1356), also in the shared key rows: the screens
+	# themselves have it already, the panels they use did not.
+	for baum in baeume.values():
+		for w in baum.getroot().iter():
+			lage, mass = zahlen(w.get("position")), zahlen(w.get("size"))
+			if not lage or not mass:
+				continue
+			if lage[1] == 1276 and mass[1] == 60 and (w.get("font") or "").startswith("global_button"):
+				w.set("position", f"{lage[0]},1280")
+			elif lage[1] == 1270 and mass[1] == 80 and re.search(r"buttons/key_(red|green|yellow|blue)\.png", w.get("pixmap") or ""):
+				w.set("position", f"{lage[0]},1274")
 	for teil, baum in baeume.items():  # written only now: a screen may change a panel of another file
 		text = ET.tostring(baum.getroot(), encoding="unicode")
 		text = re.sub(r"MetrixHD/(icons|buttons)/", r"Lumen/\1/", text)  # the large images are there, even after an update of MetrixHD
