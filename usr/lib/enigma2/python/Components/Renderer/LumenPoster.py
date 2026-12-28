@@ -578,7 +578,7 @@ def varianten(titel):
 
 def schluessel():
 	try:
-		with open(SCHLUESSEL, encoding="utf-8") as datei:
+		with open(SCHLUESSEL, encoding="utf-8-sig") as datei:
 			return datei.read().strip()
 	except OSError:
 		return ""
@@ -607,7 +607,7 @@ def szene_tvmaze(nr):
 
 def schluessel_fanart():
 	try:
-		with open(SCHLUESSEL_FANART, encoding="utf-8") as datei:
+		with open(SCHLUESSEL_FANART, encoding="utf-8-sig") as datei:
 			return datei.read().strip()
 	except OSError:
 		return ""
@@ -911,7 +911,7 @@ def tvdb_frage(pfad):
 	"""thetvdb.com with the user's own key: a login gives a token for a month, kept in memory only."""
 	eigen = ""
 	try:
-		with open(SCHLUESSEL_TVDB, encoding="utf-8") as datei:
+		with open(SCHLUESSEL_TVDB, encoding="utf-8-sig") as datei:
 			eigen = datei.read().strip()
 	except OSError:
 		pass

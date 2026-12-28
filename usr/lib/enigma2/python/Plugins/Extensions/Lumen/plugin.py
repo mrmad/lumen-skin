@@ -578,7 +578,7 @@ class OrtWahl:
 
 def schluessel_gesetzt(ziel=SCHLUESSEL):
 	try:
-		return len(open(ziel).read().strip()) > 10
+		return len(open(ziel, encoding="utf-8-sig").read().strip()) > 10
 	except OSError:
 		return False
 
@@ -1420,7 +1420,7 @@ class LumenSettings(OrtWahl, ConfigListScreen, Screen):
 		# a key that is set is shown shortened: start and end, the middle hidden. Left unchanged, nothing is saved.
 		self.verdeckt, self.schluessel_ziel = "", ziel
 		try:
-			alt = open(ziel).read().strip()
+			alt = open(ziel, encoding="utf-8-sig").read().strip()
 			if len(alt) > 10:
 				self.verdeckt = alt[:4] + "********" + alt[-4:]
 		except OSError:
