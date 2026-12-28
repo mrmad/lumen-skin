@@ -59,8 +59,8 @@ FESTE_BILDER = ("graphics/lists/remove.png", "graphics/lists/installed.png", "gr
 INFO = os.environ.get("LUMEN_INFO", "/usr/lib/enigma.info")
 
 
-def image():
-	"""(distro, version, wqhdskin) of the image from enigma.info, e.g. ("openatv", "8.1.0~beta", "True"); empty strings if it cannot be read."""
+def angaben():
+	"""All entries of enigma.info; empty if it cannot be read."""
 	werte = {}
 	try:
 		with open(INFO, encoding="utf-8", errors="replace") as datei:
@@ -70,18 +70,30 @@ def image():
 					werte[name.strip()] = wert.strip().strip("'\"")
 	except OSError:
 		pass
+	return werte
+
+
+def image():
+	"""(distro, version, wqhdskin, chip family) of the image, e.g. ("openatv", "8.1.0~beta", "True", "bcm7252"); empty strings if unknown."""
+	werte = angaben()
 	return werte.get("distro", "").lower(), werte.get("imageversion", ""), werte.get("wqhdskin", ""), werte.get("socfamily", "").lower()
+
+
+def zu_gross():
+	"""True on HiSilicon boxes other than the Octagon SF8008. They report wqhdskin=True, but two Zgemma H9 Twin (SE) with OpenATV 8.1.0 stopped at
+	the startup screen with a skin in 2560x1440 (forum, 27.12.2026). The SF8008 is confirmed in 2560x1440 by a user (forum, Lumen 1.1)."""
+	werte = angaben()
+	name = " ".join(werte.get(k, "") for k in ("displaymodel", "machinebuild", "model")).lower()
+	return werte.get("socfamily", "").lower().startswith("hisi") and "sf8008" not in name
 
 
 def darf_1440():
 	"""2560x1440 only where it is tested: OpenATV from 8.1 on. The test builds on the Mac (LUMEN_ETC set, no enigma.info) count as 8.1."""
 	if "LUMEN_ETC" in os.environ and "LUMEN_INFO" not in os.environ:
 		return True
-	distro, stand, wqhd, chip = image()
+	distro, stand, wqhd = image()[:3]
 	zahl = re.match(r"(\d+)\.(\d+)", stand)
-	# HiSilicon boxes report wqhdskin=True too, but a Zgemma H9 Twin SE (hisi3798mv200, 890 MB) built in 2560x1440 stopped at the
-	# startup screen without a crash log (forum, 27.12.2026). They get 1920x1080.
-	return distro == "openatv" and wqhd == "True" and not chip.startswith("hisi") and bool(zahl) and (int(zahl.group(1)), int(zahl.group(2))) >= (8, 1)
+	return distro == "openatv" and wqhd == "True" and not zu_gross() and bool(zahl) and (int(zahl.group(1)), int(zahl.group(2))) >= (8, 1)
 
 
 def laufschrift_anstossen():
