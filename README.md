@@ -75,6 +75,8 @@ Six infobars to choose from in the Lumen settings, each with its number. Number 
 
 ![Adjustable infobar](docs/images/infobar-adjustable.jpg)
 
+![Elements of the infobar](docs/images/infobar-elements.jpg)
+
 | | |
 |---|---|
 | ![Standard](docs/images/infobar.jpg)<br>Standard | ![Compact, one bar](docs/images/infobar-compact.jpg)<br>Compact, one bar |
@@ -229,6 +231,10 @@ For a programme that has not started yet, OK offers three things: switch now, be
 **Setup assistant.** After a first installation with the install command it opens once: resolution, style, colour, weather place, the keys for posters, then one build. A style sets all views together (Classic, Cinema, Big picture, Cards, Posters); “Set it up yourself” goes through every view one by one. A sign above the preview tells whether the view shows a poster, a backdrop or no picture of the programme. Weather place and keys are optional. Later you find the assistant under Blue in the settings.
 
 ![Setup assistant](docs/images/assistant.jpg)
+
+| | |
+|---|---|
+| ![Colour](docs/images/assistant-colour.jpg)<br>Colour | ![Choosing the infobar](docs/images/assistant-infobar.jpg)<br>Choosing the infobar |
 
 ![The colours](docs/images/colours.jpg)
 

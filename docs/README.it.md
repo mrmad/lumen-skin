@@ -75,6 +75,8 @@ Nelle impostazioni di Lumen ci sono sei barre info, ognuna con il suo numero. La
 
 ![Barra info personalizzabile](images/infobar-adjustable.jpg)
 
+![Elementi della barra info](images/infobar-elements.jpg)
+
 | | |
 |---|---|
 | ![Standard](images/infobar.jpg)<br>Standard | ![Compatta, una barra](images/infobar-compact.jpg)<br>Compatta, una barra |
@@ -229,6 +231,10 @@ Per un programma non ancora iniziato, OK propone tre cose: passare subito al can
 **Configurazione guidata.** Dopo una prima installazione con il comando di installazione si apre una sola volta: risoluzione, stile, colore, località del meteo, chiavi per le locandine, poi una sola ricostruzione. Uno stile imposta tutte le viste insieme; con la scelta manuale le passi una per una. Un'etichetta sopra l'anteprima dice se la vista mostra una locandina, uno sfondo o nessuna immagine del programma. Località e chiavi sono facoltative. In seguito si trova sotto il tasto blu nelle impostazioni.
 
 ![Configurazione guidata](images/assistant.jpg)
+
+| | |
+|---|---|
+| ![Scelta del colore](images/assistant-colour.jpg)<br>Scelta del colore | ![Scelta della barra info](images/assistant-infobar.jpg)<br>Scelta della barra info |
 
 ![I colori](images/colours.jpg)
 

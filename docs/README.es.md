@@ -75,6 +75,8 @@ En los ajustes de Lumen hay seis barras de info, cada una con su número. La nú
 
 ![Barra de info ajustable](images/infobar-adjustable.jpg)
 
+![Elementos de la barra de info](images/infobar-elements.jpg)
+
 | | |
 |---|---|
 | ![Estándar](images/infobar.jpg)<br>Estándar | ![Compacta, una barra](images/infobar-compact.jpg)<br>Compacta, una barra |
@@ -229,6 +231,10 @@ Para un programa que aún no ha empezado, OK ofrece tres cosas: cambiar ahora, r
 **Asistente de configuración.** Tras una primera instalación con el comando de instalación se abre una sola vez: resolución, estilo, color, ubicación para el tiempo, claves para los pósteres, y después una sola reconstrucción. Un estilo ajusta todas las vistas a la vez; con el ajuste manual las recorres una a una. Un rótulo sobre la vista previa dice si la vista muestra un póster, un fondo o ninguna imagen del programa. La ubicación y las claves son opcionales. Más tarde lo encuentras en el botón azul en los ajustes.
 
 ![Asistente de configuración](images/assistant.jpg)
+
+| | |
+|---|---|
+| ![Elección del color](images/assistant-colour.jpg)<br>Elección del color | ![Elección de la barra de info](images/assistant-infobar.jpg)<br>Elección de la barra de info |
 
 ![Los colores](images/colours.jpg)
 

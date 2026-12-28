@@ -75,6 +75,8 @@ Six barres d'infos au choix dans les réglages de Lumen, chacune avec son numér
 
 ![Barre d'infos ajustable](images/infobar-adjustable.jpg)
 
+![Éléments de la barre d'infos](images/infobar-elements.jpg)
+
 | | |
 |---|---|
 | ![Standard](images/infobar.jpg)<br>Standard | ![Compacte, une barre](images/infobar-compact.jpg)<br>Compacte, une barre |
@@ -229,6 +231,10 @@ Pour une émission qui n’a pas encore commencé, OK propose trois choses : pas
 **Assistant de configuration.** Après une première installation avec la commande d’installation, il s’ouvre une seule fois : résolution, style, couleur, lieu de la météo, clés pour les affiches, puis une seule reconstruction. Un style règle toutes les vues ensemble ; en réglant toi-même, tu les parcours une par une. Une étiquette au-dessus de l'aperçu dit si la vue montre une affiche, un fond ou aucune image de l'émission. Le lieu et les clés sont facultatifs. Ensuite, il se trouve sous le bouton bleu dans les réglages.
 
 ![Assistant de configuration](images/assistant.jpg)
+
+| | |
+|---|---|
+| ![Choix de la couleur](images/assistant-colour.jpg)<br>Choix de la couleur | ![Choix de la barre d'infos](images/assistant-infobar.jpg)<br>Choix de la barre d'infos |
 
 ![Les couleurs](images/colours.jpg)
 

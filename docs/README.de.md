@@ -75,6 +75,8 @@ Sechs Infoleisten stehen in den Lumen-Einstellungen zur Wahl, jede mit ihrer Num
 
 ![Anpassbare Infoleiste](images/infobar-adjustable.jpg)
 
+![Elemente der Infoleiste](images/infobar-elements.jpg)
+
 | | |
 |---|---|
 | ![Standard](images/infobar.jpg)<br>Standard | ![Kompakt, eine Leiste](images/infobar-compact.jpg)<br>Kompakt, eine Leiste |
@@ -229,6 +231,10 @@ Bei einer Sendung, die noch nicht läuft, bietet OK drei Dinge an: jetzt umschal
 **Einrichtungsassistent.** Nach einer Erstinstallation mit dem Installationsbefehl öffnet er sich einmal: Auflösung, Stil, Farbe, Wetter-Ort, die Schlüssel für Poster, danach wird einmal gebaut. Ein Stil stellt alle Ansichten zusammen ein (Klassisch, Kino, Großes Bild, Karten, Poster); „Selbst einstellen“ geht jede Ansicht einzeln durch. Ein Schild über der Vorschau sagt, ob die Ansicht ein Poster, ein Hintergrundbild oder kein Bild der Sendung zeigt. Wetter-Ort und Schlüssel sind freiwillig. Später steht der Assistent unter Blau in den Einstellungen.
 
 ![Einrichtungsassistent](images/assistant.jpg)
+
+| | |
+|---|---|
+| ![Farbauswahl](images/assistant-colour.jpg)<br>Farbauswahl | ![Auswahl der Infoleiste](images/assistant-infobar.jpg)<br>Auswahl der Infoleiste |
 
 ![Die Farben](images/colours.jpg)
 
