@@ -275,6 +275,16 @@ wget -qO- https://raw.githubusercontent.com/mrmad/lumen-skin/main/uninstall.sh |
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
 ```
 
+المفاتيح ملفات نصية صغيرة في مجلد إعدادات جهاز الاستقبال، وليست في مجلد Lumen. يحتوي كل ملف على المفتاح فقط، لذلك يمكن نسخه أيضًا عبر FTP في الاتجاهين:
+
+| المفتاح | الملف |
+|---|---|
+| TMDB | `/etc/enigma2/lumen_tmdb.txt` |
+| TheTVDB (اختياري) | `/etc/enigma2/lumen_tvdb.txt` |
+| fanart.tv (اختياري) | `/etc/enigma2/lumen_fanart.txt` |
+
+إذا أنشأت الملف في Windows فاحفظه بترميز UTF-8 من دون BOM.
+
 جديد في 2.1: مفتاح خاص بك من fanart.tv، يُدخل من الإضافات › Lumen › المزيد، يجلب صورًا أفضل للعناوين التي وجدها TMDB: خلفيات بلا كتابة، ملصقات بلغتك وشعار البرنامج. المفتاح اختياري.
 
 منذ الإصدار 1.5 أُضيف مصدران. القنوات نفسها وأدلة البرامج الوطنية تقدم صورًا للمجلات التلفزيونية والأخبار والبرامج من دون مفتاح: fernsehserien.de (ألمانيا والنمسا وسويسرا)، SRF وRTS وRSI، RaiPlay وMediaset Infinity، BBC، RTVE. مفتاحك الخاص من thetvdb.com اختياري: يُدخل من الإضافات › Lumen › المزيد أو يوضع بالطريقة نفسها في `/etc/enigma2/lumen_tvdb.txt`. يُعتمد العنوان المطابق تمامًا فقط، والصورة التي تحمل شعار برنامج لا تُقص أبدًا.

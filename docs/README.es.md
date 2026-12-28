@@ -273,6 +273,16 @@ Sin configurar nada, las imágenes vienen de TVmaze (solo series). Con una clave
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
 ```
 
+Las claves son pequeños archivos de texto en la carpeta de ajustes del receptor, no en la de Lumen. Cada archivo contiene solo la clave, así que también se puede copiar por FTP en ambos sentidos:
+
+| Clave | Archivo |
+|---|---|
+| TMDB | `/etc/enigma2/lumen_tmdb.txt` |
+| TheTVDB (opcional) | `/etc/enigma2/lumen_tvdb.txt` |
+| fanart.tv (opcional) | `/etc/enigma2/lumen_fanart.txt` |
+
+Si creas un archivo en Windows, guárdalo en UTF-8 sin BOM.
+
 Novedad de la 2.1: una clave propia de fanart.tv, que se introduce en Extensiones › Lumen › Más, trae mejores imágenes para los títulos que TMDB ha encontrado: fondos sin texto, pósteres en tu idioma y el logotipo del programa. Es opcional.
 
 Desde la 1.5 hay dos fuentes más. Las propias cadenas y las guías nacionales aportan imágenes para magacines, informativos y programas de entretenimiento, sin clave: fernsehserien.de (Alemania, Austria, Suiza), SRF, RTS y RSI, RaiPlay y Mediaset Infinity, BBC, RTVE. Una clave propia de thetvdb.com es opcional: se introduce en Extensiones › Lumen › Más o del mismo modo en `/etc/enigma2/lumen_tvdb.txt`. Solo cuenta el título exacto, y una imagen con el logotipo de un programa nunca se recorta.

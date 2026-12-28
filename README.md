@@ -282,6 +282,16 @@ Without a key you get images for series and the public channels; for films and e
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
 ```
 
+The keys are small text files in the settings folder of the receiver, not in the Lumen folder. Each file holds only the key, so you can also copy it by FTP in both directions:
+
+| Key | File |
+|---|---|
+| TMDB | `/etc/enigma2/lumen_tmdb.txt` |
+| TheTVDB (optional) | `/etc/enigma2/lumen_tvdb.txt` |
+| fanart.tv (optional) | `/etc/enigma2/lumen_fanart.txt` |
+
+If you create a file on Windows, save it as UTF-8 without BOM.
+
 The key for TheTVDB is optional and is entered under Extensions › Lumen › More, or the same way in `/etc/enigma2/lumen_tvdb.txt`. Which national source is asked depends on the language of the programme description. Only the exact title counts, and a picture that carries the logo of a show is never cut: in a poster it stands whole on top of the title card.
 
 Only programme titles are sent to the service, never the channel. If you stay on a channel in the channel list for about a second, the images for up to seven channels around it are loaded too, so their current programme titles are sent as well. If a hard disk or USB stick with at least 1 GB of free space is connected, found images are saved there in the folder `lumen-skin` (up to 10 GB and at most half of the drive; pictures nobody needed go after 1 day, or after the interval of loading ahead plus one day; both can be set) and survive a reboot. The same folder keeps the results of the search, hits for 30 days and misses for 3 days, so the same title is not searched again and again. Without a drive they stay in memory only. While the search is running you see a placeholder. For German public channels (Das Erste, regional channels, arte, 3sat, KiKA, phoenix, ZDFneo, ZDFinfo) the pictures come from the ARD programme guide, loaded once per day. This needs `python3-pillow`.

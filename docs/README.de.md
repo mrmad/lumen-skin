@@ -279,6 +279,16 @@ Ohne Schlüssel gibt es Bilder für Serien und die Öffentlich-Rechtlichen, für
 echo 'TMDB_KEY' > /etc/enigma2/lumen_tmdb.txt && chmod 600 /etc/enigma2/lumen_tmdb.txt
 ```
 
+Die Schlüssel liegen als kleine Textdateien im Einstellungsordner des Receivers, nicht im Lumen-Ordner. In jeder Datei steht nur der Schlüssel, sie lässt sich also auch per FTP in beide Richtungen kopieren:
+
+| Schlüssel | Datei |
+|---|---|
+| TMDB | `/etc/enigma2/lumen_tmdb.txt` |
+| TheTVDB (freiwillig) | `/etc/enigma2/lumen_tvdb.txt` |
+| fanart.tv (freiwillig) | `/etc/enigma2/lumen_fanart.txt` |
+
+Wer eine Datei unter Windows anlegt, speichert sie als UTF-8 ohne BOM.
+
 Neu in 2.1: Ein eigener Schlüssel von fanart.tv, einzutragen unter Erweiterungen › Lumen › Mehr, bringt bessere Bilder zu Titeln, die TMDB gefunden hat: Hintergründe ohne Schrift, Poster in deiner Sprache und das Logo der Sendung. Er ist freiwillig.
 
 Seit 1.5 kommen zwei Quellen dazu. Die Sender selbst und die Programmlisten der Länder liefern Bilder für Magazine, Nachrichten und Shows, ohne Schlüssel: fernsehserien.de (Deutschland, Österreich, Schweiz), SRF, RTS und RSI, RaiPlay und Mediaset Infinity, BBC, RTVE. Ein eigener Schlüssel von thetvdb.com ist freiwillig und wird unter Erweiterungen › Lumen › Mehr eingetragen oder genauso in `/etc/enigma2/lumen_tvdb.txt` abgelegt. Es zählt nur der exakte Titel, und ein Bild mit dem Logo einer Sendung wird nie beschnitten.
