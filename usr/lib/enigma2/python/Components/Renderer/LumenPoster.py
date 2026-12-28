@@ -533,7 +533,34 @@ def nur(text):
 	return re.sub(r"[\W_]+", "", re.sub(r"\b(und|and)\b", "", text))
 
 
+FILME = (".ts", ".mkv", ".mp4", ".avi", ".m2ts", ".mts", ".mpg", ".mpeg", ".mov", ".m4v", ".wmv", ".flv", ".webm", ".vob", ".iso", ".trp", ".stream", ".divx")
+ENDUNG = re.compile("(" + "|".join(re.escape(x) for x in FILME) + ")$", re.I)
+FOLGE = re.compile(r"[\s\-–(\[]*\b(s\d{1,2}\s?[ex]p?\s?\d{1,3}|\d{1,2}x\d{2,3})\b.*$", re.I)
+FASSUNG = re.compile(r"[\s\-(\[]*\b(2160p|1440p|1080[pi]|720p|576p|480p|4k|uhd|web-?dl|web-?rip|blu-?ray|b[dr]rip|dvd-?rip|hdtv|x26[45]|h\.?26[45]|hevc|xvid|remux)\b.*$", re.I)
+
+
+def dateititel(titel):
+	"""Title and, if there is one, the title without its year, from a file name such as "Friends s03e03.mp4" or
+	"Breaking.Bad.S01E05.1080p.mkv". Nothing for everything else: the title of a programme stays as it is."""
+	roh = ENDUNG.sub("", titel)
+	glatt = re.sub(r"[._]+", " ", roh)
+	if roh == titel and not FOLGE.search(glatt) and not FASSUNG.search(glatt):
+		return []
+	if "_" in roh or " " not in roh:
+		roh = glatt
+	kurz = FASSUNG.sub("", FOLGE.sub("", roh)).strip(" -–.")
+	ohne_jahr = re.sub(r"\s*[(\[]?\b(19|20)\d\d\b[)\]]?$", "", kurz).strip()
+	return [x for x in dict.fromkeys((kurz, ohne_jahr)) if nur(x)]
+
+
 def titel_varianten(titel):
+	liste = []
+	for t in dateititel(titel) or [titel]:
+		liste += [x for x in varianten(t) if x not in liste]
+	return liste
+
+
+def varianten(titel):
 	titel = re.sub(r"^\s*(live|neu|new|film|spielfilm|serie)\s*:\s*", "", unescape(titel), flags=re.I)
 	titel = re.sub(r"\s*[(\[][^)\]]*[)\]]\s*", " ", titel)
 	titel = re.sub(r"\s*[,:-]?\s*(folge|episode|teil|staffel|stagione|puntata|ep\.?|st\.?)\s*\d+.*$", "", titel, flags=re.I).strip()
@@ -1411,9 +1438,6 @@ def zielname(titel, art, masse):
 
 def beschreibung(ereignis):
 	return f"{ereignis.getShortDescription()} {ereignis.getExtendedDescription()[:300]}"
-
-
-FILME = (".ts", ".mkv", ".mp4", ".avi", ".m2ts", ".mts", ".mpg", ".mpeg", ".mov", ".m4v", ".wmv", ".flv", ".webm", ".vob", ".iso", ".trp", ".stream", ".divx")
 
 
 class LumenPoster(Renderer):

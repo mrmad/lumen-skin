@@ -23,6 +23,7 @@
 - Guide with several channels: title, genre, times and progress stood on the running picture. They are on the card with the poster and the description now
 - Graphical and infobar guide in 2560x1440: channel names were cut off, the column is wider now
 - Infobars: without an age rating the star rating stands at the right end, no gap beside it
+- List of recordings and films of OpenATV: posters and backdrops also for file names such as `Friends s03e03.mp4` or `Breaking.Bad.S01E05.1080p.mkv`. Reported by samlukin
 - Windows of OpenATV: title, clock and the texts of the colour keys stand exactly in the middle of their bars
 - Main menu: the last line of the description is no longer cut off
 - Settings: a long name in the heading gets smaller instead of being cut off
