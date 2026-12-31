@@ -1731,12 +1731,29 @@ VORAB_WAHL = "/etc/enigma2/lumen_ahead.json"  # [] = the bouquet on screen, ["*"
 
 
 def vorab_wahl():
+	"""The bouquets chosen for loading ahead. A bouquet that was deleted or renamed since (new settings, a scan) is
+	forgotten here, for the list, its counter and the run alike: it would be counted, but it could neither be loaded
+	nor unticked. With none left the bouquet on screen is taken."""
 	try:
 		with open(VORAB_WAHL, encoding="utf-8") as datei:
 			wahl = json.load(datei)
-		return [w for w in wahl if isinstance(w, str)] if isinstance(wahl, list) else []
+		wahl = [w for w in wahl if isinstance(w, str)] if isinstance(wahl, list) else []
 	except (OSError, ValueError):
 		return []
+	try:
+		vorhanden = {datei for datei, _, _ in tv_bouquets()}
+	except Exception:
+		vorhanden = set()
+	if not vorhanden:  # the channel lists are not readable right now: leave the choice alone
+		return wahl
+	da = [w for w in wahl if w == "*" or w in vorhanden]
+	if len(da) < len(wahl):
+		print("[Lumen] loading ahead: %d chosen bouquets no longer exist and were dropped" % (len(wahl) - len(da)))
+		try:
+			vorab_wahl_speichern(da)
+		except Exception:
+			pass
+	return da
 
 
 def vorab_wahl_speichern(wahl):

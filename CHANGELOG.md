@@ -5,6 +5,7 @@
 ### Fixed
 
 - Channel list: **Next** stayed empty after the OpenATV update of 30 December. The MetrixHD package no longer ships the two parts Lumen used for this list and for the number in the volume window. Lumen brings its own now. Reported by malone7
+- Loading pictures ahead said "no programme data" when a bouquet chosen for it no longer existed, for example after new settings or a scan. Such a bouquet is forgotten now, in the list and its counter too, and with none left the bouquet on screen is taken
 
 ## 2.3 (2026-12-28)
 
