@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.1 (2026-12-31)
+
+### Fixed
+
+- Channel list: **Next** stayed empty after the OpenATV update of 30 December. The MetrixHD package no longer ships the two parts Lumen used for this list and for the number in the volume window. Lumen brings its own now. Reported by malone7
+
 ## 2.3 (2026-12-28)
 
 ### New

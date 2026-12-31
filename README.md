@@ -19,7 +19,7 @@ Receivers on which Lumen is confirmed to run. Everything else is untested, not r
 
 | Receiver | Image | Lumen | Confirmed by |
 |---|---|---|---|
-| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 2.3 | my own box, used daily |
+| Vu+ Uno 4K SE | OpenATV 8.1 (beta) | 2.3.1 | my own box, used daily |
 | Vu+ Uno 4K SE | OpenATV 8.0 | 2.0, 1920x1080 | my own box, second image |
 | Octagon SF8008 | OpenATV 8.1 | 1.1 | user report in the forum thread |
 | Vu+ Zero 4K | OpenATV 8.1 | 1.1 | user report in the forum thread |
@@ -189,7 +189,7 @@ The script checks image and resolution and installs missing packages from the Op
 The [releases page](https://github.com/mrmad/lumen-skin/releases) also has an IPK file. Copy it to `/tmp` on the receiver and run:
 
 ```sh
-opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.3_all.ipk
+opkg update && opkg install /tmp/enigma2-plugin-skins-lumen_2.3.1_all.ipk
 ```
 
 The IPK builds the skin, but does not restart anything and does not switch the skin. Choose Lumen in the skin selection afterwards, then set “Channel Selection Screen” to “List and event details” and “Channel Selection List” to “Picture list with remaining time”. To remove it, choose another skin first and run `opkg remove enigma2-plugin-skins-lumen`.

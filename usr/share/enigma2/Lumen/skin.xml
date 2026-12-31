@@ -787,7 +787,7 @@
 		</widget>
 		<!-- Next, prime time, reception and network -->
 		<widget source="global.CurrentTime" render="Label" position="1304,888" size="400,40" font="LTitle;23" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3"><convert type="LumenText">NEXT</convert></widget>
-		<widget source="ServiceEvent" render="MetrixHDSingleEpgList" position="1304,932" size="560,170" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" noWrap="1" transparent="1" zPosition="3" />
+		<widget source="ServiceEvent" render="LumenNext" position="1304,932" size="560,170" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" noWrap="1" transparent="1" zPosition="3" />
 		<eLabel position="1884,896" size="2,196" backgroundColor="lLine" />
 		<widget source="ServiceEvent" render="LumenPrime" part="label" position="1912,888" size="400,40" font="LTitle;23" foregroundColor="lAccent" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" />
 		<widget source="ServiceEvent" render="LumenPrime" position="1912,932" size="552,170" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" transparent="1" zPosition="3" />
@@ -906,7 +906,7 @@
 		</widget>
 		<eLabel position="1304,1168" size="1160,2" backgroundColor="lLine" />
 		<widget source="global.CurrentTime" render="Label" position="1304,1184" size="400,40" font="LTitle;23" foregroundColor="lDim" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3"><convert type="LumenText">NEXT</convert></widget>
-		<widget source="ServiceEvent" render="MetrixHDSingleEpgList" position="1304,1226" size="560,128" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" noWrap="1" transparent="1" zPosition="3" />
+		<widget source="ServiceEvent" render="LumenNext" position="1304,1226" size="560,128" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" noWrap="1" transparent="1" zPosition="3" />
 		<eLabel position="1884,1190" size="2,164" backgroundColor="lLine" />
 		<widget source="ServiceEvent" render="LumenPrime" part="label" position="1912,1184" size="400,40" font="LTitle;23" foregroundColor="lAccent" backgroundColor="lGlassList" halign="left" valign="center" transparent="1" zPosition="3" />
 		<widget source="ServiceEvent" render="LumenPrime" position="1912,1226" size="552,128" font="LText;32" backgroundColor="lGlassList" foregroundColor="lText" transparent="1" zPosition="3" />
@@ -1787,7 +1787,7 @@
 		<ePixmap position="7,7" size="128,128" zPosition="2" pixmap="icons/volume.png" transparent="1" alphatest="blend" />
 		<eLabel position="156,64" size="390,14" backgroundColor="lPanel2" cornerRadius="7" zPosition="1" />
 		<widget name="Volume" position="156,64" size="390,14" foregroundColor="lAccent" backgroundColor="lPanel2" cornerRadius="7" borderWidth="0" transparent="1" zPosition="2" />
-		<widget source="global.CurrentTime" render="MetrixHDVolumeText" position="556,21" size="120,100" font="LNumber;64" foregroundColor="lText" backgroundColor="lPanel" halign="right" valign="center" transparent="1" zPosition="3" />
+		<widget source="global.CurrentTime" render="LumenVolume" position="556,21" size="120,100" font="LNumber;64" foregroundColor="lText" backgroundColor="lPanel" halign="right" valign="center" transparent="1" zPosition="3" />
 	</screen>
 
 	<!-- ===================== Mute ===================== -->
