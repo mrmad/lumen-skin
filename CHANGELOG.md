@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.2 (2027-01-01)
+
+### Fixed
+
+- The timer list (record timers and scheduler) crashed with a green screen after an OpenATV update from 30 December on. MetrixHD now keeps its screens with fixed sizes in files of their own; Lumen builds from the MetrixHD on the receiver and did not read them, so the timer list and ten other parts (among them the remote control picture of the setup wizard and the FileCommander window) were missing. The update builds the skin anew and reads them.
+
 ## 2.3.1 (2026-12-31)
 
 ### Fixed

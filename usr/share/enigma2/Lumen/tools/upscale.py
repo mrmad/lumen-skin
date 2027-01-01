@@ -12,6 +12,7 @@ MASSE = {
 	"listMarginLeft", "listMarginRight", "fieldMargins", "itemsDistances", "progressbarHeight", "progressBarWidth", "satPosLeft", "rowSplit", "rowSplit1",
 	"rowSplit2", "rowHeight",
 }
+FEST = "resolution_HD"  # the name skin_base.xml includes; see schreiben()
 ATTRIBUT = re.compile(r'([\w:]+)(\s*=\s*)"([^"]*)"')
 SCHALTER = re.compile(r"cf#_#(start|stop|rename)")
 # Variants MetrixHD uses for large screens by default
@@ -74,6 +75,16 @@ def schreiben(quelle, ziel):
 			text = umrechnen(datei.read())
 		with open(f"{ziel}/skin_{teil}.mySkin.xml", "w", encoding="utf-8") as datei:
 			datei.write(text)
+	# MetrixHD since 30 December 2026: screens with fixed values (timer list, wizard, background of the channel list ...) are in a
+	# file of their own per resolution, skin_base.xml includes the one for 1280x720. The 2560x1440 one takes its place, as it is.
+	fest, gross = f"{ziel}/skin_{FEST}.mySkin.xml", f"{quelle}/skin_resolution_WQHD.xml"
+	if os.path.exists(gross):
+		with open(gross, encoding="utf-8") as datei:
+			text = umrechnen(datei.read())
+		with open(fest, "w", encoding="utf-8") as datei:
+			datei.write(text)
+	elif os.path.exists(fest):
+		os.remove(fest)  # an older MetrixHD again: no file left over from the newer one
 	with open(f"{quelle}/skin_base.xml", encoding="utf-8") as datei:
 		text = umrechnen(datei.read())
 	text = text.replace('xres="1280" yres="720"', 'xres="2560" yres="1440"')

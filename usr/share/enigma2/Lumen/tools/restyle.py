@@ -314,7 +314,8 @@ def fanart(s, vorlagen):
 def umbauen(quelle, ziel):
 	os.makedirs(ziel, exist_ok=True)
 	anzahl = 0
-	baeume = {teil: ET.parse(f"{quelle}/skin_{teil}.mySkin.xml") for teil in TEILE}
+	teile = TEILE + (("resolution_HD",) if os.path.exists(f"{quelle}/skin_resolution_HD.mySkin.xml") else ())  # MetrixHD since 30 December 2026, see upscale.py
+	baeume = {teil: ET.parse(f"{quelle}/skin_{teil}.mySkin.xml") for teil in teile}
 	vorlagen = {s.get("name"): s for baum in baeume.values() for s in baum.getroot().iter("screen")}
 	for teil, baum in baeume.items():
 		for s in list(baum.getroot().iter("screen")):
